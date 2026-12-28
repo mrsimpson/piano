@@ -10,7 +10,7 @@ seconds without a graphics card. Octaves mislead the method.
 id: risk-microphone
 title: Microphone untested on real devices
 severity: high
-mitigation: Built first; compare methods on real recordings, then try on piano, tablet and phone, with a decision after each
+mitigation: Built first, as an acoustic test in the app; try it on phone, tablet and laptop, then decide
 :::
 ```
 
@@ -23,7 +23,7 @@ Accompaniment and metronome from the speaker reach the microphone. The app could
 id: risk-own-sound
 title: Own sound confuses the microphone
 severity: medium
-mitigation: Try it in the device trial; else headphones, or silence while the microphone listens
+mitigation: Try it as soon as the app makes sound; else headphones, or silence while the microphone listens
 :::
 ```
 

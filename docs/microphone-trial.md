@@ -20,24 +20,41 @@ left-hand note, only the right hand, only the left hand. The question: do both e
 - With the microphone the app only asks whether the expected notes sound. It never names a wrong key.
 - If both hands play an octave, the upper note is not judged.
 - Waiting comes first. Playing in time needs an exact time stamp, not a fast answer: the judgement may appear a little later.
-- The microphone is the critical path. It is built first, in the two trials below.
+- The microphone is the critical path. It is built first, in the trial below.
 
-## Trial 2: real recordings
-Compare methods on recordings of a real piano, without a device in between.
+## Trial 2: the acoustic test in the app
+The first increment of the app. It shows keys on a keyboard, someone plays them on a real piano, and the app says what it heard.
+It needs no piano skills: single keys and chords, one at a time, without a beat.
 
-- **Material:** single hands, both hands, octaves, deliberate mistakes, soft and loud, ringing notes. What was played is known per recording.
-- **Methods:** `basic-pitch`; a search for the expected notes that compares the spectrum before and after each attack; the same,
-  calibrated once with a few notes of the learner's own piano.
-- **Passed if** at least 95 of 100 right moments are confirmed and at most 5 of 100 wrong ones, octaves counted apart.
+| Part | Shown | What it tells |
+|---|---|---|
+| 1 Silence | nothing, three seconds | noise of the room |
+| 2 Single keys | eight keys from low C to upper G | does the microphone hear the range of the first pieces? |
+| 3 Two hands | eight pairs from Ode and Kanon | does it hear both hands at once? |
+| 4 Chords | C, F and G major, then each with a melody note above | how many notes at once? |
+| 5 Octaves | low and middle C together, then the low C alone | the known weakness |
+| 6 Hold and tap | hold the low C, play three keys above it | does a ringing note disturb? |
 
-## Trial 3: real devices
-A page guides through the same notes on phone, tablet and laptop next to the piano.
-
-- **Passed if**, in addition to trial 2, half of all answers arrive within 300 ms and the analysis keeps up with the sound.
-- **Also measured:** spread of the time stamps (playing in time needs at most 50 ms), and whether the app's own sound disturbs it.
+- **Flow:** the app shows the keys, waits for the attack, listens briefly and moves on. It moves on whether or not it recognised the notes.
+  "Verspielt, noch mal" repeats a moment.
+- **Wrong notes need no wrong playing:** for each moment the app also asks itself whether other notes, which were not shown, sound.
+  A yes is a false confirmation.
+- **Result:** per part how many moments were confirmed, how many false confirmations, the time from attack to answer, and the device.
+- **Recording:** audio stays in the browser. On request the app saves it with the shown notes as a file. With such files methods can be
+  compared later without playing again.
 - The browser's echo and noise suppression is switched off, because it is made for speech and may distort music.
-- Audio stays on the device. The page saves a recording only when asked to, as a file for the person who recorded it.
 
-## If a trial fails
+**Methods to compare on the saved files:** `basic-pitch`; a search for the expected notes that compares the spectrum before and after each
+attack; the same, calibrated with the single keys of part 2.
+
+**Passed if** at least 95 of 100 shown moments are confirmed, at most 5 of 100 questions for other notes are answered with yes (octaves counted
+apart), half of all answers arrive within 300 ms, and the analysis keeps up with the sound. One run has about 30 moments, so it takes
+several runs on phone, tablet and laptop.
+
+**Later use:** the test can stay in the app as the page that sets up the microphone for the learner's own piano.
+
+**Not covered:** playing in time and the app's own sound from the speaker. Both are tried once there is sound and a metronome.
+
+## If it fails
 The operator decides. Options: hear only the melody hand while the other plays silently along; ask for a MIDI keyboard for two hands;
 or offer the microphone as a rough check without judging single notes.
