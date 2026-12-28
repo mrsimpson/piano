@@ -27,6 +27,7 @@ Je Ton zwei Schläge, beide Hände immer gleichzeitig, nur weiße Tasten.
 
 ## Was schwerer ist als bei „Hänschen klein“
 - Jede Hand braucht sechs Tasten statt fünf: Ein Finger muss sich strecken oder die Hand ein Stück wandern.
+- Rechts liegt auf G4 bis E5, links auf C3 bis A3. Läge rechts eine Oktave tiefer, träfen sich die Hände auf denselben Tasten.
 - Links springt. Wer hängt, lässt die App links spielen.
 - Alle Töne sind am Anfang gleich lang. Lange und kurze Töne übt man erst ab Stufe 6 oder an einem anderen Stück.
 - Es gibt keinen Text zum Mitsingen, man summt die Melodie.

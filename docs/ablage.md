@@ -1,0 +1,120 @@
+# Wie wir Stücke, Lektionen und den Weg ablegen
+
+Vorschlag vom 28. Dezember 2026, noch zu bestätigen.
+
+## Der Gedanke
+Vier Dinge ändern sich aus verschiedenen Gründen. Darum liegen sie getrennt, und jedes steht nur an einer Stelle.
+
+| Was | Frage | Ort | Ändert sich, wenn |
+|---|---|---|---|
+| Satz | Welche Töne? | `src/data/stuecke/<id>.abc` | jemand den Satz bearbeitet |
+| Lektion | Was ist daran neu, worauf achten? | `src/data/stuecke/<id>.yaml` | wir besser erklären |
+| Weg | In welcher Reihenfolge? | `src/app.yaml` | wir Stücke umstellen oder ergänzen |
+| Lernstand | Was kann ich schon? | nur im Browser | jemand übt |
+
+Dazu kommen zwei Dateien, die es nur einmal gibt: `src/data/ablauf.yaml` mit den acht Schritten, die jedes Stück durchläuft, und
+`src/data/koennen.yaml` mit der Liste dessen, was man lernen kann.
+
+**Ein neues Stück kostet zwei kleine Dateien und einen Eintrag im Weg, keinen Code.**
+
+## Der Satz: ABC-Notation
+ABC ist Text. Eine Datei enthält beide Hände, Fingersatz, Liedtext und Komponist.
+
+```
+X:1
+T:Ode an die Freude
+C:Ludwig van Beethoven
+M:4/4
+L:1/4
+Q:1/4=80
+K:C
+%%score {R L}
+V:R clef=treble
+V:L clef=bass
+[V:R] !3!E E F G | G F E D | C C D E | E D D2 | E E F G | G F E D | C C D E | D C C2 |]
+[V:L] !5!C,4 | !1!G,4 | C,4 | G,4 | C,4 | G,4 | C,4 | G,2 C,2 |]
+```
+
+Aus dieser einen Quelle entstehen Balken, Notenbild, Ton und Vergleich mit dem Gespielten.
+
+| Format | Dafür | Dagegen |
+|---|---|---|
+| **ABC** | kurz, im Diff lesbar, von Hand und von Assistenten schreibbar; `abcjs` (MIT) liest und zeichnet es | für viele neu; sehr dichte Klaviersätze werden unübersichtlich |
+| MusicXML | jedes Notenprogramm exportiert es | „Morgen kommt der Weihnachtsmann“ braucht in `pianobuddy` 29 kB, im Diff nicht prüfbar |
+| MIDI | überall abspielbar | binär, kein Fingersatz, keine Notenschreibweise |
+| eigenes JSON | passt genau | Notenbild und Werkzeuge müssten wir selbst bauen |
+
+MusicXML bleibt ein möglicher Eingang: Wer in MuseScore schreibt, wandelt um. Abgelegt wird ABC.
+
+## Die Lektion: nur, was nicht in den Noten steht
+```yaml
+# src/data/stuecke/ode-1.yaml
+stueck: ode                       # verbindet alle Sätze desselben Stücks
+quelle: "Beethoven, 9. Sinfonie, 4. Satz; Satz: Piano Buddy, CC BY 4.0"
+neu: [fuenf-toene]
+abschnitte: [1-2, 3-4, 5-6, 7-8]  # Takte, die man als Häppchen lernt
+hinweise:
+  hand: Leg den Daumen auf das C. Jeder Finger hat jetzt seine Taste.
+  3-4: Zum Schluss bleibst du auf dem D stehen.
+auch-richtig: { 4: "E3/2 D/ D2", 8: "D3/2 C/ C2" }   # die Punktierung des Originals
+```
+
+Die acht Schritte stehen nicht in jeder Lektion. Die App bildet sie aus Satz, Abschnitten und `ablauf.yaml`. Braucht ein Stück
+etwas anderes, nennt seine Lektion nur die Abweichung, etwa `ablauf: { ohne: [mitsingen] }`.
+
+## Der Weg: Gruppen und Routen in `app.yaml`
+Die Plattform verlangt diese Datei ohnehin. Sie kennt Gruppen und Routen, also Etappen und Stücke. Eine eigene Datei für den Weg
+würde dasselbe zweimal sagen.
+
+```yaml
+groups:
+  - { id: etappe-1, title: Fünf Töne }
+  - { id: etappe-2, title: Die Hand wird weiter }
+routes:
+  - { id: ode-1, title: Ode an die Freude, group: etappe-1 }
+  - { id: haenschen-1, title: Hänschen klein, group: etappe-1 }
+  - { id: kanon-1, title: "Kanon, Kern", group: etappe-2 }
+navigation: none                  # die App zeigt ihren Weg selbst
+```
+
+Jeder Satz hat so eine feste Adresse, zum Beispiel `app/#ode-1`. Eine Lehrkraft kann sie verschicken.
+Dasselbe Stück kommt schwerer gesetzt wieder: `kanon-1` in Etappe 2, `kanon-2` in Etappe 6.
+
+## Die Progression: Können statt Schlösser
+Die Etappe sagt nur, wo ein Stück liegt. Warum es dort liegt, sagt das Können.
+
+```yaml
+# src/data/koennen.yaml
+fuenf-toene:   { name: Fünf Töne in einer Lage }
+sprung-links:  { name: Links springt die Hand, braucht: [fuenf-toene] }
+punktierung:   { name: Punktierte Noten, braucht: [fuenf-toene] }
+zwei-stimmen:  { name: Zwei eigene Stimmen, braucht: [sprung-links] }
+```
+
+- **Nichts ist gesperrt.** Fehlt ein Können, sagt die App: „Vorher hilft dir der Kanon.“ Spielen darf man trotzdem.
+- **Der Vorschlag für das nächste Stück** ist das erste ungespielte, dessen neues Können man vorbereitet hat.
+- **Wer Stücke auslässt, bleibt nicht hängen.** Darum hängt der Vorschlag am Können und nicht an der Nummer der Etappe.
+
+Der Build prüft den Weg, damit er beim Wachsen nicht zerfällt:
+1. Jeder Satz bringt höchstens ein neues großes Können.
+2. Was ein Können braucht, bringt ein Stück davor.
+3. Beide Hände sind in jedem Takt gleich lang.
+4. Was sich aus den Noten messen lässt, muss zur Lektion passen: Tastenumfang je Hand, größter Sprung, Notenlängen, schwarze Tasten.
+5. Jeder Satz nennt seine Quelle.
+
+## Der Lernstand: auf dem Gerät
+```json
+{ "v": 1, "ansicht": "noten",
+  "saetze": { "ode-1": { "zuletzt": "2026-12-28", "abschnitte": { "1-2": { "r": 80, "l": 60, "b": 0 } } } } }
+```
+
+- Je Abschnitt steht das höchste sichere Tempo für rechts, links und beide Hände. Das Können berechnet die App daraus.
+- Die Ansicht gilt für alle Stücke. Sie steht nicht in der Lektion.
+- Kein Konto: Wer das Gerät wechselt, beginnt neu. Ein Export als Datei kann folgen.
+- Eine veröffentlichte `id` bleibt für immer. Ändern sich die Takte eines Abschnitts, verfällt nur dessen Stand.
+
+## Was geprüft ist und was nicht
+- Geprüft: `abcjs` 6.7.3 liest Ode und Kanon ohne Browser ein. Beide Hände ergeben gleich viele Schläge, Finger und Liedtext kommen an.
+- Geprüft: Umfang, Sprünge und Notenlängen lassen sich messen. Die Messung fand gleich einen Fehler im ersten Satz des Kanons.
+- Geprüft: Das Schema `interactive.v1` kennt `groups`, `routes` und `navigation: none`.
+- Offen: ob `abcjs` Noten bei 360 px gut lesbar setzt und ob der Build ABC direkt lesen kann. Sonst wandelt ein Skript es vorher um.

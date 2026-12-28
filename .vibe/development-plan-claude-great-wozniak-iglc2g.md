@@ -23,6 +23,14 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 - KD-8 (2026-12-28) Jugendliche und Erwachsene beginnen mit der „Ode an die Freude“, denn „Hänschen klein“ ist ihnen zu
   kindlich. Kanon, Largo und „Für Elise“ gehören dazu. Wir brauchen Vielfalt: `docs/repertoire.md`.
 - KD-9 (2026-12-28) Balken und Farben sind abschaltbar. Erwachsene können direkt mit Noten beginnen.
+- KD-10 (2026-12-28) Die App heißt „Piano Buddy“. Das Repertoire ist bestätigt.
+
+Architektur, Vorschläge zur Bestätigung (`docs/ablage.md`, `docs/mikrofon-versuch.md`):
+
+- A-1 Satz als ABC, Lektion als YAML daneben, Weg in `src/app.yaml`, Lernstand nur im Browser.
+- A-2 Die acht Schritte stehen einmal; eine Lektion nennt nur Abweichungen.
+- A-3 Die Progression hängt am Können, nichts ist gesperrt. Der Build prüft den Weg.
+- A-4 Das Mikrofon prüft nur, ob die erwarteten Töne klingen. Erst „Warten“, „Im Takt“ nach einem Versuch auf echten Geräten.
 
 Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md`:
 
@@ -107,11 +115,7 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 
 ## Ideation
 ### Tasks
-- [ ] Entwurf „Hänschen klein“ bestätigen lassen
-- [ ] Ersten Eingang festlegen (Bunt, Lied für Lied, Begleiten)
-- [ ] Repertoire bestätigen lassen
-- [ ] Vorschläge V-1 bis V-7 und den Lernweg bestätigen lassen
-- [ ] Anzeigenamen der App festlegen (Vorschlag: „Zwei Hände“)
+*Abgeschlossen am 2026-12-28.*
 
 ### Completed
 - [x] Created development plan file
@@ -120,6 +124,7 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [x] Namen des Repos festgelegt: `mrsimpson/Piano`
 - [x] `pianobuddy` geprüft: ersetzen, Idee als Modus behalten (V-6)
 - [x] Recherche der Methoden, Belege und Apps: `docs/klavierdidaktik.md`, tragende Belege nachgeprüft
+- [x] Repertoire bestätigt, Name festgelegt (KD-10)
 - [x] Lernweg als Stückfolge geschnitten, Ansichten beschrieben (KD-8, KD-9)
 - [x] Zentrum entschieden (KD-6, KD-7)
 - [x] Ein Lied Schritt für Schritt entworfen
@@ -128,16 +133,21 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 
 ## Architecture
 ### Entrance Criteria
-- [ ] Ziel, Zielgruppe, Lernweg und Umfang der ersten Version sind von der Person, die den Auftrag gab, bestätigt
-- [ ] Einordnung in Plattform-Design und Lernlandkarte ist beschrieben
+- [x] Ziel, Zielgruppe, Lernweg und Umfang der ersten Version sind von der Person, die den Auftrag gab, bestätigt
+- [x] Einordnung in Plattform-Design und Lernlandkarte ist beschrieben
 - [x] Entschieden ist, was im Zentrum steht (KD-6)
-- [ ] Offene Fragen der Ideation sind entschieden
+- [x] Offene Fragen der Ideation sind entschieden
 
 ### Tasks
-- [ ] *To be added when this phase becomes active*
+- [ ] Ablage bestätigen lassen (A-1 bis A-3)
+- [ ] Laufzeit und Vorlage von `@lernapps/app-templates` auf Eignung prüfen
+- [ ] Mikrofon-Versuch mit echtem Klavier und echten Geräten
+- [ ] Eingabe, Taktmessung und Lernstand entwerfen
+- [ ] Architektur in arc42 beschreiben
 
 ### Completed
-*None yet*
+- [x] Ablage entworfen und an Ode und Kanon erprobt
+- [x] Mikrofon-Versuch mit Klavieraufnahmen
 
 ## Plan
 ### Entrance Criteria
