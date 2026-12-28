@@ -27,6 +27,11 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 
 - KD-11 (2026-12-28) Die Optik der Mockups passt. Offen ist, wie weit das Konzept trägt. Darum zählen Erweiterbarkeit und
   Änderbarkeit bei jedem Schritt der Umsetzung.
+- KD-12 (2026-12-28) Keine Unit-Tests. Getestet werden nur Bausteine über ihre modellierten Schnittstellen (`contract.test.ts`,
+  `e2e/contracts.e2e.ts`).
+- KD-13 (2026-12-28) Ein allgemeiner Test hält Architekturmodell und Importe gleich (`test/architecture.test.ts`). Der Linter verbietet
+  `require` und dynamische Importe. Preis: `abcjs` lädt immer mit (rund 150 kB komprimiert).
+- KD-14 (2026-12-28) Vor jedem Commit laufen alle Tests und der Linter.
 
 Architektur (`docs/content-format.md`, `docs/input-and-timing.md`, `docs/target-architecture/`), bestätigt am 2026-12-28:
 
@@ -60,7 +65,7 @@ Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md
   jedem Stück. Die App stellt nie von allein um.
 - V-8 (bestätigt am 2026-12-28) Gespeichert werden Beobachtungen je Takt und Hand mit Datum, nicht das Urteil. So kann Gelerntes altern
   und zur Wiederholung kommen, und die Regeln bleiben änderbar. Format: `docs/content-format.md`.
-- V-9 (offen) „klappt“, „sitzt“ (an zwei verschiedenen Tagen), „im Takt“, dazu „fällig“ und „schwerste Stelle“. Alle Grenzwerte sind
+- V-9 (vorläufig angenommen am 2026-12-28: „ja, das passt so. bau es“) „klappt“, „sitzt“ (an zwei verschiedenen Tagen), „im Takt“, dazu „fällig“ und „schwerste Stelle“. Alle Grenzwerte sind
   Annahmen und stehen in einer Datei.
 - V-10 (Wunsch vom 2026-12-28) Allgemeiner Export und Import: eine Hülle, die nichts vom Klavier weiß, damit andere Apps sie nutzen können.
   Safari löscht nach sieben Tagen Nutzung ohne Tippen in der App; ausgenommen ist nur der Home-Bildschirm, und der hat einen eigenen
@@ -207,7 +212,7 @@ bestehen. Zwei Prüfungen mit frischem Blick (lernende Person, Klavierlehrkraft)
 **M1 Akustik-Test in der App** Ergebnis: Die App zeigt Tasten und Akkorde, man spielt sie am Klavier, sie sagt, was sie gehört hat
 Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [x] App mit `lernapps create` anlegen (Archetyp `interactive`), Prüfungen in GitHub Actions, Architektur umziehen
-- [ ] Schnittstelle `Hear Played Notes` für das Üben (der Akustik-Test hat vorerst seine eigene, `Ear`)
+- [x] Schnittstelle `Hear Played Notes` für das Üben (der Akustik-Test hat vorerst seine eigene, `Ear`)
 - [x] Adapter `Microphone` mit dem Vorher-Nachher-Spektrum; getestet mit gemischten Klaviertönen
 - [x] Seite „Akustik-Test“: Klaviatur mit markierten Tasten, sechs Teile, „Verspielt, noch mal“, Ergebnis, Aufnahme auf Wunsch speichern
 - [x] Ganzer Ablauf im Browser geprüft, mit einer Klangdatei anstelle des Mikrofons; 360 px und Tablet
@@ -220,15 +225,17 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 
 **M2 Die Ode mit Mikrofon, Spielweise „Warten“** Ergebnis: Man spielt die Ode am Klavier, beide Hände
 - [x] Mockups der eigentlichen App: Ansicht wählen, Weg, Stück, Hand hinlegen, Zusammensetzen (bedienbar, mit Noten und mit Balken), Im Takt, Selbsttest, beide Hände auf dem Tablet
-- [ ] Rückmeldung zu den Mockups einholen, bevor der Bau beginnt
-- [ ] `Score`: Modell mit Noten finden und bauen, Zeiten als Brüche
-- [ ] `Score Import` mit ABC-Leser und Prüfungen; veraltete Sätze lassen GitHub Actions scheitern
-- [ ] `Repertoire`: `ode-1` mit Lektion, Können und Weg
-- [ ] `Practice`: „Warten“, je Hand und beidhändig, mit Durchspielen der Plattform geprüft
-- [ ] `Bar View` und `Staff View` mit einzeln schaltbaren Hilfen; Noten bei 360 px prüfen
-- [ ] `Progress Store` mit datierten Beobachtungen; `Review` mit den Regeln an einer Stelle
-- [ ] Lernstand als Datei sichern und laden, mit Zusammenführen; am iPhone in Safari und vom Home-Bildschirm prüfen
-- [ ] `Practice Room` und `App` fügen alles zusammen
+- [x] Rückmeldung zu den Mockups einholen, bevor der Bau beginnt (KD-11)
+- [x] `Score`: Modell mit Noten finden und bauen, Zeiten als Brüche (umgesetzt als ganze Ticks, 48 je Viertel)
+- [x] `Score Import` mit ABC-Leser und Prüfungen; veraltete Sätze lassen GitHub Actions scheitern
+- [x] `Repertoire`: `ode-1` mit Lektion, Können und Weg
+- [x] `Practice`: „Warten“, je Hand und beidhändig, mit Durchspielen der Plattform geprüft
+- [x] `Bar View` und `Staff View` mit einzeln schaltbaren Hilfen; Noten bei 360 px prüfen
+- [x] `Progress Store` mit datierten Beobachtungen; `Review` mit den Regeln an einer Stelle
+- [x] Lernstand als Datei sichern und laden, mit Zusammenführen
+- [x] Architekturtest: Modell und Importe stimmen in beide Richtungen überein; Linter verbietet `require` und dynamische Importe
+- [ ] Sichern und Laden am iPhone in Safari und vom Home-Bildschirm prüfen
+- [x] `Practice Room` und `App` fügen alles zusammen
 - [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 2:** was sich ändern muss
 
 **M3 Ohne Klavier spielen, mit Klang** Ergebnis: Die Ode geht auch auf dem Tablet und am E-Piano

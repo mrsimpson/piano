@@ -1,5 +1,5 @@
 // Adapter: the microphone as an ear for a real piano. The sound stays in memory on the device.
-import { EarError, type Ear, type Heard } from "../acoustic-test/ear.ts";
+import { EarError, type Ear, type Heard } from "../../acoustic-test/ear.ts";
 import { AttackListener } from "./attack-listener.ts";
 import { wav } from "./wav.ts";
 
@@ -16,8 +16,11 @@ const WORKLET = `registerProcessor("piano-ear", class extends AudioWorkletProces
   }
 });`;
 
-/** `devices` is missing in browsers without microphone access and on pages without HTTPS. */
-export function createMicrophone(devices: MediaDevices | undefined): Ear {
+/**
+ * `devices` is missing in browsers without microphone access and on pages without HTTPS. Without `keepsRecording`, only
+ * the last seconds stay in memory, however long the learner plays.
+ */
+export function createMicrophone(devices: MediaDevices | undefined, { keepsRecording = true } = {}): Ear {
   let stream: MediaStream | undefined;
   let context: AudioContext | undefined;
   let listener: AttackListener | undefined;
@@ -46,7 +49,7 @@ export function createMicrophone(devices: MediaDevices | undefined): Ear {
         const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
         await context.audioWorklet.addModule(url);
         URL.revokeObjectURL(url);
-        const heard = new AttackListener(context.sampleRate / 2);
+        const heard = new AttackListener(context.sampleRate / 2, { keepsAll: keepsRecording });
         listener = heard;
         const node = new AudioWorkletNode(context, "piano-ear", { numberOfOutputs: 0 });
         node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {

@@ -1,0 +1,18 @@
+// Decides from the strengths of a sound which of the asked keys were played.
+
+/** From which share of the strongest note a note counts as sounding. Chosen with a real piano and mixed recordings. */
+export const THRESHOLD = 0.15;
+
+export type Strengths = ReadonlyMap<number, number>;
+
+export const sounds = (strengths: Strengths, key: number): boolean => (strengths.get(key) ?? 0) > THRESHOLD;
+
+/** The asked keys that sound. None if another key was the strongest; octaves are too alike to tell apart. */
+export function confirmed(strengths: Strengths, asked: readonly number[]): number[] {
+  let strongest: number | undefined;
+  for (const [key, strength] of strengths) {
+    if (strongest === undefined || strength > strengths.get(strongest)!) strongest = key;
+  }
+  if (strongest === undefined || !asked.some((key) => (key - strongest) % 12 === 0)) return [];
+  return asked.filter((key) => sounds(strengths, key));
+}

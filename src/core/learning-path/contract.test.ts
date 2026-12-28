@@ -1,0 +1,38 @@
+// Contract of the block Learning Path: Suggest a Passage.
+import { expect, test } from "vite-plus/test";
+import { addRound, NO_PROGRESS, type Progress } from "../progress/index.ts";
+import type { Part } from "../practice/index.ts";
+import { pieceOf } from "../repertoire/index.ts";
+import { suggest } from "./index.ts";
+
+const ode = pieceOf("ode-1")!;
+const TODAY = 10;
+
+/** Two clean rounds of bars `from` to `to`. */
+function works(progress: Progress, part: Part, from: number, to: number): Progress {
+  const bars = Array.from({ length: to - from + 1 }, (_, i) => ({
+    bar: from + i,
+    stumbles: 0,
+    misses: 0,
+    clean: true,
+  }));
+  return [1, 2].reduce((next) => addRound(next, ode.id, part, bars, TODAY), progress);
+}
+
+test("starts with the first portion of the right hand and goes on portion by portion", () => {
+  expect(suggest(NO_PROGRESS, ode, TODAY)).toEqual({ part: "R", from: 1, to: 2, reason: "next" });
+  expect(suggest(works(NO_PROGRESS, "R", 1, 2), ode, TODAY)).toEqual({ part: "R", from: 3, to: 4, reason: "next" });
+});
+
+test("after the right hand comes the left, then both", () => {
+  const right = works(NO_PROGRESS, "R", 1, 8);
+  expect(suggest(right, ode, TODAY)).toMatchObject({ part: "L", from: 1 });
+  expect(suggest(works(right, "L", 1, 8), ode, TODAY)).toMatchObject({ part: "B", from: 1 });
+});
+
+test("what is due comes first; when all works, the whole piece for pleasure", () => {
+  const right = works(NO_PROGRESS, "R", 1, 2);
+  expect(suggest(right, ode, TODAY + 9)).toEqual({ part: "R", from: 1, to: 2, reason: "due" });
+  const all = (["R", "L", "B"] as const).reduce((progress, part) => works(progress, part, 1, 8), NO_PROGRESS);
+  expect(suggest(all, ode, TODAY)).toEqual({ part: "B", from: 1, to: 8, reason: "enjoy" });
+});

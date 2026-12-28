@@ -1,0 +1,20 @@
+# The lesson: only what the notes do not say. Checked and imported by `node src/score-import/index.ts`.
+source: "Melodie: Ludwig van Beethoven, 9. Sinfonie, 4. Satz (1824). Satz: Piano Buddy, CC BY 4.0"
+# bars practised as one portion, in the order the app suggests them
+sections: [1-2, 3-4, 1-4, 5-6, 7-8, 5-8, 1-8]
+title:
+  de: Ode an die Freude
+  en: Ode to Joy
+teaches:
+  de: "Neu für dich: Fünf Töne liegen unter fünf Fingern. Die Hand bleibt liegen."
+  en: "New for you: five notes lie under five fingers. Your hand stays in place."
+hands:
+  R:
+    de: "Leg den rechten Daumen auf das mittlere C. Es liegt etwa in der Mitte des Klaviers, direkt links von zwei schwarzen Tasten. Jeder Finger bekommt die nächste weiße Taste."
+    en: "Put your right thumb on middle C. It is near the middle of the piano, just left of two black keys. Each finger gets the next white key."
+  L:
+    de: "Leg den linken kleinen Finger auf das C links vom mittleren C. Der Daumen liegt dann auf dem G."
+    en: "Put your left little finger on the C to the left of middle C. Your thumb then lies on G."
+  B:
+    de: "Leg beide Hände hin: links den kleinen Finger auf das tiefe C, rechts den Daumen auf das mittlere C."
+    en: "Put both hands in place: your left little finger on the low C, your right thumb on middle C."

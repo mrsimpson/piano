@@ -91,6 +91,22 @@ One run on one device is not enough for the criteria above. Tablet, laptop and a
 
 **Not covered:** playing in time and the app's own sound from the speaker. Both are tried once there is sound and a metronome.
 
+### Attacks the app missed
+
+2026-12-28, the same recording, played again to the listener. The threshold for an attack hung on how quiet the seconds
+before the first note were: the limit was 1.5 times the level that 90 % of the silence stays below. One short noise in the silence
+raised it, and softer attacks were lost.
+
+| Learning the room from | Before: moments with an attack | After |
+| --- | --- | --- |
+| 3 s of silence | 28 of 28 | 28 of 28 |
+| the last 2 s of it | 21 of 28 | 28 of 28 |
+| the first 2 s of it | 21 of 28 | 28 of 28 |
+
+**Change:** the limit is now 4 times the median of the silence. The listener then also notices 16 sounds between the logged
+ones. 12 of them hold the shown keys, so they are most likely tries the app had missed; 4 are faint noises, of which one was taken for a
+right note. This is one recording, and the numbers were chosen with it.
+
 ## If it fails
 The operator decides. Options: hear only the melody hand while the other plays silently along; ask for a MIDI keyboard for two hands;
 or offer the microphone as a rough check without judging single notes.

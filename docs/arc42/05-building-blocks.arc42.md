@@ -711,10 +711,40 @@ protocol: TypeScript module exports
 
 <!-- app: begin core -->
 
+### Tutor
+
+Answers the runtime: the address decides whether the learner sees the path, practises a piece or takes the acoustic
+test.
+
+```arc42
+:::building-block
+id: bb-tutor
+title: Tutor
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/index.ts
+requires: if-evaluate-run, if-judge-playing, if-provide-lessons
+:::
+```
+
+#### Host App Logic
+
+Returns the first state of an address and, for each action, the next state.
+
+```arc42
+:::interface
+id: if-host-logic
+title: Host App Logic
+provider: bb-tutor
+protocol: TypeScript import
+path: src/core/index.ts
+:::
+```
+
 ### Acoustic Test Logic
 
 Leads through the moments of the test and judges what was heard: which shown keys are confirmed, and which other notes
-the app wrongly believes to hear.
+the app wrongly believes to hear. From which strength a note counts, Hearing decides, the same as for practising.
 
 ```arc42
 :::building-block
@@ -723,7 +753,7 @@ title: Acoustic Test Logic
 technology: TypeScript
 parent: bb-interactive-core
 path: src/core/acoustic-test
-requires: if-interactive-data
+requires: if-interactive-data, if-confirm-keys
 :::
 ```
 
@@ -741,9 +771,244 @@ path: src/core/acoustic-test/index.ts
 :::
 ```
 
+### Hearing
+
+Decides from the strengths of a sound which of the asked keys were played. Holds the only threshold.
+
 ```arc42
-:::ignore H017 the view belongs to the UI; showing its parent too would mix two parents in one diagram (H018)
+:::building-block
+id: bb-hearing
+title: Hearing
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/hearing
 :::
+```
+
+#### Confirm Keys
+
+Returns the asked keys that sound; none if another key was the strongest.
+
+```arc42
+:::interface
+id: if-confirm-keys
+title: Confirm Keys
+provider: bb-hearing
+protocol: TypeScript import
+path: src/core/hearing/index.ts
+:::
+```
+
+### Score
+
+Owns the model of music that the other blocks share. Knows no file format, device or drawing library.
+
+```arc42
+:::building-block
+id: bb-score
+title: Score
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/score
+:::
+```
+
+#### Find Notes
+
+Returns the notes of hands and bars, and the moments in which notes start together.
+
+```arc42
+:::interface
+id: if-find-notes
+title: Find Notes
+provider: bb-score
+protocol: TypeScript import
+path: src/core/score/index.ts
+:::
+```
+
+#### Build a Score
+
+Builds a score from notes and refuses one that cannot be played.
+
+```arc42
+:::ignore H020 reading and building are two contracts of one small module
+:::
+:::interface
+id: if-build-score
+title: Build a Score
+provider: bb-score
+protocol: TypeScript import
+path: src/core/score/index.ts
+:::
+```
+
+### Repertoire
+
+Holds the checked pieces: score and lesson.
+
+```arc42
+:::building-block
+id: bb-repertoire
+title: Repertoire
+technology: TypeScript, JSON
+parent: bb-interactive-core
+path: src/core/repertoire
+requires: if-find-notes, if-interactive-data
+:::
+```
+
+#### Provide Lessons
+
+Provides all pieces, or one by its id.
+
+```arc42
+:::interface
+id: if-provide-lessons
+title: Provide Lessons
+provider: bb-repertoire
+protocol: TypeScript import
+path: src/core/repertoire/index.ts
+:::
+```
+
+### Practice
+
+Leads through a passage. Waits until every note of a moment was played, in any order, and says per bar where the learner
+hesitated or missed. A stumble is a pause much longer than the learner's usual one in the same round.
+
+```arc42
+:::building-block
+id: bb-practice
+title: Practice
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/practice
+requires: if-find-notes, if-provide-lessons, if-confirm-keys, if-interactive-data
+:::
+```
+
+#### Judge Playing
+
+Takes a played key or the strengths of a sound, with its time. Returns what is next and, after a round, the result per
+bar. Names a wrong key only if the instrument named it.
+
+```arc42
+:::interface
+id: if-judge-playing
+title: Judge Playing
+provider: bb-practice
+protocol: TypeScript import
+path: src/core/practice/index.ts
+:::
+```
+
+### Progress
+
+Owns the observations the app keeps, per bar, hand and day, and their file. Never stores a verdict, so that the rules in
+Review can change.
+
+```arc42
+:::building-block
+id: bb-progress
+title: Progress
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/progress
+requires: if-judge-playing, if-interactive-data
+:::
+```
+
+#### Record Rounds
+
+Adds a finished round to the observations and returns those of a bar.
+
+```arc42
+:::interface
+id: if-record-rounds
+title: Record Rounds
+provider: bb-progress
+protocol: TypeScript import
+path: src/core/progress/index.ts
+:::
+```
+
+#### Take Progress Along
+
+Writes and reads progress files and merges two devices. Refuses files of other apps, newer versions and broken ones.
+
+```arc42
+:::ignore H020 recording rounds and moving a file are two contracts of one data format
+:::
+:::interface
+id: if-take-progress-along
+title: Take Progress Along
+provider: bb-progress
+protocol: TypeScript import
+path: src/core/progress/index.ts
+:::
+```
+
+### Review
+
+Concludes from the observations what works, what is due again and where it is hardest. The only block with these rules;
+their numbers are data.
+
+```arc42
+:::building-block
+id: bb-review
+title: Review
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/review
+requires: if-record-rounds, if-judge-playing, if-interactive-data
+:::
+```
+
+#### Assess Progress
+
+For observations and a day, returns how far a passage is and whether it is due. Names the hardest bar of a round.
+
+```arc42
+:::interface
+id: if-assess-progress
+title: Assess Progress
+provider: bb-review
+protocol: TypeScript import
+path: src/core/review/index.ts
+:::
+```
+
+### Learning Path
+
+Decides what to practise next: first what is due, then the first passage that does not work yet.
+
+```arc42
+:::building-block
+id: bb-learning-path
+title: Learning Path
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/learning-path
+requires: if-assess-progress, if-record-rounds, if-provide-lessons, if-judge-playing
+:::
+```
+
+#### Suggest a Passage
+
+For progress, a piece and a day, returns hand and bars to practise, and why.
+
+```arc42
+:::interface
+id: if-suggest-passage
+title: Suggest a Passage
+provider: bb-learning-path
+protocol: TypeScript import
+path: src/core/learning-path/index.ts
+:::
+```
+
+```arc42
 :::diagram
 id: building-blocks-app-core
 view: building-block
@@ -754,12 +1019,31 @@ notation: mermaid
 ```mermaid
 flowchart TB
     subgraph bb-interactive-core["Core"]
+        bb-tutor["Tutor"]
         bb-acoustic-test-logic["Acoustic Test Logic"]
+        bb-hearing["Hearing"]
+        bb-score["Score"]
+        bb-repertoire["Repertoire"]
+        bb-practice["Practice"]
+        bb-progress["Progress"]
+        bb-review["Review"]
+        bb-learning-path["Learning Path"]
     end
-    bb-interactive-data["Data"]
-    bb-acoustic-test-view["Acoustic Test View"]
-    bb-acoustic-test-view -->|"if-evaluate-run"| bb-acoustic-test-logic
-    bb-acoustic-test-logic -->|"if-interactive-data"| bb-interactive-data
+    bb-tutor -->|"if-evaluate-run"| bb-acoustic-test-logic
+    bb-tutor -->|"if-judge-playing"| bb-practice
+    bb-tutor -->|"if-provide-lessons"| bb-repertoire
+    bb-acoustic-test-logic -->|"if-confirm-keys"| bb-hearing
+    bb-repertoire -->|"if-find-notes"| bb-score
+    bb-practice -->|"if-find-notes"| bb-score
+    bb-practice -->|"if-provide-lessons"| bb-repertoire
+    bb-practice -->|"if-confirm-keys"| bb-hearing
+    bb-progress -->|"if-judge-playing"| bb-practice
+    bb-review -->|"if-record-rounds"| bb-progress
+    bb-review -->|"if-judge-playing"| bb-practice
+    bb-learning-path -->|"if-assess-progress"| bb-review
+    bb-learning-path -->|"if-record-rounds"| bb-progress
+    bb-learning-path -->|"if-provide-lessons"| bb-repertoire
+    bb-learning-path -->|"if-judge-playing"| bb-practice
 ```
 
 <!-- app: end core -->
@@ -798,8 +1082,140 @@ protocol: Vue props and events
 
 <!-- app: begin ui -->
 
-The root component creates the instrument and hands it to the acoustic test, which knows only its own interface. The
-planned blocks for pieces are in the [target architecture](../target-architecture/05-building-blocks.md).
+The App creates the adapters and hands them to the blocks that defined their interfaces. `test/architecture.test.ts`
+keeps this model and the imports in the code the same. What comes later is in the
+[target architecture](../target-architecture/05-building-blocks.md).
+
+### App
+
+Puts the parts together: creates instrument, keyboard, view, sound and store and hands them over. Keeps the progress of
+a finished round.
+
+```arc42
+:::building-block
+id: bb-app
+title: App
+technology: Vue
+parent: bb-interactive-ui
+path: src/ui/App.vue
+requires: if-host-logic, if-record-rounds, if-suggest-passage, if-provide-lessons, if-messages, if-show-test, if-show-path, if-practise-piece, if-create-microphone, if-press-keys, if-choose-view, if-start-sound, if-remember-progress
+:::
+```
+
+### Path Page
+
+Shows what to practise now, lets the learner choose how to see the notes, and saves and loads progress as a file.
+
+```arc42
+:::building-block
+id: bb-path-page
+title: Path Page
+technology: Vue
+parent: bb-interactive-ui
+path: src/ui/path
+requires: if-record-rounds, if-take-progress-along, if-provide-lessons, if-suggest-passage
+:::
+```
+
+#### Show the Path
+
+Shows given progress and reports chosen aids and merged progress.
+
+```arc42
+:::interface
+id: if-show-path
+title: Show the Path
+provider: bb-path-page
+protocol: Vue
+path: src/ui/path/PathPage.vue
+:::
+```
+
+### Practice Room
+
+Runs the practice of a piece: choosing a passage, playing it, and what came out. Defines what it needs from instrument,
+keyboard, view and sound.
+
+```arc42
+:::building-block
+id: bb-practice-room
+title: Practice Room
+technology: Vue
+parent: bb-interactive-ui
+path: src/ui/practice-room
+requires: if-judge-playing, if-record-rounds, if-provide-lessons, if-assess-progress, if-find-notes, if-a11y
+:::
+```
+
+#### Practise a Piece
+
+Practises with the instrument, keyboard, view and sound handed over.
+
+```arc42
+:::interface
+id: if-practise-piece
+title: Practise a Piece
+provider: bb-practice-room
+protocol: Vue
+path: src/ui/practice-room/PracticeRoom.vue
+:::
+```
+
+#### Hear Played Notes
+
+Asks an instrument to report each attack with its time and the strength of every note, or to say why it cannot listen.
+
+```arc42
+:::interface
+id: if-hear-played-notes
+title: Hear Played Notes
+provider: bb-practice-room
+protocol: TypeScript
+path: src/ui/practice-room/instrument.ts
+:::
+```
+
+#### Show a Keyboard
+
+Asks for a keyboard that marks keys and reports a pressed one.
+
+```arc42
+:::interface
+id: if-show-keyboard
+title: Show a Keyboard
+provider: bb-practice-room
+protocol: TypeScript
+path: src/ui/practice-room/keyboard.ts
+:::
+```
+
+#### Show a Passage
+
+Asks a view to show the bars of the current moment with the chosen aids, and to mark each note as past, now or next.
+
+```arc42
+:::interface
+id: if-show-passage
+title: Show a Passage
+provider: bb-practice-room
+protocol: TypeScript
+path: src/ui/practice-room/score-view.ts
+:::
+```
+
+#### Sound Notes
+
+Asks to sound a key for some seconds.
+
+```arc42
+:::interface
+id: if-sound-notes
+title: Sound Notes
+provider: bb-practice-room
+protocol: TypeScript
+path: src/ui/practice-room/piano-sound.ts
+:::
+```
 
 ### Acoustic Test View
 
@@ -813,6 +1229,20 @@ technology: Vue, SVG
 parent: bb-interactive-ui
 path: src/ui/acoustic-test
 requires: if-evaluate-run, if-a11y, if-translator, if-messages
+:::
+```
+
+#### Show the Acoustic Test
+
+Shows the state of a run and reports the learner's actions.
+
+```arc42
+:::interface
+id: if-show-test
+title: Show the Acoustic Test
+provider: bb-acoustic-test-view
+protocol: Vue
+path: src/ui/acoustic-test/AcousticTest.vue
 :::
 ```
 
@@ -834,7 +1264,7 @@ path: src/ui/acoustic-test/ear.ts
 ### Microphone
 
 Adapter: notices attacks in the sound of a real piano and explains the increase of the spectrum by notes with their
-overtones. Often confuses octaves.
+overtones. Often confuses octaves. For practising it keeps only the last seconds of sound.
 
 ```arc42
 :::building-block
@@ -842,8 +1272,138 @@ id: bb-microphone
 title: Microphone
 technology: Web Audio
 parent: bb-interactive-ui
-path: src/ui/instruments
-requires: if-hear-attacks
+path: src/ui/instruments/microphone
+requires: if-hear-attacks, if-hear-played-notes
+:::
+```
+
+#### Create a Microphone
+
+Creates the microphone for the acoustic test or for practising.
+
+```arc42
+:::interface
+id: if-create-microphone
+title: Create a Microphone
+provider: bb-microphone
+protocol: TypeScript import
+path: src/ui/instruments/microphone/index.ts
+:::
+```
+
+### Screen Keys
+
+Adapter: a piano keyboard to press by touch, mouse or computer keyboard.
+
+```arc42
+:::building-block
+id: bb-screen-keys
+title: Screen Keys
+technology: Vue
+parent: bb-interactive-ui
+path: src/ui/instruments/screen-keys
+requires: if-show-keyboard
+:::
+```
+
+#### Press Keys
+
+The keyboard as a component.
+
+```arc42
+:::interface
+id: if-press-keys
+title: Press Keys
+provider: bb-screen-keys
+protocol: Vue
+path: src/ui/instruments/screen-keys/ScreenKeys.vue
+:::
+```
+
+### Score Views
+
+Adapters: the Staff View draws staves with abcjs, the Bar View draws bars whose length is their duration.
+
+```arc42
+:::building-block
+id: bb-score-views
+title: Score Views
+technology: Vue, SVG, abcjs
+parent: bb-interactive-ui
+path: src/ui/score-views
+requires: if-show-passage, if-find-notes, if-record-rounds
+:::
+```
+
+#### Choose a View
+
+Returns the view that fits the chosen aids.
+
+```arc42
+:::interface
+id: if-choose-view
+title: Choose a View
+provider: bb-score-views
+protocol: TypeScript import
+path: src/ui/score-views/index.ts
+:::
+```
+
+### Sound
+
+Adapter: computes piano tones from overtones.
+
+```arc42
+:::building-block
+id: bb-sound
+title: Sound
+technology: Web Audio
+parent: bb-interactive-ui
+path: src/ui/sound
+requires: if-sound-notes
+:::
+```
+
+#### Start Sound
+
+Creates a piano that sounds after the first tap.
+
+```arc42
+:::interface
+id: if-start-sound
+title: Start Sound
+provider: bb-sound
+protocol: TypeScript import
+path: src/ui/sound/computed-piano.ts
+:::
+```
+
+### Progress Store
+
+Adapter: keeps progress on the device, in the platform's small storage.
+
+```arc42
+:::building-block
+id: bb-progress-store
+title: Progress Store
+technology: @lernapps/tooling/storage
+parent: bb-interactive-ui
+path: src/ui/progress-store
+requires: if-record-rounds, if-take-progress-along
+:::
+```
+
+#### Remember Progress
+
+Returns the saved progress and keeps new progress. Says so if the browser keeps nothing.
+
+```arc42
+:::interface
+id: if-remember-progress
+title: Remember Progress
+provider: bb-progress-store
+protocol: TypeScript import
+path: src/ui/progress-store/index.ts
 :::
 ```
 
@@ -858,10 +1418,29 @@ notation: mermaid
 ```mermaid
 flowchart TB
     subgraph bb-interactive-ui["UI"]
+        bb-app["App"]
+        bb-path-page["Path Page"]
+        bb-practice-room["Practice Room"]
         bb-acoustic-test-view["Acoustic Test View"]
         bb-microphone["Microphone"]
+        bb-screen-keys["Screen Keys"]
+        bb-score-views["Score Views"]
+        bb-sound["Sound"]
+        bb-progress-store["Progress Store"]
     end
+    bb-app -->|"if-show-test"| bb-acoustic-test-view
+    bb-app -->|"if-show-path"| bb-path-page
+    bb-app -->|"if-practise-piece"| bb-practice-room
+    bb-app -->|"if-create-microphone"| bb-microphone
+    bb-app -->|"if-press-keys"| bb-screen-keys
+    bb-app -->|"if-choose-view"| bb-score-views
+    bb-app -->|"if-start-sound"| bb-sound
+    bb-app -->|"if-remember-progress"| bb-progress-store
     bb-microphone -->|"if-hear-attacks"| bb-acoustic-test-view
+    bb-microphone -->|"if-hear-played-notes"| bb-practice-room
+    bb-screen-keys -->|"if-show-keyboard"| bb-practice-room
+    bb-score-views -->|"if-show-passage"| bb-practice-room
+    bb-sound -->|"if-sound-notes"| bb-practice-room
 ```
 
 <!-- app: end ui -->
@@ -955,4 +1534,74 @@ protocol: YAML, JSON Schema
 ```
 
 <!-- app: begin -->
+
+## Score Import
+
+Turns the files of a piece in `src/data/pieces/` into checked data before the build. Never runs in the browser. Knows each
+notation through an adapter.
+
+```arc42
+:::ignore H022 a tool for whoever adds a piece; learners never meet it
+:::
+:::building-block
+id: bb-score-import
+title: Score Import
+technology: TypeScript, Node, abcjs
+path: src/score-import
+requires: if-build-score, if-provide-lessons
+:::
+```
+
+### Import Pieces
+
+Checks and imports all pieces. Reports each problem in one line with its file, and then writes nothing.
+
+```arc42
+:::interface
+id: if-import-pieces
+title: Import Pieces
+provider: bb-score-import
+protocol: Command line
+path: src/score-import/index.ts
+:::
+```
+
+## How the app's blocks meet
+
+The view reaches the logic only through these interfaces; the import shares only the model and the form of a piece.
+
+```arc42
+:::ignore H018 shows on purpose how blocks of the UI, the core and the import meet
+:::
+:::diagram
+id: building-blocks-app-crossing
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-interactive-ui["UI"]
+        bb-app["App"]
+        bb-path-page["Path Page"]
+        bb-progress-store["Progress Store"]
+    end
+    subgraph bb-interactive-core["Core"]
+        bb-tutor["Tutor"]
+        bb-learning-path["Learning Path"]
+        bb-progress["Progress"]
+        bb-score["Score"]
+        bb-repertoire["Repertoire"]
+    end
+    bb-score-import["Score Import"]
+    bb-app -->|"if-host-logic"| bb-tutor
+    bb-app -->|"if-suggest-passage"| bb-learning-path
+    bb-path-page -->|"if-suggest-passage"| bb-learning-path
+    bb-path-page -->|"if-take-progress-along"| bb-progress
+    bb-progress-store -->|"if-take-progress-along"| bb-progress
+    bb-score-import -->|"if-build-score"| bb-score
+    bb-score-import -->|"if-provide-lessons"| bb-repertoire
+```
+
 <!-- app: end -->

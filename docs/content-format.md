@@ -31,7 +31,7 @@ V:L clef=bass
 ```
 
 The import turns it into the score model. Per note: start, length, name (F sharp is not G flat), hand, finger, syllable. Also metre, key
-and tempo. Times are fractions of a quarter note, so triplets stay exact. Slurs, loudness and pedal join the model when a piece needs them.
+and tempo. Times are whole ticks, 48 to a quarter note, so triplets and sixteenths stay exact. Slurs, loudness and pedal join the model when a piece needs them.
 
 ## Lesson: only what the notes do not say
 ```yaml
@@ -124,7 +124,7 @@ Per score, hand (`R`, `L`, `B` for both together) and bar it holds the last thre
 - `v` is the version. The app reads every older version and turns it into the newest. It never throws away what it does not know.
 
 ### What the app concludes
-All limits stand in one place, `src/data/learning-rules.yaml`. They are assumptions, to be tried with learners.
+All limits stand in one place, `src/data/learning-rules.json`. They are assumptions, to be tried with learners.
 
 | Conclusion | Rule |
 |---|---|
