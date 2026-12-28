@@ -209,6 +209,8 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [ ] **Entscheidung 1:** Kriterien erfüllt? Sonst Ausweichweg wählen
 
 **M2 Die Ode mit Mikrofon, Spielweise „Warten“** Ergebnis: Man spielt die Ode am Klavier, beide Hände
+- [x] Mockups der eigentlichen App: Ansicht wählen, Weg, Stück, Hand hinlegen, Zusammensetzen (bedienbar, mit Noten und mit Balken), Im Takt, Selbsttest, beide Hände auf dem Tablet
+- [ ] Rückmeldung zu den Mockups einholen, bevor der Bau beginnt
 - [ ] `Score`: Modell mit Noten finden und bauen, Zeiten als Brüche
 - [ ] `Score Import` mit ABC-Leser und Prüfungen; veraltete Sätze lassen GitHub Actions scheitern
 - [ ] `Repertoire`: `ode-1` mit Lektion, Können und Weg
