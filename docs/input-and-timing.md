@@ -10,7 +10,7 @@ Every instrument reports notes in the same way: pitch, pressed or released, time
 | right note | yes | yes | yes, octaves uncertain |
 | which wrong key | yes | yes | no |
 | mode "Warten" (wait) | yes | yes | yes |
-| mode "Im Takt" (in time) | yes | yes | after a trial on real devices |
+| mode "Im Takt" (in time) | yes | yes | open, see the trial |
 | both hands | needs a tablet | yes | yes |
 | iPhone and iPad | yes | no, Safari lacks it | yes, to be checked |
 

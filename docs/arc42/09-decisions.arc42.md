@@ -52,7 +52,7 @@ out of date. Rejected: a Vite plugin, because the logic would not find its score
 
 ```arc42
 :::decision
-status: proposed
+status: accepted
 date: 2026-12-28
 id: dec-import
 title: Scores are imported by a command before the build
@@ -107,7 +107,7 @@ addresses: qg-timing
 ## Microphone Only Confirms
 
 In the [trial](../microphone-trial.md) the judgement on expected notes was right in 81 of 85 cases, the exact list of sounding
-notes in only 38. So with the microphone the app never names a wrong key. Playing in time waits for a trial on real devices.
+notes in only 38. So with the microphone the app never names a wrong key. Whether it can judge playing in time is open.
 
 ```arc42
 :::decision
@@ -119,18 +119,19 @@ addresses: qg-honest, risk-microphone
 :::
 ```
 
-## Screen and MIDI First
+## Microphone First
 
-Both recognise every key exactly. The microphone follows after the trial on real devices. Rejected: all three at once, because
-the largest risk would hold up the first piece. The price: an acoustic piano has to wait, and an iPad has only screen keys.
+The microphone is the critical path: whether an acoustic piano can be heard decides what the app is. So it comes before every
+other instrument, with recordings first and devices second. Rejected: screen and MIDI first, because the largest risk would show
+last. The price: the first playable version comes later. If the trial fails, the operator decides on the fallback.
 
 ```arc42
 :::decision
-status: proposed
+status: accepted
 date: 2026-12-28
 id: dec-order
-title: Screen and MIDI before the microphone
-addresses: con-browser, risk-microphone
+title: The microphone is built before the other instruments
+addresses: risk-microphone
 :::
 ```
 
@@ -141,7 +142,7 @@ They can be added as another adapter.
 
 ```arc42
 :::decision
-status: proposed
+status: accepted
 date: 2026-12-28
 id: dec-sound
 title: Computed piano sound in the first version

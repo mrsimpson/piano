@@ -327,7 +327,7 @@ realizes: if-hear-played-notes, if-connect-instrument
 
 ### Microphone
 
-Adapter: confirms expected notes in the sound of a piano. Cannot name wrong keys. Built after the trial on real devices.
+Adapter: confirms expected notes in the sound of a piano. Cannot name wrong keys.
 
 ```arc42
 :::building-block
