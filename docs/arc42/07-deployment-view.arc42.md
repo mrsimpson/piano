@@ -1,42 +1,43 @@
-# Verteilungssicht
+# Deployment View
 
-Die App besteht aus statischen Dateien. Einen Server mit Logik gibt es nicht. Entwickelt wird in `mrsimpson/piano`, später zieht alles nach `mrsimpson/pianobuddy` um.
+The app consists of static files. No server runs logic. Development happens in `mrsimpson/piano`; later everything moves to
+`mrsimpson/pianobuddy`.
 
 ## GitHub Actions
 
-Baut, prüft und testet jeden Stand.
+Imports, builds, checks and tests every commit.
 
 ```arc42
 :::deployment-node
 id: dn-actions
 title: GitHub Actions
 type: environment
-hosts: bb-pruefung, bb-abc-leser
+hosts: bb-piece-check, bb-abc-reader
 :::
 ```
 
 ## GitHub Pages
 
-Liefert die Dateien aus. Der Katalog hält später eine geprüfte Kopie.
+Serves the files. The catalog later keeps a reviewed copy.
 
 ```arc42
 :::deployment-node
 id: dn-pages
 title: GitHub Pages
 type: server
-hosts: bb-archetype-runtime, bb-interactive-data
+hosts: bb-repertoire
 :::
 ```
 
 ## Browser
 
-Hier läuft die App, auf Handy, Tablet oder Computer.
+Runs the app on a phone, tablet or computer.
 
 ```arc42
 :::deployment-node
 id: dn-browser
-title: Browser der Lernenden
+title: Learner's browser
 type: device
-hosts: bb-satz, bb-uebung, bb-lernweg, bb-ansicht, bb-notenbild, bb-klang, bb-lernstand, bb-tasten, bb-midi, bb-mikrofon
+hosts: bb-platform-runtime, bb-app, bb-progress-store, bb-practice-room, bb-screen-keys, bb-midi-keyboard, bb-microphone, bb-bar-view, bb-staff-view, bb-computed-piano, bb-practice, bb-learning-path, bb-score
 :::
 ```

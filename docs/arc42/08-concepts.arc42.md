@@ -1,49 +1,55 @@
-# Querschnittliche Konzepte
+# Cross-cutting Concepts
 
-## Adapter
+## Consumer-Owned Interfaces
 
-Drei Stellen haben denselben Aufbau: Notenformate hinein, Notenbild hinaus, Geräte hinein. Ein Adapter übersetzt in unser Modell und nennt, was er nicht kann. Kein anderer Baustein kennt das fremde Format.
+The block that needs a capability defines the interface in its own folder and in its own words. An adapter imports that
+interface and fulfils it. The parent of the adapters chooses and creates one. No other block imports an adapter.
+An adapter says what it cannot do instead of hiding it.
 
 ```arc42
 :::concept
-id: concept-adapter
-title: Adapter
-category: Struktur
+id: concept-adapters
+title: Consumer-owned interfaces and adapters
+category: structure
 :::
 ```
 
-## Eine Uhr
+## Musical Time
 
-Metronom, Begleitung und Urteil nutzen die Audio-Uhr. Den `tick` der Plattform nutzen wir nicht, denn er zählt Aufrufe statt Zeit. Der Kern bekommt Zeit nur als Eingabe. Die Verzögerung je Eingang misst man einmal durch Mittippen.
+Metronome, accompaniment and judgement share the audio clock. Instruments stamp notes with the device time; the sounding
+piano turns it into musical time. The `tick` of the platform is not used, because it counts calls and not time. The delay of
+each instrument is measured once by tapping along. Details: [Input and timing](../input-and-timing.md).
 
 ```arc42
 :::concept
-id: concept-uhr
-title: Eine Uhr
-category: Zeit
+id: concept-music-time
+title: Musical time
+category: time
 :::
 ```
 
-## Können
+## Skills
 
-Etappe sagt, wo ein Stück liegt, Können sagt warum. Jedes Können hat einen „Ich“-Satz für den Selbsttest und nennt, was es voraussetzt.
+A stage says where a piece stands, a skill says why. Every skill has an "Ich" sentence for the self-test and names the skills
+it builds on.
 
 ```arc42
 :::concept
-id: concept-koennen
-title: Können
-category: Didaktik
+id: concept-skills
+title: Skills
+category: didactics
 :::
 ```
 
-## Abschaltbare Hilfen
+## Optional Aids
 
-Balken, Farben, Tonnamen und Fingerzahlen schaltet man einzeln, jederzeit. Die App ändert sie nie von allein. Farbe steht nie allein.
+Bars, colours, note names and finger numbers are switched one by one at any time. The app never changes them by itself.
+Colour never stands alone.
 
 ```arc42
 :::concept
-id: concept-hilfen
-title: Abschaltbare Hilfen
-category: Didaktik
+id: concept-optional-aids
+title: Optional aids
+category: didactics
 :::
 ```

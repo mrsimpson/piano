@@ -1,68 +1,111 @@
-# Laufzeitsicht
+# Runtime View
 
-## Im Takt spielen
+## Start Practising
 
-Die Ansicht liest die Audio-Zeit und reicht sie dem Kern. Jeder Ton trägt seinen eigenen Stempel, darum schadet ein spätes Bild dem Urteil nicht.
+The App gets instrument, view and sound from their parents and hands them to the Practice Room. If MIDI is not available,
+Instruments says why and offers the screen keys.
 
 ```arc42
 :::runtime-scenario
-id: rs-im-takt
-title: Ein Ton im Takt
-trigger: Die lernende Person drückt eine Taste
-involves: bb-midi, bb-tasten, bb-mikrofon, bb-klang, bb-ansicht, bb-notenbild, bb-lernstand, bb-archetype-runtime, bb-interactive-core, bb-uebung, bb-satz, bb-interactive-ui
+id: rs-start-practice
+title: Start practising
+trigger: The learner opens a piece
+involves: bb-app, bb-instruments, bb-midi-keyboard, bb-screen-keys, bb-score-views, bb-staff-view, bb-bar-view, bb-sound, bb-computed-piano, bb-practice-room, bb-platform-runtime, bb-progress-store, bb-score, bb-tutor, bb-repertoire
 :::
 ```
 
 ```arc42
 :::diagram
-id: ablauf-im-takt
+id: sequence-start-practice
 view: sequence
 notation: mermaid-sequence
-scenario: rs-im-takt
-aliases: midi=bb-midi, klang=bb-klang, ansicht=bb-ansicht, laufzeit=bb-archetype-runtime, uebung=bb-uebung, lernstand=bb-lernstand
+scenario: rs-start-practice
+aliases: app=bb-app, instruments=bb-instruments, views=bb-score-views, sound=bb-sound, room=bb-practice-room
 :::
 ```
 
 ```mermaid
 sequenceDiagram
-    participant midi
-    participant klang
-    participant ansicht
-    participant laufzeit
-    participant uebung
-    participant lernstand
-    ansicht->>klang: Metronom und Begleitung planen
-    midi->>klang: Zeit ablesen
-    midi->>ansicht: Ton E4, Zeit 12,34 s
-    ansicht->>laufzeit: Aktion Ton
-    laufzeit->>uebung: step(Zustand, Ton)
-    uebung-->>laufzeit: getroffen, zu früh oder zu spät
-    laufzeit-->>ansicht: neuer Zustand
-    ansicht->>lernstand: Abschnitt sitzt, Tempo sichern
+    participant app as App
+    participant instruments as Instruments
+    participant views as Score Views
+    participant sound as Sound
+    participant room as Practice Room
+    app->>instruments: choose MIDI
+    instruments->>instruments: create MIDI Keyboard
+    instruments-->>app: instrument
+    app->>views: choose staves with finger numbers
+    views-->>app: view
+    app->>sound: start after tap
+    sound-->>app: piano
+    app->>room: practise score with instrument, view and piano
 ```
 
-## Etappe freischalten
+## Play a Note in Time
 
-Die Seite listet, was bisher dran kam. „Ja, kann ich alles“ öffnet die Etappe ohne Prüfung und wird gespeichert. „Noch nicht“ führt zum Stück mit dem ersten offenen Punkt.
+The note carries the time it was played. So a late screen update does not change the judgement.
 
 ```arc42
 :::runtime-scenario
-id: rs-freischalten
-title: Etappe freischalten
-trigger: Tippen auf eine geschlossene Etappe
-involves: bb-ansicht, bb-interactive-ui, bb-interactive-core, bb-lernweg, bb-satz, bb-lernstand
+id: rs-play-note
+title: Play a note in time
+trigger: The learner presses a key
+involves: bb-midi-keyboard, bb-microphone, bb-practice-room, bb-computed-piano, bb-platform-runtime, bb-tutor, bb-practice, bb-score, bb-staff-view
 :::
 ```
 
-## Stück ergänzen
+```arc42
+:::diagram
+id: sequence-play-note
+view: sequence
+notation: mermaid-sequence
+scenario: rs-play-note
+aliases: midi=bb-midi-keyboard, room=bb-practice-room, piano=bb-computed-piano, runtime=bb-platform-runtime, practice=bb-practice, view=bb-staff-view
+:::
+```
 
-Autorin oder Autor legt zwei Dateien und einen Eintrag im Weg an und ruft den Befehl auf. Bei einem Fehler nennt er Datei und Takt, und es entsteht kein neuer Satz.
+```mermaid
+sequenceDiagram
+    participant midi as MIDI Keyboard
+    participant room as Practice Room
+    participant piano as Computed Piano
+    participant runtime as Platform Runtime
+    participant practice as Practice
+    participant view as Staff View
+    midi->>room: E4 pressed, device time
+    room->>piano: which musical time is that?
+    piano-->>room: beat 1.02
+    room->>runtime: action: played E4 at beat 1.02
+    runtime->>practice: judge
+    practice-->>runtime: right, next is F4
+    runtime-->>room: new state
+    room->>view: mark E4 right, F4 next
+```
+
+## Unlock a Stage
+
+The learner taps a closed stage. The page lists what was taught before. "Ja, kann ich alles" opens the stage and the App
+saves it. "Noch nicht" leads to the piece that practises the first open skill.
 
 ```arc42
 :::runtime-scenario
-id: rs-ergaenzen
-title: Stück ergänzen
-trigger: Neue Datei in src/data/stuecke
-involves: bb-satz-werkzeug, bb-pruefung, bb-abc-leser, bb-interactive-data, bb-interactive-core
+id: rs-unlock
+title: Unlock a stage
+trigger: The learner taps a closed stage
+involves: bb-app, bb-learning-path, bb-progress-store
+:::
+```
+
+## Add a Piece
+
+The author adds two files and one entry in the path and runs the import. The check asks for a reader, builds the score and
+compares it with the lesson. On a problem it names file and bar and publishes nothing.
+
+```arc42
+:::runtime-scenario
+id: rs-add-piece
+title: Add a piece
+trigger: An author runs the import
+involves: bb-repertoire, bb-score-import, bb-piece-check, bb-notation-readers, bb-abc-reader, bb-score
 :::
 ```

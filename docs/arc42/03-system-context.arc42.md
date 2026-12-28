@@ -1,8 +1,8 @@
-# Systemabgrenzung und Kontext
+# System Scope and Context
 
-Die App läuft vollständig im Browser. Außen stehen Menschen, das Instrument und der Katalog von lernapps.net.
+The app runs entirely in the browser. Outside it are people, the instrument and the catalog of lernapps.net.
 
-## Überblick
+## Context Diagram
 
 ```arc42
 :::diagram
@@ -14,69 +14,71 @@ notation: mermaid
 
 ```mermaid
 flowchart LR
-    actor-lernende["Lernende"]
-    actor-autor["Autorin oder Autor"]
-    actor-instrument["Instrument (E-Piano oder Klavier)"]
-    actor-katalog["Katalog lernapps.net"]
+    actor-learner["Learner"]
+    actor-instrument["Instrument"]
+    actor-author["Author of pieces"]
+    actor-catalog["lernapps.net catalog"]
     subgraph system["Piano Buddy"]
-        bb-interactive-ui["Oberfläche"]
-        bb-satz-werkzeug["Satz-Werkzeug"]
-        bb-archetype-runtime["Laufzeit der Plattform"]
+        bb-app["App"]
+        bb-instruments["Instruments"]
+        bb-repertoire["Repertoire"]
+        bb-score-import["Score Import"]
+        bb-platform-runtime["Platform Runtime"]
     end
-    actor-lernende -->|"if-bedienung: übt und wählt"| system
-    actor-instrument -->|"if-geraete: MIDI oder Schall"| system
-    actor-autor -->|"if-satz-befehl: prüft und wandelt Stücke"| system
-    actor-katalog -->|"if-seiten: verlinkt App und Stücke"| system
+    actor-learner -->|"if-learn-pieces: practises, chooses, unlocks"| system
+    actor-instrument -->|"if-connect-instrument: sends MIDI or sound"| system
+    actor-author -->|"if-contribute-piece, if-import-pieces: adds and checks pieces"| system
+    actor-catalog -->|"if-open-by-address: links the app and single pieces"| system
 ```
 
-## Lernende
+## Learner
 
-Kinder und Erwachsene ohne Vorkenntnisse. Sie üben ohne Konto, auf dem Handy mit einer Hand, am Tablet oder Instrument mit beiden.
+A child or an adult without experience. Practises one hand on a phone, both hands on a tablet or an instrument.
 
 ```arc42
 :::actor
-id: actor-lernende
-title: Lernende
+id: actor-learner
+title: Learner
 type: person
-requires: if-bedienung
+requires: if-learn-pieces
 :::
 ```
 
-## Autorin oder Autor
+## Author of Pieces
 
-Ein Mensch, auch mit Assistent, der Sätze und Lektionen schreibt.
+A person, often with an assistant, who writes scores and lessons.
 
 ```arc42
 :::actor
-id: actor-autor
-title: Autorin oder Autor
+id: actor-author
+title: Author of pieces
 type: person
-requires: if-satz-befehl
+requires: if-contribute-piece, if-import-pieces
 :::
 ```
 
 ## Instrument
 
-Ein E-Piano sendet MIDI. Ein echtes Klavier erreicht die App nur als Schall über das Mikrofon.
+A MIDI keyboard, or an acoustic piano that reaches the app only as sound.
 
 ```arc42
 :::actor
 id: actor-instrument
 title: Instrument
 type: system
-requires: if-geraete
+requires: if-connect-instrument
 :::
 ```
 
-## Katalog
+## Catalog
 
-Er verlinkt die App und einzelne Stücke über ihre Adresse `app/#<id>`.
+Links the app and single pieces.
 
 ```arc42
 :::actor
-id: actor-katalog
-title: Katalog lernapps.net
+id: actor-catalog
+title: lernapps.net catalog
 type: system
-requires: if-seiten
+requires: if-open-by-address
 :::
 ```

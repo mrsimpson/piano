@@ -1,155 +1,194 @@
-# Architekturentscheidungen
+# Architecture Decisions
 
-## Stück und Notation getrennt
+## Consumers Define Interfaces
 
-Die App kennt nur den Satz. Verworfen: ABC überall im Code, weil dann jedes Stück an einem Format und einer Bibliothek hinge. Preis: Was das Modell nicht kennt, geht verloren; der Leser meldet es.
+The consumer defines the interface, the adapter fulfils it, the parent of the adapters creates it. So teaching never depends on
+a device or library. Rejected: interfaces owned by the adapters, because each new device would shape the practice room.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
-id: dec-satz-modell
-title: Eigenes Satz-Modell mit Adaptern
-addresses: qg-wachsen, qg-verstehen
+id: dec-consumer-interfaces
+title: Consumer defines, adapter fulfils, parent creates
+addresses: qg-understandable, qg-extensible
 :::
 ```
 
-## ABC zuerst
+## Own Score Model
 
-Unsere Sätze schreiben wir in ABC: kurz, im Vergleich zweier Stände lesbar, von `abcjs` (MIT) gelesen und gezeichnet. Verworfen als erstes Format: MusicXML, zu lang zum Prüfen; MIDI, ohne Fingersatz und Notenschreibweise.
+All blocks share our own model of music. Rejected: ABC throughout the code, because every piece would hang on one format and
+one library. The price: what the model does not know is lost, so the reader reports it.
+
+```arc42
+:::decision
+status: accepted
+date: 2026-12-28
+id: dec-score-model
+title: Own score model instead of a notation format
+addresses: qg-extensible, qg-understandable
+:::
+```
+
+## ABC First
+
+We write our scores in ABC: short, readable in a diff, read and drawn by `abcjs` (MIT). Rejected as the first format:
+MusicXML, too long to review; MIDI, without fingering and note spelling.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
 id: dec-abc
-title: ABC als erstes Format
-addresses: qg-wachsen, con-lizenz
+title: ABC as the first notation
+addresses: qg-extensible, con-licence
 :::
 ```
 
-## Sätze vor dem Bauen erzeugen
+## Import Before the Build
 
-Die Laufzeit lädt den Kern ohne die Plugins der App. Darum schreibt ein Befehl die Sätze als JSON, und die Prüfung in GitHub Actions schlägt an, wenn sie veraltet sind. Verworfen: ein eigenes Vite-Plugin, weil der Kern beim Prüfen seine Daten nicht fände.
+The runtime checks the logic without the app's plugins. So a command writes the scores as JSON, and CI fails when they are
+out of date. Rejected: a Vite plugin, because the logic would not find its scores during the check.
 
 ```arc42
 :::decision
 status: proposed
 date: 2026-12-28
-id: dec-vorab
-title: Fertige Sätze als erzeugtes JSON
-addresses: con-plattform
+id: dec-import
+title: Scores are imported by a command before the build
+addresses: con-platform
 :::
 ```
 
-## Weg in app.yaml
+## Path in app.yaml
 
-Etappen sind Gruppen, Sätze sind Routen. Die Plattform verlangt die Datei ohnehin. Verworfen: eine zweite Datei für den Weg, weil sie dasselbe noch einmal sagte.
+Stages are groups, scores are routes. The platform needs this file anyway. Rejected: a second file for the path, because it
+would say the same twice.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
-id: dec-weg
-title: Etappen und Reihenfolge in src/app.yaml
-addresses: qg-wachsen, con-plattform
+id: dec-path
+title: Stages and order in src/app.yaml
+addresses: qg-extensible, con-platform
 :::
 ```
 
-## Freischalten durch Bestätigen
+## Unlock by Confirmation
 
-Etappen öffnet man über eine Seite mit dem bisher Gelernten und „Ja, kann ich alles“. Die App prüft nichts nach. Verworfen: alles offen, weil das Freischalten fehlte; Proben zum Vorspielen, zu viel für die erste Version. Links öffnen ein Stück immer.
+A page lists what was taught before, and "Ja, kann ich alles" opens the stage. Nothing is checked. Rejected: everything open,
+because unlocking was missed; test passages, too much for the first version. A link to a piece always works.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
-id: dec-selbsttest
-title: Selbsttest als eine Seite
-addresses: qg-wachsen
+id: dec-self-test
+title: The self-test is one page
 :::
 ```
 
-## Audio-Uhr statt tick
+## Audio Clock Instead of Tick
 
-Der `tick` kommt über `setInterval` und zählt Aufrufe. Bei Last liefe er der Musik nach. Darum kommt die Zeit als Eingabe. Durchspiele der Plattform bleiben möglich, weil sie Eingaben mit Werten kennen.
+The platform's `tick` counts calls of an interval and falls behind the music under load. So time comes with each action.
+Playthroughs still work, because their inputs can carry values.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
-id: dec-uhr
-title: Zeit kommt von der Audio-Uhr
+id: dec-clock
+title: Time comes from the audio clock
 addresses: qg-timing
 :::
 ```
 
-## Mikrofon bestätigt nur
+## Microphone Only Confirms
 
-Im [Versuch](../mikrofon-versuch.md) stimmte das Urteil über erwartete Töne in 81 von 85 Fällen, die genaue Liste aller Töne nur in 38. Darum sagt die App mit Mikrofon nie, welche falsche Taste es war. „Im Takt“ folgt erst nach einem Versuch auf echten Geräten.
+In the [trial](../microphone-trial.md) the judgement on expected notes was right in 81 of 85 cases, the exact list of sounding
+notes in only 38. So with the microphone the app never names a wrong key. Playing in time waits for a trial on real devices.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
-id: dec-mikrofon
-title: Mikrofon prüft nur erwartete Töne
-addresses: qg-ehrlich, risk-mikrofon
+id: dec-microphone
+title: The microphone only confirms expected notes
+addresses: qg-honest, risk-microphone
 :::
 ```
 
-## Klang zuerst aus Obertönen
+## Screen and MIDI First
 
-Das Verfahren aus `lernapps/musik` braucht keine Dateien und kein `fetch`. Aufnahmen klängen echter, wiegen aber rund 200 kB je Ton. Der Klang liegt hinter einer Schnittstelle und lässt sich tauschen, wenn er Lernende stört.
+Both recognise every key exactly. The microphone follows after the trial on real devices. Rejected: all three at once, because
+the largest risk would hold up the first piece. The price: an acoustic piano has to wait, and an iPad has only screen keys.
 
 ```arc42
 :::decision
 status: proposed
 date: 2026-12-28
-id: dec-klang
-title: Berechneter Klavierklang in der ersten Version
-addresses: con-datenschutz, risk-klang
+id: dec-order
+title: Screen and MIDI before the microphone
+addresses: con-browser, risk-microphone
 :::
 ```
 
-## Drei Eingänge, gebaut nacheinander
+## Computed Piano First
 
-Bildschirm und MIDI melden jede Taste genau, darum kommen sie zuerst. Auf iPhone und iPad bleibt ohne MIDI nur Bildschirm oder Mikrofon. Das Mikrofon folgt nach dem Versuch auf echten Geräten. Verworfen: alle drei auf einmal, weil das größte Risiko dann das erste Stück aufhielte.
+The method of `lernapps/musik` needs no files and no `fetch`. Recordings would sound richer but weigh about 200 kB per note.
+They can be added as another adapter.
 
 ```arc42
 :::decision
 status: proposed
 date: 2026-12-28
-id: dec-reihenfolge
-title: Erst Bildschirm und MIDI, dann Mikrofon
-addresses: con-browser, risk-mikrofon
+id: dec-sound
+title: Computed piano sound in the first version
+addresses: con-privacy, risk-sound
 :::
 ```
 
-## Lernstand nur im Browser
+## Progress on the Device
 
-Gespeichert wird je Abschnitt das sichere Tempo, dazu Bestätigtes und Einstellungen. Alles Weitere berechnet die App. Preis: Wer das Gerät wechselt, beginnt neu.
+Saved per section: the safe tempo, plus confirmed skills and settings. Everything else is derived. The price: a new device
+starts from zero.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
-id: dec-lernstand
-title: Kleiner Lernstand auf dem Gerät
-addresses: con-speicher, con-datenschutz
+id: dec-progress
+title: Small progress record on the device
+addresses: con-storage, con-privacy
 :::
 ```
 
-## Hilfen einzeln schaltbar
+## Aids Instead of Modes
 
-Wer Noten kennt, beginnt mit Noten; wer sie nicht kennt, mit Balken. Farbe steht nie allein. Verworfen: getrennte Modi für Kinder und Erwachsene, weil dann alles doppelt entstünde.
+Who reads music starts with staves, who does not starts with bars. Rejected: separate modes for children and adults, because
+everything would exist twice.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
-id: dec-hilfen
-title: Ansicht frei wählbar statt getrennter Modi
-addresses: con-zugang
+id: dec-aids
+title: Free choice of aids instead of modes
+addresses: con-accessibility
+:::
+```
+
+## English Architecture and Code
+
+Texts for learners and the didactic documents stay German.
+
+```arc42
+:::decision
+status: accepted
+date: 2026-12-28
+id: dec-language
+title: English for architecture, code and data keys
+addresses: con-language
 :::
 ```

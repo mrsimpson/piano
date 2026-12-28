@@ -1,81 +1,94 @@
-# Randbedingungen
+# Architecture Constraints
 
-## Laufzeit der Plattform bleibt unverändert
+## Platform Runtime Stays Unchanged
 
-Die App nutzt den Archetyp `interactive` von `@lernapps/app-templates`. Er gibt den Kern mit `start`, `step` und `tick`, die Startseite und die Routen vor.
-Er lädt den Kern beim Bauen ohne die Plugins der App.
+The app uses the archetype `interactive` of `@lernapps/app-templates`. The runtime owns the state and calls the app's logic.
+When it checks that logic during the build, it does not load the app's own Vite plugins.
 
 ```arc42
 :::constraint
-id: con-plattform
-title: Archetyp interactive, Laufzeit unverändert
+id: con-platform
+title: Archetype interactive, runtime unchanged
 category: technical
 source: lernapps.net
 :::
 ```
 
-## Nichts verlässt das Gerät
+## Nothing Leaves the Device
 
-Kein Konto, kein Tracking, keine Anfrage an fremde Server. Eigener Code darf kein `fetch` nutzen, darum liegt alles im Paket.
-Das Mikrofon wird im Browser ausgewertet; nichts wird aufgenommen oder gesendet.
+No account, no tracking, no request to other servers. The app's own code may not use `fetch`, so everything is bundled.
+Sound from the microphone is analysed in the browser and neither stored nor sent.
 
 ```arc42
 :::constraint
-id: con-datenschutz
-title: Kein Konto, kein Tracking, keine Netzanfrage
+id: con-privacy
+title: No account, no tracking, no network request
 category: organizational
 source: lernapps.net
 :::
 ```
 
-## Wenig Speicher
+## Little Storage
 
-Je App erlaubt die Plattform 100 kB im Browser, nur über `createStorage`.
+The platform allows each app 100 kB in the browser, through its storage wrapper only.
 
 ```arc42
 :::constraint
-id: con-speicher
-title: Höchstens 100 kB Lernstand
+id: con-storage
+title: At most 100 kB of progress
 category: technical
 source: @lernapps/tooling
 :::
 ```
 
-## Bedienbar für alle
+## Usable by Everyone
 
-WCAG 2.1 AA und eine Breite von 360 px. Farbe ist nie der einzige Hinweis.
+WCAG 2.1 AA and a width of 360 px. Colour is never the only cue.
 
 ```arc42
 :::constraint
-id: con-zugang
-title: WCAG 2.1 AA und 360 px
+id: con-accessibility
+title: WCAG 2.1 AA and 360 px
 category: organizational
 source: lernapps.net
 :::
 ```
 
-## Grenzen der Browser
+## Browser Limits
 
-Safari auf iPhone und iPad kennt kein Web MIDI. Ton und Mikrofon starten erst nach einem Tippen.
+Safari on iPhone and iPad has no Web MIDI. Sound and microphone start only after a tap.
 
 ```arc42
 :::constraint
 id: con-browser
-title: Kein Web MIDI auf iPhone und iPad
+title: No Web MIDI on iPhone and iPad
 category: technical
-source: caniuse.com/midi, geprüft 2026-12-28
+source: caniuse.com/midi, checked 2026-12-28
 :::
 ```
 
-## Freie Inhalte
+## Free Content
 
-Nur gemeinfreie Werke in eigenen Sätzen, nur Pakete mit offener Lizenz. Jeder Satz nennt seine Quelle.
+Only works in the public domain, in our own arrangements, and only packages with an open licence. Every score names its source.
 
 ```arc42
 :::constraint
-id: con-lizenz
-title: Gemeinfreie Werke, offene Lizenzen
+id: con-licence
+title: Public domain works, open licences
 category: organizational
 source: lernapps.net
+:::
+```
+
+## Language
+
+Architecture, code, file names and data keys are English. Texts for learners are German first. The didactic documents stay German.
+
+```arc42
+:::constraint
+id: con-language
+title: English architecture and code, German learner texts
+category: convention
+source: operator, 2026-12-28
 :::
 ```
