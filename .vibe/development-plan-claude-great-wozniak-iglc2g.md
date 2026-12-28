@@ -62,6 +62,23 @@ Vorschläge, noch nicht bestätigt; V-2 bis V-4 und der Lernweg hängen an KD-6 
 - Rechte: „Alle meine Entchen“ nennt einen Arrangeur, eine Rechteinhaberin und MuseScore als Quelle, „Alle Jahre wieder“ MuseScore.
   Eine Lizenz steht nicht dabei. Nicht übernehmen, eigene Sätze schreiben.
 
+### Erfahrung mit `pianobuddy` (Angabe der Person, die den Auftrag gab, 2026-12-28)
+- Spaß machte es, überhaupt bekannte Melodien aus einem Instrument zu bekommen, ohne Noten kennen zu müssen.
+- Den Jüngsten halfen die Balken: Notenlinien sind schon recht eng, und Tonlängen sind darin schwer zu erkennen.
+
+### Zentrum der App (Vorschlag, offen, KD-6)
+Leitsatz: „Ich hole ein Lied, das ich kenne, aus dem Klavier.“ Das Lied ist die Lektion; es gibt keinen Kurs neben den Liedern.
+- Ablauf je Lied: hören und mitsingen, nachspielen, im Takt spielen, in Noten wiederfinden, verändern.
+- Jedes Lied bringt eine neue Sache. Auf jeder Stufe stehen mehrere Lieder zur Wahl.
+- Vom Balken zur Note, am selben Lied: (1) große farbige Balken, Länge ist Dauer; (2) Balken steigen und fallen mit der Tonhöhe auf
+  wenigen, weiten Linien; (3) Notenkopf am Anfang des Balkens; (4) Balken und Farbe verblassen; (5) übliches Notenbild.
+  Regelmäßig ein kurzer Blick ohne Hilfe, sonst bleibt die Hilfe eine Krücke. Annahme, durch keine Studie belegt.
+- Spiel heißt Musik machen: Echo, Begleitband, Verändern, Erfinden. Keine Punkte, keine Strafe für verpasste Tage.
+- Zwei Hände früh: links ein gehaltener Ton, später Quinte, Dreiklang, eigene Bewegung.
+- Drei Eingänge, ein Kern: „Bunt“ für Kleine, Lied für Lied für Schulkinder, mehr Begleitung und Akkorde für Ältere.
+- Eine Landkarte zeigt, was man schon kann und was als Nächstes passt.
+Offen: Welches Ziel hat Vorrang, Lieder spielen oder Noten lesen? Welche Altersgruppe zuerst?
+
 ### Lernweg (vorläufig, hängt an KD-6)
 1. Ankommen: Sitz und Handhaltung, Fingerzahlen, das C finden, erste Töne nach Gehör.
 2. Rechte Hand: fünf Töne C bis G, Violinschlüssel, Viertel, Halbe, Ganze; erste Lieder.
@@ -92,7 +109,6 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 
 ## Ideation
 ### Tasks
-- [ ] Recherche: etablierte Methoden, Belege, Motivation und Spiel, bestehende Apps (Bericht nach `docs/klavierdidaktik.md`)
 - [ ] Entscheiden, was im Zentrum steht (KD-6), und Lernweg und Vorschläge danach anpassen
 - [ ] Vorschläge V-1 bis V-7 und den Lernweg bestätigen lassen
 - [ ] Anzeigenamen der App festlegen (Vorschlag: „Zwei Hände“)
@@ -103,6 +119,8 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [x] Katalog, Lernlandkarte, Plattformregeln und Archetypen geprüft
 - [x] Namen des Repos festgelegt: `mrsimpson/Piano`
 - [x] `pianobuddy` geprüft: ersetzen, Idee als Modus behalten (V-6)
+- [x] Recherche der Methoden, Belege und Apps: `docs/klavierdidaktik.md`, tragende Belege nachgeprüft
+- [x] Erfahrung mit `pianobuddy` erfragt
 - [x] Lernweg, Umfang und Grenzen entworfen
 
 ## Architecture
