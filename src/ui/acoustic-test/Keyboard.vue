@@ -9,6 +9,7 @@ const props = defineProps<{
   hold: readonly number[];
   nameOf: (note: number) => string;
 }>();
+const MIDDLE_C = 60;
 const WHITE = new Set([0, 2, 4, 5, 7, 9, 11]);
 
 const keys = computed(() => {
@@ -26,7 +27,8 @@ const keys = computed(() => {
   <svg class="keyboard" :viewBox="`-1 -1 ${keys.width + 2} 102`" aria-hidden="true">
     <g v-for="key in keys.white" :key="key.note" :class="['white', key.mark]">
       <rect :x="key.x" y="0" width="20" height="100" rx="2" />
-      <text v-if="key.mark || key.note === 60" :x="key.x + 10" y="90">{{ key.name }}</text>
+      <text v-if="key.mark" :x="key.x + 10" y="90">{{ key.name }}</text>
+      <circle v-else-if="key.note === MIDDLE_C" :cx="key.x + 10" cy="86" r="3" />
     </g>
     <rect v-for="key in keys.black" :key="key.note" class="black" :x="key.x" y="0" width="12" height="60" rx="1" />
   </svg>
@@ -49,6 +51,10 @@ const keys = computed(() => {
   font-size: 13px;
   font-weight: 700;
   text-anchor: middle;
+}
+
+.white circle {
+  fill: #475569;
 }
 
 .press rect {

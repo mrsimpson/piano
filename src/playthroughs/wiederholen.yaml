@@ -22,9 +22,9 @@ steps:
             },
           ],
       }
-    announce: "Drücke: tiefes E"
+    announce: "Drücke: mittleres E"
   - inputs: [{ kind: action, name: again }]
     state: { index: 1, results: [] }
-    announce: "Drücke: tiefes C"
+    announce: "Drücke: mittleres C"
   - inputs: [{ kind: action, name: stop }]
     state: { phase: intro, index: 0 }

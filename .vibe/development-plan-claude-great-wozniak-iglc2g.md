@@ -50,12 +50,12 @@ Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md
 - V-1 Archetyp `interactive`: Die Lernenden handeln in Echtzeit; ein Trainer ist nie ein `explainer` (Skill `lernapps-app`).
 - V-2 Sechs Etappen, jede mit mehreren Stücken zur Wahl. Gebaut wird zuerst ein Stück durch alle Schichten, dann Etappe für Etappe.
 - V-3 Zwei Spielweisen je Stück: „Warten“ (die App wartet auf den richtigen Ton) und „Im Takt“ (Metronom, Tempo wählbar).
-- V-4 Aussehen: ruhig und erwachsen, ohne Figuren und Punktejagd, damit es Kindern und Erwachsenen passt.
+- V-4 (bestätigt am 2026-12-28) Aussehen: ruhig und erwachsen, ohne Figuren und Punktejagd, damit es Kindern und Erwachsenen passt.
 - V-6 `pianobuddy` bleibt online, bis der Modus „Bunt“ alles kann, was Kinder dort heute tun. Sein Code ist Vorlage, nicht
   Grundlage (siehe Notes).
 - V-7 Die drei Eingänge sind keine getrennten Modi, sondern Voreinstellungen aus Ansicht und erstem Stück. Jede Ansicht geht mit
   jedem Stück. Die App stellt nie von allein um.
-- V-5 Sprache: erst Deutsch; die Texte liegen in Nachrichtendateien, Englisch kann folgen.
+- V-5 Entschieden am 2026-12-28: Deutsch und Englisch, von Anfang an vollständig.
 
 ## Notes
 ### Einordnung in Plattform-Design und Architektur
@@ -190,18 +190,18 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [ ] Plan ist bestätigt
 
 ### Tasks
-**Stand 2026-12-28:** „Ja. Bau den Akustik-Test“. Klangauswertung, Ablauf und Seite sind gebaut, noch ohne die Vorlage von lernapps:
-`lernapps create` verlangt einen eigenen Plan (`.vibe/plans/01-….md`), der Schritt für Schritt bis „Code“ abgehakt ist. Dieser Plan
-ist angelegt, aber nicht abgehakt. Bis dahin fehlen Startseite, GitHub Actions und die Prüfungen der Plattform.
+**Stand 2026-12-28:** Die App ist mit `lernapps create` angelegt; ihr Plan ist `.vibe/plans/01-piano.md`. Alle Prüfungen der Plattform
+bestehen. Zwei Prüfungen mit frischem Blick (lernende Person, Klavierlehrkraft) sind eingearbeitet. Es fehlt der Test am echten Klavier.
 
 **M1 Akustik-Test in der App** Ergebnis: Die App zeigt Tasten und Akkorde, man spielt sie am Klavier, sie sagt, was sie gehört hat
 Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
-- [ ] App mit `lernapps create` anlegen (Archetyp `interactive`), Prüfungen in GitHub Actions, Architektur umziehen
+- [x] App mit `lernapps create` anlegen (Archetyp `interactive`), Prüfungen in GitHub Actions, Architektur umziehen
 - [ ] Schnittstelle `Hear Played Notes` für das Üben (der Akustik-Test hat vorerst seine eigene, `Ear`)
 - [x] Adapter `Microphone` mit dem Vorher-Nachher-Spektrum; getestet mit gemischten Klaviertönen
 - [x] Seite „Akustik-Test“: Klaviatur mit markierten Tasten, sechs Teile, „Verspielt, noch mal“, Ergebnis, Aufnahme auf Wunsch speichern
 - [x] Ganzer Ablauf im Browser geprüft, mit einer Klangdatei anstelle des Mikrofons; 360 px und Tablet
-- [ ] Pull Request mit Vorschau öffnen (erst nach Zustimmung); Pages auf `gh-pages` stellen (nur die Person, der das Repo gehört)
+- [x] Pull Request mit Vorschau öffnen
+- [ ] Vorschau erreichbar; Pages auf `gh-pages` stellen (nur die Person, der das Repo gehört)
 - [ ] Test am echten Klavier auf Handy, Tablet und Laptop (nur ein Mensch kann das)
 - [ ] Verfahren an den gespeicherten Dateien vergleichen und das beste einbauen
 - [ ] **Entscheidung 1:** Kriterien erfüllt? Sonst Ausweichweg wählen

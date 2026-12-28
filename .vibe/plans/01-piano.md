@@ -67,6 +67,13 @@ Tasten und Akkorde, man spielt sie am echten Klavier, und sie sagt, was das Mikr
 - Sprachen: Deutsch und Englisch.
 - Grenzen: braucht ein Klavier und ein Mikrofon. Oktaven verwechselt die App oft.
 
+### Prüfungen mit frischem Blick, 2026-12-28
+- Als lernende Person geprüft, mit Klangdatei statt Klavier. Geändert: Der Test beginnt beim mittleren C; das Bild ist als Ausschnitt
+  erklärt; „Aufgabe“ statt „Stelle“; Hinweise zum Loslassen; ein Urteil in einem Satz, Zahlen in den Einzelheiten.
+- Als Klavierlehrkraft geprüft. Geändert: Hände genannt, „tief, mittel, hoch“ erklärt, Finger erst auflegen, ein Akkord mit einem
+  Melodieton, der keine Oktave ist.
+- Bleibt so: „So geht's“ und „Abbrechen“ beenden den Lauf ohne Rückfrage. Sprache oder Lärm im Raum kann die App weiterschalten.
+
 ## Explore
 
 <!--
@@ -151,11 +158,11 @@ Wörtlich aus dem Gespräch vom 2026-12-28. Wo nichts steht, ist die Antwort off
 ### Content method
 
 - Muster „zeigen, tun, Rückmeldung“ für beide Bausteine: fest sind Ablauf und Klaviatur, verschieden sind die Tasten. Beispiel:
-  „Drücke zusammen: tiefes C, mittleres E“, danach „Letzte Stelle: gehört.“
-- Rückmeldung: „gehört“, „nicht alle Töne erkannt“, „nichts gehört“. Die App nennt nie eine falsche Taste, denn das kann sie nicht.
+  „Linke Hand: tiefes C. Rechte Hand: mittleres E.“, danach „Vorige Aufgabe: erkannt.“
+- Rückmeldung: „erkannt“, „nicht ganz erkannt“, „übersprungen“. Die App nennt nie eine falsche Taste, denn das kann sie nicht.
 - Core: Ablauf als Zustand (Einleitung, Stille, Stelle für Stelle, Ergebnis) und das Urteil über fertige Messungen. Kein Zufall.
-- User interface: Klaviatur mit markierten Tasten, Text zu jeder Stelle, Knöpfe „Gespielt, aber nichts passiert“, „Verspielt, letzte
-  Stelle noch mal“, „Abbrechen“; Ergebnis je Teil. Das Mikrofon ist ein Adapter der Oberfläche und liefert Messungen als Aktionen.
+- User interface: Klaviatur mit markierten Tasten, Text zu jeder Stelle, Knöpfe „Aufgabe überspringen“, „Vorige Aufgabe
+  wiederholen“, „Abbrechen“; Ergebnis je Teil. Das Mikrofon ist ein Adapter der Oberfläche und liefert Messungen als Aktionen.
 - Data: `src/data/acoustic-test.json` mit Teilen und Stellen. Eine neue Stelle ist eine Änderung an den Daten.
 - Playthroughs: Stelle gehört und verfehlt; Stelle übersprungen und wiederholt; Abbruch.
 - Routes: `akustik-test`.
@@ -180,8 +187,8 @@ Wörtlich aus dem Gespräch vom 2026-12-28. Wo nichts steht, ist die Antwort off
 - [x] Set up the acoustic test in the created app: core, data, microphone adapter and user interface, with its unit tests and playthroughs
 - [x] Complete the texts in German and English, the start page in src/app.yaml, and the app sections of docs/arc42
 <!-- tasks: pattern (2 added): the one page or screen that is the pattern for the others -->
-- [ ] Load skill `lernapps-learner-check` and do its learner check on the pattern page. Fix what it finds.
-- [ ] Do the subject check of skill `lernapps-learner-check` on the pattern page. Fix what it finds.
+- [x] Load skill `lernapps-learner-check` and do its learner check on the pattern page. Fix what it finds.
+- [x] Do the subject check of skill `lernapps-learner-check` on the pattern page. Fix what it finds.
 - [ ] **Checkpoint:** the pattern page. Show the creator the page and ask whether the others may follow it. Stop
       and wait. A change: change the pattern first.
 <!-- tasks: pages: the other pages or screens, after the pattern -->

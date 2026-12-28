@@ -29,21 +29,21 @@ is the text `part-<id>` in `src/messages/de.json` and `en.json`.
 
 ## Terminology
 
-- Learners are addressed with „du“. The step of a run is „Stelle“, in English "step".
+- Learners are addressed with „du“. The step of a run is „Aufgabe“, in English "step"; „Stelle“ and „letzte“ were misread.
 - Keys: „tiefes“, „mittleres“, „hohes“ plus the letter: 48 to 59, 60 to 71, from 72. German „H“ is English "B".
-- „erkannt“ or „gehört“, never „richtig“ or „falsch“: the app judges the microphone, not the person.
+- „erkannt“, never „richtig“ or „falsch“: the app judges the microphone, not the person.
 - Quiet and adult: no characters, points or praise.
 
 ## Exercise patterns
 
-Show, do, feedback: the app marks and names keys, the person presses them, the app says „gehört“, „nicht alle Töne erkannt“
-or „nichts gehört“ and moves on. Fixed: flow and keyboard. Varies: the keys. Example: part `two-hands`, keys 48 and 64.
+Show, do, feedback: the app marks and names keys, the person presses them, the app says „erkannt“ or „nicht ganz erkannt“ and
+moves on. With two or four keys the highest is for the right hand, three keys are a chord for one hand. Fixed: flow and keyboard. Varies: the keys. Example: part `two-hands`, keys 48 and 64.
 The app never names a wrong key, because the microphone cannot tell.
 
 ## Figures
 
 One figure, the keyboard in `src/ui/acoustic-test/Keyboard.vue`: keys to press are blue with their letter, held keys light blue
-with a dashed edge. It is hidden from screen readers, because the same is written as text above it.
+with a dashed edge, a dot marks middle C. The page says that it is only the middle part of a piano. It is hidden from screen readers, because the same is written as text above it.
 
 ## Sources
 
@@ -59,6 +59,10 @@ with a dashed edge. It is hidden from screen readers, because the same is writte
 4. Run `npx --no -- lernapps check`, then commit.
 
 ## Rules learned from mistakes
+
+- Start with middle C: beginners find it first, and count the other keys from there.
+- Say which hand plays and when to let go; beginners cannot guess it.
+- End with a verdict in one sentence; numbers go into the details.
 
 - A threshold for attacks is checked against a whole run in the browser, not only with synthetic tones: the first one missed
   most attacks.

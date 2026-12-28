@@ -140,17 +140,30 @@ function summary(part: string, results: readonly Result[]): Summary {
   };
 }
 
+export type Verdict = "good" | "partly" | "poor";
+
+/** The share of confirmed moments the trial asks for (docs/microphone-trial.md), and half of them. */
+const GOOD = 0.95;
+const PARTLY = 0.5;
+
+function verdictOf({ confirmed, moments }: Summary): Verdict {
+  if (confirmed >= GOOD * moments) return "good";
+  return confirmed >= PARTLY * moments ? "partly" : "poor";
+}
+
 /** One line per part with keys, then the whole run and its median answer time. */
 export function evaluate(results: readonly Result[]) {
   const times = results.flatMap((result) => (result.ms === null ? [] : [result.ms])).sort((a, b) => a - b);
+  const all = summary("all", results);
   return {
+    verdict: verdictOf(all),
     parts: PARTS.map((part) =>
       summary(
         part,
         results.filter((result) => MOMENTS[result.moment]?.part === part),
       ),
     ).filter((part) => part.moments > 0),
-    all: summary("all", results),
+    all,
     medianMs: times[Math.floor(times.length / 2)] ?? null,
   };
 }

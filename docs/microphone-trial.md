@@ -36,7 +36,7 @@ It needs no piano skills: single keys and chords, one at a time, without a beat.
 | 6 Hold and tap | hold the low C, play three keys above it | does a ringing note disturb? |
 
 - **Flow:** the app shows the keys, waits for the attack, listens briefly and moves on. It moves on whether or not it recognised the notes.
-  "Verspielt, noch mal" repeats a moment.
+  "Vorige Aufgabe wiederholen" repeats a moment.
 - **Wrong notes need no wrong playing:** for each moment the app also asks itself whether other notes, which were not shown, sound.
   A yes is a false confirmation.
 - **Result:** per part how many moments were confirmed, how many false confirmations, the time from attack to answer, and the device.
@@ -56,12 +56,12 @@ several runs on phone, tablet and laptop.
 
 | Check | Shown moments confirmed | Other notes wrongly confirmed | Octaves wrongly confirmed |
 |---|---|---|---|
-| 336 mixed moments, two noise levels | 320 (95 %) | 138 of 4728 (3 %) | 245 of 996 |
-| one whole run in Chromium, sound file as microphone | 28 of 28 | 12 of 388 (3 %) | 21 of 89 |
+| 336 mixed moments, two noise levels | 324 (96 %) | 147 of 4692 (3 %) | 248 of 1032 |
+| one whole run in Chromium, sound file as microphone | 28 of 28 | 13 of 385 (3 %) | 21 of 92 |
 
 - The method compares the spectrum before and after each attack and explains the increase by notes with their overtones.
 - The threshold 0.2 was chosen with the same recordings, so real results will probably be worse.
-- Weakest are chords with a melody note above: 15 of 36 were missed among the mixed moments.
+- Weakest are chords with a melody note above: 11 of 36 were missed among the mixed moments.
 - Half of the answers arrived within 220 ms of the attack. The delay of the microphone itself is not included.
 
 **Later use:** the test can stay in the app as the page that sets up the microphone for the learner's own piano.
