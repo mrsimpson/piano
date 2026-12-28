@@ -65,7 +65,7 @@ several runs on phone, tablet and laptop.
 - Half of the answers arrived within 220 ms of the attack. The delay of the microphone itself is not included.
 
 ### First run on a real piano
-2026-12-28, an acoustic piano, a phone with Safari, one run by a person who does not play. The recording is not in the repository.
+2026-12-28, a piano, a phone with Safari, one run by a person who does not play. The recording is not in the repository.
 
 - The app confirmed 26 of 28 moments, with 12 false alarms in 385, and answered after 204 ms (median).
 - The spectrum shows what was really pressed. In two moments it was not the shown keys: once the app noticed, once (two Ds instead
