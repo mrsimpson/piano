@@ -10,7 +10,7 @@ Er beschreibt, was Lernende erleben, nicht die Technik.
 - Melodie: Volksweise. Text: Franz Wiedemann (1821–1882). Melodie abgeglichen mit
   [Wikibooks, Liederbuch](https://de.wikibooks.org/wiki/Liederbuch/_H%C3%A4nschen_klein) (dort in D-Dur). Der Satz ist ein eigener.
 
-Wer kein Kinderlied will, wählt auf derselben Stufe „Freude, schöner Götterfunken“ (Beethoven). Der Hauptteil liegt auch auf C bis G.
+Dieses Lied gilt für Kinder. Jugendliche und Erwachsene beginnen mit einem Instrumentalstück: `stueck-pachelbel-kanon.md`.
 
 ## Die Noten
 4/4-Takt, C-Dur. Ein Strich `–` hält den Ton einen Schlag weiter.
