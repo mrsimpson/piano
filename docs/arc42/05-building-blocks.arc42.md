@@ -787,7 +787,8 @@ path: src/core/hearing
 
 #### Confirm Keys
 
-Returns the asked keys that sound; none if another key was the strongest.
+Returns the asked keys that sound; none if a key with another name was the strongest. A note an octave too high or too low
+counts as right: octaves are too alike to tell apart.
 
 ```arc42
 :::interface
