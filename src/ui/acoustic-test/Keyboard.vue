@@ -1,0 +1,64 @@
+<script setup lang="ts">
+// A piano keyboard that marks the keys to press and those to hold. Only a picture: the same is written as text.
+import { computed } from "vue";
+
+const props = defineProps<{ from: number; to: number; press: readonly number[]; hold: readonly number[] }>();
+const NAMES: Record<number, string> = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "H" };
+
+const keys = computed(() => {
+  let x = 0;
+  const all = Array.from({ length: props.to - props.from + 1 }, (_, i) => props.from + i).map((note) => {
+    const name = NAMES[note % 12];
+    const mark = props.press.includes(note) ? "press" : props.hold.includes(note) ? "hold" : "";
+    return { note, name, mark, x: name ? x++ * 20 : x * 20 - 6 };
+  });
+  return { white: all.filter((key) => key.name), black: all.filter((key) => !key.name), width: x * 20 };
+});
+</script>
+
+<template>
+  <svg class="keyboard" :viewBox="`-1 -1 ${keys.width + 2} 102`" aria-hidden="true">
+    <g v-for="key in keys.white" :key="key.note" :class="['white', key.mark]">
+      <rect :x="key.x" y="0" width="20" height="100" rx="2" />
+      <text v-if="key.mark || key.note === 60" :x="key.x + 10" y="90">{{ key.name }}</text>
+    </g>
+    <rect v-for="key in keys.black" :key="key.note" class="black" :x="key.x" y="0" width="12" height="60" rx="1" />
+  </svg>
+</template>
+
+<style scoped>
+.keyboard {
+  display: block;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+.white rect {
+  fill: #fff;
+  stroke: #475569;
+}
+
+.white text {
+  fill: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.press rect {
+  fill: #1d4ed8;
+}
+
+.press text {
+  fill: #fff;
+}
+
+.hold rect {
+  fill: #dbeafe;
+  stroke-dasharray: 4 3;
+}
+
+.black {
+  fill: #1e293b;
+}
+</style>
