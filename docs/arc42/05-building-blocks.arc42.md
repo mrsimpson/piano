@@ -1,24 +1,25 @@
-# Building Block View
+# Building Blocks
 
-Each block has one responsibility. An interface says what its owner offers or, for an adapter interface, what its owner
-asks others to fulfil. Solid arrows mean "uses", dotted arrows mean "fulfils".
+<!-- From @lernapps/app-templates 0.46.0 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
 
-## The Adapter Pattern Used Here
+The generic part has three roots that every app shares: the shared runtime of `@lernapps/app-templates`, the tooling
+helpers of `@lernapps/tooling` and the skills the app commits.
 
-| Role | Task | Playing | Seeing | Hearing | Importing |
-|---|---|---|---|---|---|
-| Consumer | defines the interface | Practice Room | Practice Room | Practice Room | Piece Check |
-| Adapter | fulfils it | Screen Keys, MIDI Keyboard, Microphone | Bar View, Staff View | Computed Piano | ABC Reader |
-| Parent of the adapters | chooses and creates one | Instruments | Score Views | Sound | Notation Readers |
+Each archetype's extension adds the rest of level 1. It defines the runtime `bb-archetype-runtime` with the parts
+`bb-build`, `bb-validation`, `bb-render`, `bb-shell`, `bb-e2e` and `bb-runtime-texts`, under exactly these ids. It
+also defines the parts the creator writes; one of them provides `if-archetype-content`. Parts that only some
+archetypes have are in their extensions. A loading indicator (`dec-no-size-limit`) and a settings dialog
+(`dec-no-settings`) are not part of the frame.
 
-The App asks each parent for an adapter and hands it to the Practice Room. The Practice Room knows only its own
-interfaces, never an adapter or its parent. Progress has a single adapter, which the App creates itself.
+Paths are relative to the root of `lernapps/app-templates`. In an app's copy, a template folder's paths lose the
+folder prefix. An app's architecture is this part followed by its extension, so the level-1 view of a whole app is in
+its extension.
 
-## Level 1
+## Level 1: the generic roots
 
 ```arc42
 :::diagram
-id: building-blocks-level-1
+id: building-blocks-generic
 view: building-block
 notation: mermaid
 :::
@@ -26,232 +27,305 @@ notation: mermaid
 
 ```mermaid
 flowchart TB
-    bb-platform-runtime["Platform Runtime"]
-    bb-app["App"]
-    bb-progress-store["Progress Store"]
-    bb-practice-room["Practice Room"]
-    bb-instruments["Instruments"]
-    bb-score-views["Score Views"]
-    bb-sound["Sound"]
-    subgraph bb-tutor["Tutor"]
-        bb-practice["Practice"]
-        bb-learning-path["Learning Path"]
+    subgraph bb-runtime["Shared runtime (runtime/shared)"]
+        bb-blocks["Content blocks (runtime/shared/blocks)"]
+    bb-questions["Questions (runtime/shared/questions)"]
+    bb-component-rules["Component rules (runtime/shared/vue-code.ts)"]
     end
-    bb-score["Score"]
-    bb-repertoire["Repertoire"]
-    bb-score-import["Score Import"]
-    bb-app -.->|"if-host-view"| bb-platform-runtime
-    bb-tutor -.->|"if-host-logic"| bb-platform-runtime
-    bb-progress-store -.->|"if-remember-progress"| bb-app
-    bb-app -->|"if-practise-piece"| bb-practice-room
-    bb-app -->|"if-choose-instrument"| bb-instruments
-    bb-app -->|"if-choose-view"| bb-score-views
-    bb-app -->|"if-start-sound"| bb-sound
-    bb-app -->|"if-suggest-piece"| bb-learning-path
-    bb-app -->|"if-unlock-stage"| bb-learning-path
-    bb-practice-room -->|"if-judge-playing"| bb-practice
-    bb-practice-room -->|"if-find-notes"| bb-score
-    bb-score-views -->|"if-find-notes"| bb-score
-    bb-practice -->|"if-find-notes"| bb-score
-    bb-tutor -->|"if-provide-lessons"| bb-repertoire
-    bb-score-import -->|"if-publish-scores"| bb-repertoire
-    bb-score-import -->|"if-build-score"| bb-score
+    bb-tooling["Tooling helpers (@lernapps/tooling)"]
+    bb-skills["Skills (.agents/skills)"]
 ```
 
-## Platform Runtime
+## Shared runtime
 
-Hosts the app: builds its pages, keeps its state and passes every action to its logic. External, not ours to change.
-It defines what an app must fulfil to be hosted.
+Built. The code the archetypes' runtimes share. It provides:
+
+- the page trees in every declared language, with the language switch and the 404 page;
+- learner texts by language;
+- reading content from YAML and reporting its problems by file and line;
+- restricted Markdown and formulas;
+- the frame of every page, with header, footer, and light and dark colours;
+- the examples check, which runs an exercise's examples through the same checker as the page;
+- Vue at build, for archetypes with components;
+- the content blocks, the questions and the component rules (below).
+
+The app never edits it.
 
 ```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
 :::building-block
-title: Platform Runtime
-id: bb-platform-runtime
-technology: @lernapps/app-templates
-:::
-```
-
-### Open by Address
-
-Opens the start page, the app, or one piece at `app/#<score id>`. An address stays valid once published.
-
-```arc42
-:::interface
-title: Open by Address
-id: if-open-by-address
-provider: bb-platform-runtime
-protocol: HTTPS, static files
-:::
-```
-
-### Host App Logic
-
-Asks for the first state of a piece and, for each action, the next state. The logic must be free of the browser and give
-the same result for the same actions, because the build replays them.
-
-```arc42
-:::interface
-title: Host App Logic
-id: if-host-logic
-provider: bb-platform-runtime
-protocol: TypeScript
-:::
-```
-
-### Host App View
-
-Asks for a component that shows the current state and reports the learner's actions.
-
-```arc42
-:::interface
-title: Host App View
-id: if-host-view
-provider: bb-platform-runtime
-protocol: Vue
-:::
-```
-
-## App
-
-Carries a learner through a visit: restores progress, shows path, self-test or practice room, and saves progress.
-It puts the parts together: it gets instrument, view and sound from their parents and hands them to the Practice Room.
-
-```arc42
-:::building-block
-title: App
-id: bb-app
-technology: Vue
-requires: if-practise-piece, if-choose-instrument, if-choose-view, if-start-sound, if-suggest-piece, if-unlock-stage
-realizes: if-host-view
-implements: concept-optional-aids
-:::
-```
-
-### Learn Pieces
-
-Lets a learner pick a piece, practise it, confirm "Ja, kann ich alles" to open the next stage, and set each aid.
-
-```arc42
-:::interface
-title: Learn Pieces
-id: if-learn-pieces
-provider: bb-app
-protocol: Browser
-:::
-```
-
-### Remember Progress
-
-Asks for the saved progress, and for new progress to be kept until the next visit. If nothing can be kept, the app must
-go on without an error.
-
-```arc42
-:::interface
-title: Remember Progress
-id: if-remember-progress
-provider: bb-app
-protocol: TypeScript
-:::
-```
-
-## Progress Store
-
-Adapter: keeps progress on the device, in the storage of the platform. Created by the App.
-
-```arc42
-:::building-block
-title: Progress Store
-id: bb-progress-store
-technology: @lernapps/tooling/storage
-realizes: if-remember-progress
-implements: concept-adapters
-:::
-```
-
-## Practice Room
-
-Runs the practice of one piece: shows it, sounds accompaniment and metronome, takes in what is played and shows the
-feedback. It defines what it needs from instrument, view and sound.
-
-```arc42
-:::building-block
-title: Practice Room
-id: bb-practice-room
-technology: Vue
-requires: if-judge-playing, if-find-notes
-implements: concept-music-time, concept-optional-aids
-:::
-```
-
-### Practise a Piece
-
-Practises a given score with the instrument, view and sound handed over, until the learner leaves.
-
-```arc42
-:::interface
-title: Practise a Piece
-id: if-practise-piece
-provider: bb-practice-room
-protocol: Vue
-:::
-```
-
-### Hear Played Notes
-
-Asks an instrument to report each note: pitch, pressed or released, and when. The instrument also states whether it can
-name wrong keys, notice releases and keep up with a beat.
-
-```arc42
-:::interface
-title: Hear Played Notes
-id: if-hear-played-notes
-provider: bb-practice-room
-protocol: TypeScript
-:::
-```
-
-### Show a Passage
-
-Asks a view to show some bars of a score with the chosen aids, and to mark notes as next, right or missed.
-
-```arc42
-:::interface
-title: Show a Passage
-id: if-show-passage
-provider: bb-practice-room
-protocol: TypeScript
-:::
-```
-
-### Sound Notes in Time
-
-Asks to sound notes and metronome beats at given musical times, and to say which musical time a played note belongs to.
-
-```arc42
-:::interface
-title: Sound Notes in Time
-id: if-sound-notes
-provider: bb-practice-room
-protocol: TypeScript
-:::
-```
-
-## Instruments
-
-Knows which instruments this device supports. Creates the chosen one and releases it again.
-
-```arc42
-:::building-block
-title: Instruments
-id: bb-instruments
+id: bb-runtime
+title: Shared runtime
 technology: TypeScript
-implements: concept-adapters
+implements: concept-languages, concept-readable-without-js
 :::
 ```
 
+### Shared runtime modules
+
+The archetype's runtime uses them at build and in its tests.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-shared-runtime
+title: Page trees, languages, examples check, Vue at build
+provider: bb-runtime
+protocol: TypeScript imports (runtime/shared)
+:::
+```
+
+### Content blocks
+
+Built, for every archetype that shows content. The blocks are prose, a formula, a figure, a labelled figure, a table,
+a quotation and program code, with the credit of an image or quotation. Images come from the app's `src/images/`.
+This block owns their schema, their checks, their rendering and their look. The quiz shows them as material of a
+question, the explainer as blocks of a page.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-blocks
+title: Content blocks
+parent: bb-runtime
+technology: TypeScript
+:::
+```
+
+#### Content blocks interface
+
+Validation and rendering of an archetype use their types, checks and renderer.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-blocks
+title: The content blocks (checkMaterial, renderMaterial, materialIn)
+provider: bb-blocks
+protocol: TypeScript imports (runtime/shared/blocks), @lernapps/app-templates/blocks
+:::
+```
+
+### Questions
+
+Built, for every archetype that has questions. It holds the seven question types and decides what counts as a right
+answer. The same decision holds at build, in the browser and in the tests. The quiz asks the questions; the explainer
+uses them in its exercises. Neither archetype imports the other.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-questions
+title: Questions
+parent: bb-runtime
+technology: TypeScript
+:::
+```
+
+#### Questions interface
+
+Validation, rendering, browser code and tests of an archetype use the question types and their checker.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-questions
+title: The question types, rendering, engine and checker
+provider: bb-questions
+protocol: TypeScript imports (runtime/shared/questions), @lernapps/app-templates/questions
+:::
+```
+
+### Component rules
+
+Built, for every archetype that has Vue components. It checks a component and the app's modules it imports against
+the concept "Component rules" (chapter 8). Each archetype sets which modules count as the app's own.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-component-rules
+title: Component rules
+parent: bb-runtime
+technology: TypeScript, Vue SFC compiler
+implements: concept-component-rules
+:::
+```
+
+#### Component rules interface
+
+An archetype's validation runs these checks on its components.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-component-rules
+title: The code checks of a component (codeProblems, with the archetype's scope)
+provider: bb-component-rules
+protocol: TypeScript imports (runtime/shared/vue-code.ts)
+:::
+```
+
+## Tooling helpers
+
+Built. The parts of `@lernapps/tooling` that every app uses. Rules, helpers and guidance reach the app through
+updates, without edits. The block provides:
+
+- the build preset: lint with the lernapps rules, type check, format, unit tests and git hooks;
+- lint rules for the platform's rules;
+- `lernapps check`, which tests the built app;
+- the test browser setup at desktop width and 360 px;
+- small device storage, accessibility helpers and translation.
+
+The skills are a block of their own. Large storage (IndexedDB) is left out (`dec-small-storage`).
+
+```arc42
+:::ignore H014 @lernapps/tooling is installed in node_modules (node_modules/@lernapps/tooling), which git does not track, and the validator resolves paths only among tracked files (E011)
+:::
+:::building-block
+id: bb-tooling
+title: Tooling helpers
+technology: TypeScript, vite-plus, Playwright (@lernapps/tooling, an optional peer of this package)
+implements: concept-accessibility, concept-component-rules, concept-device-storage, concept-languages, concept-readable-without-js
+:::
+```
+
+### Preset interface
+
+The app's build configuration uses the preset with its archetype's plugin.
+
+```arc42
+:::ignore H014 the interface is in @lernapps/tooling, installed in the untracked node_modules (archetypes/shared/preset.ts)
+:::
+:::interface
+id: if-preset
+title: lernapps() preset
+provider: bb-tooling
+protocol: TypeScript import, @lernapps/tooling/preset
+:::
+```
+
+### Check command
+
+The creator's assistant, the pre-push hook and CI run `lernapps check`. Its report names each rule that failed.
+
+```arc42
+:::ignore H014 the interface is in @lernapps/tooling, installed in the untracked node_modules (check/)
+:::
+:::interface
+id: if-lernapps-check
+title: lernapps check command
+provider: bb-tooling
+protocol: CLI, validation report
+:::
+```
+
+### Device storage interface
+
+Loads, saves and removes values under the app's prefix. The app keeps working when storage is blocked or full.
+
+```arc42
+:::ignore H014 the interface is in @lernapps/tooling, installed in the untracked node_modules (archetypes/shared/storage.ts)
+:::
+:::interface
+id: if-device-storage
+title: createStorage(app)
+provider: bb-tooling
+protocol: TypeScript import, @lernapps/tooling/storage
+:::
+```
+
+### Accessibility helpers interface
+
+Announces changes to screen readers, moves the focus and tells whether the learner wants less motion.
+
+```arc42
+:::ignore H014 the interface is in @lernapps/tooling, installed in the untracked node_modules (archetypes/shared/a11y.ts)
+:::
+:::interface
+id: if-a11y
+title: announce, moveFocus, prefersReducedMotion
+provider: bb-tooling
+protocol: TypeScript import, @lernapps/tooling/a11y
+:::
+```
+
+### Translator interface
+
+Code gets learner texts from the translator, never as strings in code.
+
+```arc42
+:::ignore H014 the interface is in @lernapps/tooling, installed in the untracked node_modules (archetypes/shared/i18n.ts)
+:::
+:::interface
+id: if-translator
+title: translator(messages)
+provider: bb-tooling
+protocol: TypeScript import, @lernapps/tooling/i18n
+:::
+```
+
+## Skills
+
+Built in the tooling. An app commits its skills under `.agents/skills/`: one for every app, one for its archetype,
+some for content and listing, and the app's own content guide. `lernapps update` replaces the platform's skills and
+leaves the app's own alone. The skills hold the guidance that no check can give (`dec-skill-interface`).
+
+```arc42
+:::ignore H014 the skills are committed in each app under .agents/skills; this repository has none
+:::
+:::building-block
+id: bb-skills
+title: Skills
+technology: Markdown skills (SKILL.md), from the skills/ folder of @lernapps/tooling
+implements: concept-low-stimulation
+:::
+```
+
+### Skills interface
+
+The creator's assistant loads the skills before it works on the app.
+
+```arc42
+:::ignore H014 the skills are committed in each app under .agents/skills; this repository has none
+:::
+:::interface
+id: if-skills
+title: Skill texts (lernapps-app, the archetype's skill, the content skills, app-content)
+provider: bb-skills
+protocol: Markdown (SKILL.md) loaded by the assistant
+:::
+```
+
+
+The interactive archetype's extension of the generic architecture (`docs/arc42/` at the root of
+`lernapps/app-templates`). In an interactive app, doing is the content.
+It has a static start page and one app page. On the app page the shell runs the app's deterministic core and shows its
+state with the app's Vue components. Hash routes select modes and levels.
+
+The runtime ships the build step, the pages, the shell and the end-to-end tests.
+The creator writes the description, the core, the UI, the data, the messages and the playthroughs, and `src/main.ts`.
+The archetype reuses the explainer's component rules. It has no tutor handoff, task numbers, exercise contract or
+examples check; its playthroughs take the examples' role. Only the start page reads without JavaScript.
+
+An app gets this architecture as a copy and adds its own blocks below the core, the UI and the data.
+It writes its part between the markers `<!-- app: begin … -->` and `<!-- app: end … -->`.
+The tooling keeps that part when it replaces the rest.
+The creator's assistant follows the skill `lernapps-interactive` (`if-skills`).
+
+## Level 1 (interactive app)
+
 ```arc42
 :::diagram
-id: building-blocks-instruments
+id: building-blocks-interactive-level-1
 view: building-block
 notation: mermaid
 :::
@@ -259,236 +333,523 @@ notation: mermaid
 
 ```mermaid
 flowchart TB
-    subgraph bb-instruments["Instruments"]
-        bb-screen-keys["Screen Keys"]
-        bb-midi-keyboard["MIDI Keyboard"]
-        bb-microphone["Microphone"]
+    subgraph bb-runtime["Shared runtime"]
+        bb-component-rules["Component rules"]
     end
-    bb-practice-room["Practice Room"]
-    bb-screen-keys -.->|"if-hear-played-notes"| bb-practice-room
-    bb-midi-keyboard -.->|"if-hear-played-notes"| bb-practice-room
-    bb-microphone -.->|"if-hear-played-notes"| bb-practice-room
+    bb-tooling["Tooling helpers"]
+    bb-archetype-runtime["Interactive runtime"]
+    bb-interactive-description["Description"]
+    bb-interactive-core["Core"]
+    bb-interactive-ui["UI"]
+    bb-interactive-data["Data"]
+    bb-interactive-messages["Messages"]
+    bb-interactive-playthroughs["Playthroughs"]
+    bb-archetype-runtime -->|"if-shared-runtime"| bb-runtime
+    bb-archetype-runtime -->|"if-component-rules"| bb-component-rules
+    bb-archetype-runtime -->|"if-preset"| bb-tooling
+    bb-interactive-core -->|"if-interactive-data"| bb-interactive-data
+    bb-interactive-ui -->|"if-messages"| bb-interactive-messages
+    bb-interactive-ui -->|"if-a11y"| bb-tooling
+    bb-interactive-ui -->|"if-translator"| bb-tooling
 ```
 
-### Choose an Instrument
+## Level 2: the interactive runtime
 
-Lists the instruments that work on this device, with the reason for each that does not, and returns the chosen one ready
-to play.
+```arc42
+:::diagram
+id: building-blocks-interactive-runtime
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-archetype-runtime["Interactive runtime"]
+        bb-build["Build step"]
+        bb-validation["Description validation"]
+        bb-render["Page rendering"]
+        bb-shell["Shell"]
+        bb-e2e["End-to-end tests"]
+        bb-runtime-texts["Runtime texts"]
+    end
+    bb-interactive-description["Description"]
+    bb-interactive-core["Core"]
+    bb-interactive-ui["UI"]
+    bb-interactive-playthroughs["Playthroughs"]
+    bb-tooling["Tooling helpers"]
+    bb-build -->|"if-archetype-content"| bb-interactive-description
+    bb-build -->|"if-playthrough-format"| bb-interactive-playthroughs
+    bb-build -->|"if-core-contract"| bb-interactive-core
+    bb-validation -->|"if-archetype-content"| bb-interactive-description
+    bb-validation -->|"if-playthrough-format"| bb-interactive-playthroughs
+    bb-validation -->|"if-runtime-texts"| bb-runtime-texts
+    bb-render -->|"if-archetype-content"| bb-interactive-description
+    bb-render -->|"if-runtime-texts"| bb-runtime-texts
+    bb-shell -->|"if-core-contract"| bb-interactive-core
+    bb-shell -->|"if-root-component"| bb-interactive-ui
+    bb-e2e -->|"if-archetype-content"| bb-interactive-description
+    bb-e2e -->|"if-playthrough-format"| bb-interactive-playthroughs
+    bb-e2e -->|"if-state-property"| bb-shell
+    bb-e2e -->|"if-test-clock"| bb-shell
+    bb-e2e -->|"if-runtime-texts"| bb-runtime-texts
+    bb-e2e -->|"if-a11y"| bb-tooling
+```
+
+## Interactive runtime
+
+Built. The runtime of every interactive app; the app does not change it.
+It builds and checks the app, starts its core and UI in the browser and brings the end-to-end tests.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-archetype-runtime
+title: Interactive runtime
+technology: TypeScript, Vite plugin, Vue
+requires: if-shared-runtime, if-preset, if-component-rules
+implements: concept-archetype-extension
+:::
+```
+
+### Build step
+
+Built. Reads the description and the playthroughs and runs the component rules on the UI.
+It checks that the core has the contract's exports and that every route starts.
+It plays every playthrough against the core twice. The build fails when the two plays differ or a state differs from
+the expected one. Only then does it write the start page, the app page and the 404 page.
+No time passes in a play except the ticks a step names. An app's code has no size limit (`dec-no-size-limit`).
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-build
+title: Build step
+parent: bb-archetype-runtime
+technology: Vite plugin
+requires: if-archetype-content, if-playthrough-format, if-core-contract, if-component-rules
+implements: concept-playthroughs, concept-determinism
+:::
+```
+
+#### Build plugin interface
+
+The app's Vite configuration adds the plugin to the tooling preset. That is the only way the app enters the build.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-build-plugin
+title: interactive() Vite plugin
+provider: bb-build
+protocol: TypeScript import, @lernapps/app-templates/interactive/plugin
+:::
+```
+
+### Description validation
+
+Built. Checks the description and every playthrough against their schemas and what a schema cannot say, such as
+complete languages, unique ids and known routes. It reports one line per problem with file and line.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-validation
+title: Description validation
+parent: bb-archetype-runtime
+technology: Ajv, JSON Schema, YAML
+requires: if-archetype-content, if-playthrough-format, if-runtime-texts
+:::
+```
+
+### Page rendering
+
+Built. Renders two pages in each language.
+The start page says what the app does, how to play and what it trains, and links into the app and its routes.
+It needs no script. The app page holds the title, the route links and the place where the app runs.
+Without JavaScript it shows a note and a link back.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-render
+title: Page rendering
+parent: bb-archetype-runtime
+technology: TypeScript, HTML
+requires: if-archetype-content, if-runtime-texts
+implements: concept-readable-without-js, concept-hash-routes, concept-accessibility
+:::
+```
+
+#### Pages interface
+
+Learners, teachers and parents read the start page at `lernapps.net/<repo>/` and play at `app/?seed=<n>#<route>`.
+The catalog entry's topics link to the routes. Another app can link with more parameters in the address.
+The core gets them as data (`dec-address-params`).
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-pages
+title: Start page and app page app/?seed=<n>#<route>
+provider: bb-render
+protocol: HTML pages over HTTPS (query and hash)
+:::
+```
+
+### Shell
+
+Built. Mounts the app's root component on the app page and holds the core's state.
+It starts the core with the seed, the route and the other parameters of the address; without a seed it draws one.
+A new route starts the core again with the same seed and parameters.
+It passes the learner's inputs to the core (`dec-typed-input`) and lets time pass when the core moves on its own.
+The language switch opens the same round in the other language (`dec-address-params`).
+
+The page header holds only the language switch; an app with one language has none.
+Beside the title an app may show one small control of its own, such as help or sound off.
+An app can set the width of the page.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-shell
+title: Shell
+parent: bb-archetype-runtime
+technology: TypeScript, Vue, DOM events
+requires: if-core-contract, if-root-component
+implements: concept-core-and-shell, concept-hash-routes, concept-determinism
+:::
+```
+
+#### Start interface
+
+The app's `src/main.ts` imports the runtime's style, the core and the root component and starts the app with them.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-start
+title: startInteractive(core, root, options?)
+provider: bb-shell
+protocol: TypeScript import, @lernapps/app-templates/interactive
+:::
+```
+
+#### Test clock
+
+The end-to-end tests control time in the browser through this clock. Then no time passes except the ticks a
+playthrough step names, as in the build. Only the tests use it.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-test-clock
+title: lernappsClock, the end-to-end tests' clock
+provider: bb-shell
+protocol: global object with tick(count)
+:::
+```
+
+#### State property
+
+The shell shows the core's state on the app's element, so that the end-to-end tests can read it.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-state-property
+title: lernappsState on the app element
+provider: bb-shell
+protocol: DOM property
+:::
+```
+
+### End-to-end tests
+
+Built. Checks both pages without JavaScript in every language.
+It plays every playthrough in the browser on the test clock, as a learner's inputs would.
+After each step it compares the state and the announcement, on a desktop and on a phone width.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-e2e
+title: End-to-end tests
+parent: bb-archetype-runtime
+technology: Playwright
+requires: if-archetype-content, if-playthrough-format, if-state-property, if-test-clock, if-runtime-texts, if-a11y
+implements: concept-playthroughs
+:::
+```
+
+#### Tests interface
+
+The app's end-to-end test file, part of the scaffold, only calls these tests.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-e2e-tests
+title: interactiveTests()
+provider: bb-e2e
+protocol: TypeScript import, @lernapps/app-templates/interactive/e2e
+:::
+```
+
+### Runtime texts
+
+Built. The runtime's own learner texts in German and English; an app may declare only these languages.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::building-block
+id: bb-runtime-texts
+title: Runtime texts
+parent: bb-archetype-runtime
+technology: JSON per language
+implements: concept-languages
+:::
+```
+
+#### Runtime texts interface
+
+The pages, the validation and the tests read the runtime's texts by language.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-runtime-texts
+title: Runtime texts by language
+provider: bb-runtime-texts
+protocol: TypeScript import, JSON
+:::
+```
+
+## Description
+
+Built in the template: `src/app.yaml` says what the start page shows, the languages and the routes.
+
+```arc42
+:::building-block
+id: bb-interactive-description
+title: Description
+technology: YAML
+path: src/app.yaml
+:::
+```
+
+### App description interface
+
+The interactive archetype's content: the build, the validation, the pages and the tests read the app's description
+only through this schema.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-archetype-content
+title: app.yaml (interactive.v1 schema)
+provider: bb-interactive-description
+protocol: YAML, JSON Schema
+:::
+```
+
+## Core
+
+Built in the template. The app's logic in pure TypeScript without DOM. It is deterministic by its seed, and its state
+is plain JSON. So it plays the same in Node and in the browser. It reads the app's data.
+
+```arc42
+:::building-block
+id: bb-interactive-core
+title: Core
+technology: TypeScript
+requires: if-interactive-data
+implements: concept-core-and-shell, concept-determinism
+path: src/core
+:::
+```
+
+### Core contract
+
+The core exports three functions:
+
+- `start(seed, route, params)` returns the first state for a seed and a route.
+  `params` are the other parameters of the address as text; the core checks them itself.
+  A core that needs none keeps `start(seed, route)` (`dec-address-params`).
+- `step(state, input)` returns the state after one input of the learner.
+- `tick(state, dt)`, only when the app moves on its own, returns the state after some time.
+
+An input is typed and extensible (`dec-typed-input`). A key input names the key as the browser does.
+An action input names what the learner does with the pointer or by touch, with an optional value.
+A core returns the state unchanged for a kind of input it does not know, so new kinds can come.
+
+```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
+:::interface
+id: if-core-contract
+title: Core contract start, step, tick
+provider: bb-interactive-core
+protocol: TypeScript module exports
+:::
+```
+
+<!-- app: begin core -->
+
+### Acoustic Test Logic
+
+Leads through the moments of the test and judges what was heard: which shown keys are confirmed, and which other notes
+the app wrongly believes to hear.
+
+```arc42
+:::building-block
+id: bb-acoustic-test-logic
+title: Acoustic Test Logic
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/acoustic-test
+requires: if-interactive-data
+:::
+```
+
+#### Evaluate a Run
+
+Returns the moments of the test and, for the results of a run, the counts per part and the median answer time.
 
 ```arc42
 :::interface
-title: Choose an Instrument
-id: if-choose-instrument
-provider: bb-instruments
+id: if-evaluate-run
+title: Evaluate a Run
+provider: bb-acoustic-test-logic
+protocol: TypeScript import
+path: src/core/acoustic-test/index.ts
+:::
+```
+
+```arc42
+:::ignore H017 the view belongs to the UI; showing its parent too would mix two parents in one diagram (H018)
+:::
+:::diagram
+id: building-blocks-app-core
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-interactive-core["Core"]
+        bb-acoustic-test-logic["Acoustic Test Logic"]
+    end
+    bb-interactive-data["Data"]
+    bb-acoustic-test-view["Acoustic Test View"]
+    bb-acoustic-test-view -->|"if-evaluate-run"| bb-acoustic-test-logic
+    bb-acoustic-test-logic -->|"if-interactive-data"| bb-interactive-data
+```
+
+<!-- app: end core -->
+
+## UI
+
+Built in the template. Vue components show the state and turn the device's input into inputs for the core.
+They are free in how they render, for example DOM, SVG or canvas.
+They may remember something in the small storage; the template does not.
+
+```arc42
+:::building-block
+id: bb-interactive-ui
+title: UI
+technology: Vue single-file components
+requires: if-a11y, if-translator, if-messages
+implements: concept-component-rules, concept-accessibility
+path: src/ui
+:::
+```
+
+### Root component
+
+The root component gets the state and the language and emits the learner's inputs (an action or a key).
+
+```arc42
+:::ignore H014 the contract has no file of its own: its props are set in runtime/interactive/interactive.ts (if-start's file), the component is the app's
+:::
+:::interface
+id: if-root-component
+title: Root component (state, lang, input)
+provider: bb-interactive-ui
+protocol: Vue props and events
+:::
+```
+
+<!-- app: begin ui -->
+
+The root component creates the instrument and hands it to the acoustic test, which knows only its own interface. The
+planned blocks for pieces are in the [target architecture](../target-architecture/05-building-blocks.md).
+
+### Acoustic Test View
+
+Shows the keys to press, passes on what was heard, and shows the result. Saves the recording only on request.
+
+```arc42
+:::building-block
+id: bb-acoustic-test-view
+title: Acoustic Test View
+technology: Vue, SVG
+parent: bb-interactive-ui
+path: src/ui/acoustic-test
+requires: if-evaluate-run, if-a11y, if-translator, if-messages
+:::
+```
+
+#### Hear Attacks
+
+Asks an instrument to listen to the quiet room and then to report each attack with the strength of every note. It also
+hands out the recording, or says why it cannot listen.
+
+```arc42
+:::interface
+id: if-hear-attacks
+title: Hear Attacks
+provider: bb-acoustic-test-view
 protocol: TypeScript
-:::
-```
-
-### Connect an Instrument
-
-Takes in MIDI messages or the sound of a piano after the learner allowed it.
-
-```arc42
-:::interface
-title: Connect an Instrument
-id: if-connect-instrument
-provider: bb-instruments
-protocol: Web MIDI, microphone
-:::
-```
-
-### Screen Keys
-
-Adapter: turns touches, clicks and computer keys into played notes.
-
-```arc42
-:::building-block
-title: Screen Keys
-id: bb-screen-keys
-technology: Vue
-parent: bb-instruments
-realizes: if-hear-played-notes
-:::
-```
-
-### MIDI Keyboard
-
-Adapter: turns MIDI messages into played notes. Recognises every key exactly.
-
-```arc42
-:::building-block
-title: MIDI Keyboard
-id: bb-midi-keyboard
-technology: Web MIDI
-parent: bb-instruments
-realizes: if-hear-played-notes, if-connect-instrument
+path: src/ui/acoustic-test/ear.ts
 :::
 ```
 
 ### Microphone
 
-Adapter: confirms expected notes in the sound of a piano. Cannot name wrong keys.
+Adapter: notices attacks in the sound of a real piano and explains the increase of the spectrum by notes with their
+overtones. Often confuses octaves.
 
 ```arc42
 :::building-block
-title: Microphone
 id: bb-microphone
-technology: open, candidate @spotify/basic-pitch
-parent: bb-instruments
-realizes: if-hear-played-notes, if-connect-instrument
-:::
-```
-
-## Score Views
-
-Knows the ways to show a score. Creates the view that fits the aids the learner chose.
-
-```arc42
-:::building-block
-title: Score Views
-id: bb-score-views
-technology: TypeScript
-requires: if-find-notes
-implements: concept-adapters, concept-optional-aids
-:::
-```
-
-```arc42
-:::diagram
-id: building-blocks-score-views
-view: building-block
-notation: mermaid
-:::
-```
-
-```mermaid
-flowchart TB
-    subgraph bb-score-views["Score Views"]
-        bb-bar-view["Bar View"]
-        bb-staff-view["Staff View"]
-    end
-    bb-practice-room["Practice Room"]
-    bb-bar-view -.->|"if-show-passage"| bb-practice-room
-    bb-staff-view -.->|"if-show-passage"| bb-practice-room
-```
-
-### Choose a View
-
-Returns a view for the chosen aids: bars, colours, note names, finger numbers, staves.
-
-```arc42
-:::interface
-title: Choose a View
-id: if-choose-view
-provider: bb-score-views
-protocol: TypeScript
-:::
-```
-
-### Bar View
-
-Adapter: shows notes as bars whose length is their duration.
-
-```arc42
-:::building-block
-title: Bar View
-id: bb-bar-view
-technology: Vue, SVG
-parent: bb-score-views
-realizes: if-show-passage
-:::
-```
-
-### Staff View
-
-Adapter: shows notes on staves. The only block at runtime that knows the drawing library.
-
-```arc42
-:::building-block
-title: Staff View
-id: bb-staff-view
-technology: abcjs
-parent: bb-score-views
-realizes: if-show-passage
-:::
-```
-
-## Sound
-
-Gets sound going on this device after a tap and creates the piano that sounds.
-
-```arc42
-:::building-block
-title: Sound
-id: bb-sound
-technology: TypeScript
-implements: concept-adapters
-:::
-```
-
-```arc42
-:::diagram
-id: building-blocks-sound
-view: building-block
-notation: mermaid
-:::
-```
-
-```mermaid
-flowchart TB
-    subgraph bb-sound["Sound"]
-        bb-computed-piano["Computed Piano"]
-    end
-    bb-practice-room["Practice Room"]
-    bb-computed-piano -.->|"if-sound-notes"| bb-practice-room
-```
-
-### Start Sound
-
-After a tap, unlocks audio and returns a piano ready to sound, or says why the device stays silent.
-
-```arc42
-:::interface
-title: Start Sound
-id: if-start-sound
-provider: bb-sound
-protocol: TypeScript
-:::
-```
-
-### Computed Piano
-
-Adapter: computes piano tones from overtones and owns the audio clock. A piano from recordings could stand beside it.
-
-```arc42
-:::building-block
-title: Computed Piano
-id: bb-computed-piano
+title: Microphone
 technology: Web Audio
-parent: bb-sound
-realizes: if-sound-notes
-implements: concept-music-time
-:::
-```
-
-## Tutor
-
-Decides what the learner does next and what was right. Free of the browser. It combines practice and path into the logic
-the runtime hosts. Blocks of the view reach it through the runtime: they report an action and get the new state.
-
-```arc42
-:::building-block
-title: Tutor
-id: bb-tutor
-technology: TypeScript
-requires: if-provide-lessons
-realizes: if-host-logic
+parent: bb-interactive-ui
+path: src/ui/instruments
+requires: if-hear-attacks
 :::
 ```
 
 ```arc42
 :::diagram
-id: building-blocks-tutor
+id: building-blocks-app-ui
 view: building-block
 notation: mermaid
 :::
@@ -496,302 +857,102 @@ notation: mermaid
 
 ```mermaid
 flowchart TB
-    subgraph bb-tutor["Tutor"]
-        bb-practice["Practice"]
-        bb-learning-path["Learning Path"]
+    subgraph bb-interactive-ui["UI"]
+        bb-acoustic-test-view["Acoustic Test View"]
+        bb-microphone["Microphone"]
     end
-    bb-score["Score"]
-    bb-practice -->|"if-find-notes"| bb-score
+    bb-microphone -->|"if-hear-attacks"| bb-acoustic-test-view
 ```
 
-### Practice
+<!-- app: end ui -->
 
-Leads through the eight steps of a piece and judges playing, either waiting for the right notes or in time.
+## Data
+
+Built in the template. The app's content as data in its own format (lessons, texts with their faulty versions).
 
 ```arc42
 :::building-block
-title: Practice
-id: bb-practice
-technology: TypeScript
-parent: bb-tutor
-requires: if-find-notes
-implements: concept-music-time
+id: bb-interactive-data
+title: Data
+technology: JSON
+path: src/data
 :::
 ```
 
-#### Judge Playing
+### App data
 
-Takes a played note with its musical time and what the instrument can recognise. Returns right, early, late, missed or
-wrong key, the notes expected next, and whether the section is mastered. Says "wrong key" only if the instrument can tell.
+The core imports the data files as JSON modules, so they are bundled and checked with the core.
 
 ```arc42
 :::interface
-title: Judge Playing
-id: if-judge-playing
-provider: bb-practice
-protocol: TypeScript
+id: if-interactive-data
+title: Data files (JSON imports)
+provider: bb-interactive-data
+protocol: JSON module import
+path: src/data
 :::
 ```
 
-### Learning Path
+<!-- app: begin data -->
+<!-- app: end data -->
 
-Knows the order of pieces, what each one teaches and what that builds on.
+## Messages
+
+Built in the template. The app's learner texts by language, read through the translator.
 
 ```arc42
 :::building-block
-title: Learning Path
-id: bb-learning-path
-technology: TypeScript
-parent: bb-tutor
-implements: concept-skills
+id: bb-interactive-messages
+title: Messages
+technology: JSON
+implements: concept-languages
+path: src/messages
 :::
 ```
 
-#### Suggest a Piece
+### Message files
 
-For given progress, returns the open stages, the piece that fits next and, if a skill is missing, the piece that helps.
+The UI imports one message file per language and hands it to the translator.
 
 ```arc42
 :::interface
-title: Suggest a Piece
-id: if-suggest-piece
-provider: bb-learning-path
-protocol: TypeScript
+id: if-messages
+title: Message files by language
+provider: bb-interactive-messages
+protocol: JSON module import
+path: src/messages
 :::
 ```
 
-#### Unlock a Stage
+## Playthroughs
 
-For a closed stage, lists the skills taught before it and which of them were already played. On confirmation, opens the
-stage and all before it. Checks nothing.
-
-```arc42
-:::interface
-title: Unlock a Stage
-id: if-unlock-stage
-provider: bb-learning-path
-protocol: TypeScript
-:::
-```
-
-## Score
-
-Owns the model of music that all other blocks share. Knows no file format, device or drawing library.
+Built in the template. A playthrough is data: a seed, a route, the parameters of the address if any, and steps.
+Each step gives inputs and lets ticks pass, then names the state or announcement it expects.
 
 ```arc42
 :::building-block
-title: Score
-id: bb-score
-technology: TypeScript
+id: bb-interactive-playthroughs
+title: Playthroughs
+technology: YAML
+implements: concept-playthroughs
+path: src/playthroughs
 :::
 ```
 
-### Find Notes
+### Playthrough format
 
-Returns the notes of a hand, a section or a moment, with start, length, name, finger and syllable. Measures range, leaps
-and note lengths.
+The build and the end-to-end tests read playthroughs in this format.
 
 ```arc42
+:::ignore H014 installed package @lernapps/app-templates (arc42 cannot resolve untracked paths, docToolchain/arc42-language#128)
+:::
 :::interface
-title: Find Notes
-id: if-find-notes
-provider: bb-score
-protocol: TypeScript
+id: if-playthrough-format
+title: Playthrough (playthrough.v1 schema)
+provider: bb-interactive-playthroughs
+protocol: YAML, JSON Schema
 :::
 ```
 
-### Build a Score
-
-Builds a score from notes and refuses an impossible one, such as hands of different length in a bar.
-
-```arc42
-:::interface
-title: Build a Score
-id: if-build-score
-provider: bb-score
-protocol: TypeScript
-:::
-```
-
-## Repertoire
-
-Holds the pieces: sources, lessons, skills and path. Data only. The format is in [Content format](../content-format.md).
-
-```arc42
-:::building-block
-title: Repertoire
-id: bb-repertoire
-technology: ABC, YAML, JSON
-implements: concept-skills
-:::
-```
-
-### Contribute a Piece
-
-Takes a score file and a lesson file per score, and one entry in the path.
-
-```arc42
-:::interface
-title: Contribute a Piece
-id: if-contribute-piece
-provider: bb-repertoire
-protocol: Files
-:::
-```
-
-### Publish Checked Scores
-
-Hands out all sources and takes the checked scores that replace the previous ones.
-
-```arc42
-:::interface
-title: Publish Checked Scores
-id: if-publish-scores
-provider: bb-repertoire
-protocol: Files
-:::
-```
-
-### Provide Lessons
-
-Provides checked scores, their lessons, the skills and the path.
-
-```arc42
-:::interface
-title: Provide Lessons
-id: if-provide-lessons
-provider: bb-repertoire
-protocol: JSON import
-:::
-```
-
-## Score Import
-
-Turns contributed files into checked scores before the build. Never runs in the browser.
-
-```arc42
-:::building-block
-title: Score Import
-id: bb-score-import
-technology: TypeScript, Node
-requires: if-publish-scores, if-build-score
-:::
-```
-
-```arc42
-:::diagram
-id: building-blocks-score-import
-view: building-block
-notation: mermaid
-:::
-```
-
-```mermaid
-flowchart TB
-    subgraph bb-score-import["Score Import"]
-        bb-piece-check["Piece Check"]
-        subgraph bb-notation-readers["Notation Readers"]
-            bb-abc-reader["ABC Reader"]
-        end
-    end
-    bb-abc-reader -.->|"if-read-notation"| bb-piece-check
-    bb-piece-check -->|"if-choose-reader"| bb-notation-readers
-```
-
-### Import Pieces
-
-Checks and imports all pieces. Reports each problem in one line with file and bar, and then publishes nothing.
-
-```arc42
-:::interface
-title: Import Pieces
-id: if-import-pieces
-provider: bb-score-import
-protocol: Command line
-:::
-```
-
-### Piece Check
-
-Makes sure that a piece is sound and fits the path: at most one new skill, prerequisites earlier, source named, measured
-notes match the lesson.
-
-```arc42
-:::building-block
-title: Piece Check
-id: bb-piece-check
-technology: TypeScript
-parent: bb-score-import
-requires: if-choose-reader
-realizes: if-import-pieces
-implements: concept-skills
-:::
-```
-
-#### Read a Notation
-
-Asks for the notes in a text and a list of everything that could not be taken over.
-
-```arc42
-:::interface
-title: Read a Notation
-id: if-read-notation
-provider: bb-piece-check
-protocol: TypeScript
-:::
-```
-
-### Notation Readers
-
-Knows the supported formats and creates the reader for a file.
-
-```arc42
-:::building-block
-title: Notation Readers
-id: bb-notation-readers
-technology: TypeScript
-parent: bb-score-import
-implements: concept-adapters
-:::
-```
-
-#### Choose a Reader
-
-Returns the reader for a file name, or the list of supported formats.
-
-```arc42
-:::interface
-title: Choose a Reader
-id: if-choose-reader
-provider: bb-notation-readers
-protocol: TypeScript
-:::
-```
-
-#### ABC Reader
-
-Adapter: reads ABC notation. A MusicXML reader joins it when a piece needs one.
-
-```arc42
-:::building-block
-title: ABC Reader
-id: bb-abc-reader
-technology: abcjs
-parent: bb-notation-readers
-realizes: if-read-notation
-:::
-```
-
-## Source Folders
-
-Planned; the paths join the model when the code exists.
-
-| Folder | Blocks |
-|---|---|
-| `src/core/practice`, `src/core/learning-path` | Tutor |
-| `src/core/score` | Score |
-| `src/ui/app`, `src/ui/progress-store` | App, Progress Store |
-| `src/ui/practice-room` | Practice Room and its interfaces |
-| `src/ui/instruments`, `src/ui/score-views`, `src/ui/sound` | parents with their adapters |
-| `src/data` | Repertoire |
-| `tools/score-import` | Score Import |
+<!-- app: begin -->
+<!-- app: end -->

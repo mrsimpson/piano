@@ -1,6 +1,6 @@
 # Content format
 
-How pieces, lessons, path and progress are stored. Confirmed on 2026-12-28. The blocks behind it: [architecture](arc42/05-building-blocks.arc42.md).
+How pieces, lessons, path and progress are stored. Confirmed on 2026-12-28. The blocks behind it: [architecture](target-architecture/05-building-blocks.md).
 File names and keys are English, texts for learners German.
 
 | What | Question | Place | Changes when |

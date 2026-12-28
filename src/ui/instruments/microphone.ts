@@ -16,7 +16,8 @@ const WORKLET = `registerProcessor("piano-ear", class extends AudioWorkletProces
   }
 });`;
 
-export function createMicrophone(): Ear {
+/** `devices` is missing in browsers without microphone access and on pages without HTTPS. */
+export function createMicrophone(devices: MediaDevices | undefined): Ear {
   let stream: MediaStream | undefined;
   let context: AudioContext | undefined;
   let listener: AttackListener | undefined;
@@ -33,13 +34,13 @@ export function createMicrophone(): Ear {
 
   return {
     async open() {
-      if (!globalThis.navigator?.mediaDevices || typeof AudioWorkletNode === "undefined") {
+      if (!devices || typeof AudioWorkletNode === "undefined") {
         throw new EarError("unsupported");
       }
       try {
         // made for speech, these would distort the piano
         const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
-        stream = await navigator.mediaDevices.getUserMedia({ audio });
+        stream = await devices.getUserMedia({ audio });
         context = new AudioContext();
         await context.resume();
         const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));

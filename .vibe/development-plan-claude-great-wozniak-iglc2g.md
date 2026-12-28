@@ -25,7 +25,7 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 - KD-9 (2026-12-28) Balken und Farben sind abschaltbar. Erwachsene können direkt mit Noten beginnen.
 - KD-10 (2026-12-28) Die App heißt „Piano Buddy“. Das Repertoire ist bestätigt.
 
-Architektur (`docs/content-format.md`, `docs/input-and-timing.md`, `docs/arc42/`), bestätigt am 2026-12-28:
+Architektur (`docs/content-format.md`, `docs/input-and-timing.md`, `docs/target-architecture/`), bestätigt am 2026-12-28:
 
 - A-1 Satz, Lektion (YAML), Weg (`src/app.yaml`) und Lernstand (nur im Browser) liegen getrennt.
 - A-5 (Wunsch der Person, die den Auftrag gab, 2026-12-28) Stück und Notation sind getrennt: Die App kennt nur ihr eigenes Modell,

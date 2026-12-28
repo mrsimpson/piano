@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../node_modules/@lernapps/app-templates/runtime/interactive/interactive.v1.schema.json
+title:
+  de: Piano Buddy
+  en: Piano Buddy
+description:
+  de: |
+    Piano Buddy hört dir beim Klavierspielen zu. Zum Anfang gibt es einen Akustik-Test: Er zeigt, wie gut das Mikrofon
+    dein Klavier versteht. Für alle, auch wenn du noch nie Klavier gespielt hast.
+  en: |
+    Piano Buddy listens while you play the piano. It starts with an acoustic test, which shows how well the microphone
+    understands your piano. For everyone, even if you have never played before.
+howto:
+  de: |
+    - Du brauchst ein Klavier und ein Gerät mit Mikrofon.
+    - Die App zeigt dir Tasten. Du drückst sie auf deinem Klavier.
+    - Nach jedem Anschlag geht es von allein weiter, insgesamt 28 Mal.
+    - Am Ende siehst du, was das Mikrofon gehört hat. Der Klang bleibt auf deinem Gerät.
+  en: |
+    - You need a piano and a device with a microphone.
+    - The app shows you keys. You press them on your piano.
+    - After each one it moves on by itself, 28 times in all.
+    - At the end you see what the microphone heard. The sound stays on your device.
+competencies:
+  - de: Ich kann das mittlere C auf dem Klavier finden.
+    en: I can find middle C on the piano.
+  - de: Ich kann gezeigte Tasten auf dem Klavier finden und mehrere zugleich drücken.
+    en: I can find shown keys on the piano and press several at once.
+languages: [de, en]
+navigation: none
+routes:
+  - id: akustik-test
+    title:
+      de: Akustik-Test
+      en: Acoustic test
+    description:
+      de: Hört das Mikrofon dein Klavier?
+      en: Does the microphone hear your piano?

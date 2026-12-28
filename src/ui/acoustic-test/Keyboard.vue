@@ -2,13 +2,19 @@
 // A piano keyboard that marks the keys to press and those to hold. Only a picture: the same is written as text.
 import { computed } from "vue";
 
-const props = defineProps<{ from: number; to: number; press: readonly number[]; hold: readonly number[] }>();
-const NAMES: Record<number, string> = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "H" };
+const props = defineProps<{
+  from: number;
+  to: number;
+  press: readonly number[];
+  hold: readonly number[];
+  nameOf: (note: number) => string;
+}>();
+const WHITE = new Set([0, 2, 4, 5, 7, 9, 11]);
 
 const keys = computed(() => {
   let x = 0;
   const all = Array.from({ length: props.to - props.from + 1 }, (_, i) => props.from + i).map((note) => {
-    const name = NAMES[note % 12];
+    const name = WHITE.has(note % 12) ? props.nameOf(note) : undefined;
     const mark = props.press.includes(note) ? "press" : props.hold.includes(note) ? "hold" : "";
     return { note, name, mark, x: name ? x++ * 20 : x * 20 - 6 };
   });
