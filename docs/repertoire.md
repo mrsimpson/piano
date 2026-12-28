@@ -5,7 +5,8 @@ Entwurf vom 28. Dezember 2026. Der Lehrplan steckt in den Stücken. Es gibt kein
 ## Regeln
 - Jedes Stück bringt höchstens eine große neue Sache.
 - Auf jeder Etappe stehen mehrere Stücke zur Wahl. Zwei reichen, um weiterzugehen; niemand muss alle spielen.
-- Kinder und Erwachsene gehen denselben Weg, aber mit eigenen Stücken. Jedes Stück steht allen offen.
+- Die nächste Etappe öffnet man selbst: nach zwei Stücken, mit einem Selbsttest oder einfach so (`ablage.md`).
+- Kinder und Erwachsene gehen denselben Weg, aber mit eigenen Stücken. Kein Stück ist einem Alter vorbehalten.
 - Stücke kommen wieder, schwerer gesetzt: Der Kanon steht in Etappe 2 und in Etappe 6.
 - Nur gemeinfreie Werke, nur eigene Sätze.
 
