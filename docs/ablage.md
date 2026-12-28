@@ -7,7 +7,7 @@ Vier Dinge ändern sich aus verschiedenen Gründen. Darum liegen sie getrennt, u
 
 | Was | Frage | Ort | Ändert sich, wenn |
 |---|---|---|---|
-| Satz | Welche Töne? | `src/data/stuecke/<id>.abc` | jemand den Satz bearbeitet |
+| Satz | Welche Töne? | `src/data/stuecke/<id>.abc` oder `<id>.musicxml` | jemand den Satz bearbeitet |
 | Lektion | Was ist daran neu, worauf achten? | `src/data/stuecke/<id>.yaml` | wir besser erklären |
 | Weg | In welcher Reihenfolge? | `src/app.yaml` | wir Stücke umstellen oder ergänzen |
 | Lernstand | Was kann ich schon? | nur im Browser | jemand übt |
@@ -17,7 +17,34 @@ Dazu kommen zwei Dateien, die es nur einmal gibt: `src/data/ablauf.yaml` mit den
 
 **Ein neues Stück kostet zwei kleine Dateien und einen Eintrag im Weg, keinen Code.**
 
-## Der Satz: ABC-Notation
+## Der Satz: eigenes Modell, Formate über Adapter
+Die App kennt nur ihr eigenes Modell, den **Satz**. ABC, MusicXML und das Notenbild hängen als Adapter außen daran.
+
+```
+ABC-Datei ──────► Adapter ─┐                      ┌─► Balken
+MusicXML-Datei ─► Adapter ─┼─► Prüfung ─► SATZ ───┼─► Notenbild (Adapter zu abcjs)
+später MIDI ────► Adapter ─┘                      ├─► Ton
+                                                  └─► Vergleich mit dem Gespielten
+        beim Bauen                  im Browser
+```
+
+- **Das Modell** sagt je Ton: wann er beginnt, wie lang er dauert, wie er heißt (Fis ist nicht Ges), welche Hand, welcher Finger,
+  welche Silbe. Dazu Takt, Tonart, Tempo. Zeiten stehen als Bruch einer Viertel, damit Triolen genau bleiben.
+- **Eingang:** Je Format ein Adapter mit derselben Aufgabe, `lies(text) → Satz`. Die Endung der Datei wählt ihn. Er läuft beim Bauen;
+  der Browser lädt fertige Sätze.
+- **Ausgang:** Auch das Notenbild ist ein Adapter, `zeichne(satz)`. `abcjs` lässt sich so ersetzen, ohne ein Stück anzufassen.
+- **Lektion, Weg und Lernstand** nennen nur Takte und die `id`. Vom Format wissen sie nichts.
+
+| Vorteil | Preis |
+|---|---|
+| Jeder schreibt, womit er mag: ABC als Text oder MuseScore. | Was das Modell nicht kennt, geht verloren. Der Adapter meldet es, statt es zu verschlucken. |
+| Alle Prüfungen gelten für jedes Format. | Zum Zeichnen schreiben wir den Satz in ABC zurück, ein Schritt mehr. |
+| Eigene Dateien der Lernenden werden später möglich. | Der Eingangs-Adapter müsste dann auch im Browser laufen. |
+
+**Zuerst bauen wir einen Eingang (ABC) und einen Ausgang (`abcjs`).** MusicXML folgt, sobald das erste Stück so vorliegt. Bögen,
+Lautstärke und Pedal kommen ins Modell, wenn ein Stück sie braucht.
+
+### Warum wir unsere Stücke in ABC schreiben
 ABC ist Text. Eine Datei enthält beide Hände, Fingersatz, Liedtext und Komponist.
 
 ```
@@ -35,8 +62,6 @@ V:L clef=bass
 [V:L] !5!C,4 | !1!G,4 | C,4 | G,4 | C,4 | G,4 | C,4 | G,2 C,2 |]
 ```
 
-Aus dieser einen Quelle entstehen Balken, Notenbild, Ton und Vergleich mit dem Gespielten.
-
 | Format | Dafür | Dagegen |
 |---|---|---|
 | **ABC** | kurz, im Diff lesbar, von Hand und von Assistenten schreibbar; `abcjs` (MIT) liest und zeichnet es | für viele neu; sehr dichte Klaviersätze werden unübersichtlich |
@@ -44,7 +69,7 @@ Aus dieser einen Quelle entstehen Balken, Notenbild, Ton und Vergleich mit dem G
 | MIDI | überall abspielbar | binär, kein Fingersatz, keine Notenschreibweise |
 | eigenes JSON | passt genau | Notenbild und Werkzeuge müssten wir selbst bauen |
 
-MusicXML bleibt ein möglicher Eingang: Wer in MuseScore schreibt, wandelt um. Abgelegt wird ABC.
+Für jeden Satz liegt genau eine Quelldatei im Repo. Liegen zwei da, bricht der Build ab.
 
 ## Die Lektion: nur, was nicht in den Noten steht
 ```yaml
@@ -56,7 +81,9 @@ abschnitte: [1-2, 3-4, 5-6, 7-8]  # Takte, die man als Häppchen lernt
 hinweise:
   hand: Leg den Daumen auf das C. Jeder Finger hat jetzt seine Taste.
   3-4: Zum Schluss bleibst du auf dem D stehen.
-auch-richtig: { 4: "E3/2 D/ D2", 8: "D3/2 C/ C2" }   # die Punktierung des Originals
+auch-richtig:                     # die Punktierung des Originals, Ton und Dauer in Vierteln
+  4: { rechts: [E4 3/2, D4 1/2, D4 2] }
+  8: { rechts: [D4 3/2, C4 1/2, C4 2] }
 ```
 
 Die acht Schritte stehen nicht in jeder Lektion. Die App bildet sie aus Satz, Abschnitten und `ablauf.yaml`. Braucht ein Stück
@@ -117,4 +144,7 @@ Der Build prüft den Weg, damit er beim Wachsen nicht zerfällt:
 - Geprüft: `abcjs` 6.7.3 liest Ode und Kanon ohne Browser ein. Beide Hände ergeben gleich viele Schläge, Finger und Liedtext kommen an.
 - Geprüft: Umfang, Sprünge und Notenlängen lassen sich messen. Die Messung fand gleich einen Fehler im ersten Satz des Kanons.
 - Geprüft: Das Schema `interactive.v1` kennt `groups`, `routes` und `navigation: none`.
-- Offen: ob `abcjs` Noten bei 360 px gut lesbar setzt und ob der Build ABC direkt lesen kann. Sonst wandelt ein Skript es vorher um.
+- Geprüft mit einem Probe-Adapter: Ode und Kanon überstehen ABC → Satz → ABC → Satz unverändert. Ein MusicXML-Lied aus
+  `pianobuddy` („Morgen kommt der Weihnachtsmann“, eine Stimme) wird zum selben Modell und kommt über ABC unverändert zurück.
+- Nicht geprüft: Triolen, Vorzeichen, Akkorde, Haltebögen, Wiederholungen, zweistimmiges MusicXML.
+- Offen: ob `abcjs` Noten bei 360 px gut lesbar setzt.
