@@ -89,8 +89,17 @@ for (const [view, look] of [
   test(`Show a Passage: ${view} shows the bars of the current moment and marks its notes`, async ({ page }) => {
     await page.goto("app/#weg");
     await page.getByLabel(look).check();
-    await practise(page, "Auf dem Bildschirm", "beide Hände", "Das ganze Stück");
     const notes = page.locator("[data-moment]");
+    // before playing: all of the chosen bars, none marked
+    await page.goto("app/#ode-1");
+    await page.getByLabel("Takte 3 bis 4").check();
+    await expect(notes).toHaveCount(7);
+    await page.getByLabel("beide Hände").check();
+    await page.getByLabel("Das ganze Stück").check();
+    await expect(notes).toHaveCount(39);
+    await expect(page.locator('[data-state="next"]')).toHaveCount(39);
+
+    await practise(page, "Auf dem Bildschirm", "beide Hände", "Das ganze Stück");
     const wide = page.viewportSize()!.width > 560;
     // 30 notes of the right hand and 9 of the left
     await expect(notes).toHaveCount(wide ? 39 : 10);

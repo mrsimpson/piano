@@ -16,13 +16,7 @@ let stopWatching = () => {};
 const hands = computed(() =>
   (["R", "L"] as const).filter((hand) => props.moments.some(({ notes }) => notes.some((note) => note.hand === hand))),
 );
-const page = computed(() => {
-  const now = props.moments[Math.min(props.current, props.moments.length - 1)];
-  const first = props.moments[0];
-  return now && first
-    ? pageOf(first.bar, props.moments.at(-1)!.bar, now.bar, width.value, hands.value.length)
-    : undefined;
-});
+const page = computed(() => pageOf(props.moments, props.current, width.value));
 
 const SCALE = 1.25;
 

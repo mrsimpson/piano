@@ -2,15 +2,15 @@
 // props. For each note of the bars they show, they draw one element with these attributes:
 //   data-moment  the index of its moment
 //   data-state   "past", "now" or "next"
-// They always show the bar of the current moment.
+// They always show the bar of the current moment; without one, they show the whole passage.
 import type { Aids } from "../../core/progress/index.ts";
 import type { Moment, Score } from "../../core/score/index.ts";
 
 export interface ScoreViewProps {
   score: Score;
-  /** The moments of the passage, and which of them is next; all before it are done. */
   moments: readonly Moment[];
-  current: number;
+  /** Which moment is next; all before it are done. Null before playing: nothing is marked. */
+  current: number | null;
   aids: Aids;
   nameOf: (key: number) => string;
   colourOf: (key: number) => string;
