@@ -1,6 +1,6 @@
 # Eingabe und Taktmessung
 
-Vorschlag vom 28. Dezember 2026, noch zu bestätigen.
+Bestätigt am 28. Dezember 2026. Gesamtbild: `arc42/`.
 
 ## Drei Eingänge, eine Sprache
 Auch die Eingabe hängt über Adapter an der App. Jeder meldet dasselbe: welcher Ton, wann, gedrückt oder losgelassen.

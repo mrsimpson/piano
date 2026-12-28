@@ -1,6 +1,6 @@
 # Wie wir Stücke, Lektionen und den Weg ablegen
 
-Vorschlag vom 28. Dezember 2026, noch zu bestätigen.
+Bestätigt am 28. Dezember 2026. Gesamtbild: `arc42/`.
 
 ## Der Gedanke
 Vier Dinge ändern sich aus verschiedenen Gründen. Darum liegen sie getrennt, und jedes steht nur an einer Stelle.
@@ -30,8 +30,8 @@ später MIDI ────► Adapter ─┘                      ├─► Ton
 
 - **Das Modell** sagt je Ton: wann er beginnt, wie lang er dauert, wie er heißt (Fis ist nicht Ges), welche Hand, welcher Finger,
   welche Silbe. Dazu Takt, Tonart, Tempo. Zeiten stehen als Bruch einer Viertel, damit Triolen genau bleiben.
-- **Eingang:** Je Format ein Adapter mit derselben Aufgabe, `lies(text) → Satz`. Die Endung der Datei wählt ihn. Er läuft beim Bauen;
-  der Browser lädt fertige Sätze.
+- **Eingang:** Je Format ein Adapter mit derselben Aufgabe, `lies(text) → Satz`. Die Endung der Datei wählt ihn. Er läuft in einem
+  Befehl vor dem Bauen und schreibt fertige Sätze als JSON; der Browser lädt nur diese.
 - **Ausgang:** Auch das Notenbild ist ein Adapter, `zeichne(satz)`. `abcjs` lässt sich so ersetzen, ohne ein Stück anzufassen.
 - **Lektion, Weg und Lernstand** nennen nur Takte und die `id`. Vom Format wissen sie nichts.
 
@@ -69,7 +69,7 @@ V:L clef=bass
 | MIDI | überall abspielbar | binär, kein Fingersatz, keine Notenschreibweise |
 | eigenes JSON | passt genau | Notenbild und Werkzeuge müssten wir selbst bauen |
 
-Für jeden Satz liegt genau eine Quelldatei im Repo. Liegen zwei da, bricht der Build ab.
+Für jeden Satz liegt genau eine Quelldatei im Repo. Liegen zwei da, bricht der Befehl ab.
 
 ## Die Lektion: nur, was nicht in den Noten steht
 ```yaml
