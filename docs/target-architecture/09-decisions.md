@@ -152,15 +152,20 @@ addresses: con-privacy, risk-sound
 
 ## Progress on the Device
 
-Saved per section: the safe tempo, plus confirmed skills and settings. Everything else is derived. The price: a new device
-starts from zero.
+Saved per bar and hand: what was observed on the last three days of practice, plus confirmed skills and settings. Verdicts are
+derived, so their rules can change without losing progress. A file carries progress to another device.
+
+Safari deletes what a page stored after seven days of use without a tap on the site. Web apps on the home screen are exempt, but
+have their own storage. Nothing a static page can do in the browser is documented as a safe way around it: a cookie set by a
+server would be, but there is no server. So the app recommends the home screen, and the file covers the rest. Sources:
+[WebKit, tracking prevention](https://webkit.org/tracking-prevention/), read 2026-12-28.
 
 ```arc42
 :::decision
 status: accepted
 date: 2026-12-28
 id: dec-progress
-title: Small progress record on the device
+title: Dated observations on the device, and a file to take along
 addresses: con-storage, con-privacy
 :::
 ```

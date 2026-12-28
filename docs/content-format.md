@@ -95,14 +95,59 @@ Stage 1 is open; the others are closed but visible. Tapping a closed stage shows
 6. Every skill has a statement, and at least one piece teaches it.
 
 ## Progress
+The app keeps what it observed, not what it concluded. A verdict such as "learned" is calculated when it is needed. So the rule can
+change later, and progress stays.
+
 ```json
 { "v": 1, "aids": { "bars": false, "colours": false, "noteNames": true, "fingers": true },
   "openUntil": "stage-2", "confirmed": ["five-finger-position"],
-  "scores": { "ode-1": { "last": "2026-12-28", "sections": { "1-2": { "right": 80, "left": 60, "both": 0 } } } } }
+  "scores": { "ode-1": { "R": { "1": [[20815, 4, 2, 1, 0, 0], [20817, 2, 2, 0, 0, 60]] } } } }
 ```
 
-Per section it holds the highest safe tempo per hand. Skills from played pieces are derived. If the bars of a section change, only that
-section starts again.
+Per score, hand (`R`, `L`, `B` for both together) and bar it holds the last three days of practice, newest last. One day is one list:
+
+| Place | Meaning |
+|---|---|
+| 1 | day on the learner's calendar, counted from 1970-01-01 |
+| 2 | rounds that day |
+| 3 | rounds without a stumble in a row, at the end of that day |
+| 4 | stumbles that day |
+| 5 | notes early, late, missed or wrong that day, as far as the instrument can tell |
+| 6 | tempo of the last clean round in time, 0 for "Warten" |
+
+- Days, not times: enough for repeating, and it says less about the person.
+- Bars, not sections: sections can be cut anew at any time. If the notes of a bar change, only that bar starts again.
+- Calculated size, if every bar is practised right, left and with both hands: about 24 kB for the first five pieces (60 bars). The whole
+  repertoire (roughly 390 bars) would take about 160 kB, but the platform allows 100 kB. So before the limit is reached, the pieces
+  not played for longest keep only their last day; that alone brings the whole repertoire to about 65 kB. A bar with one day left is
+  due after 14 days.
+- `v` is the version. The app reads every older version and turns it into the newest. It never throws away what it does not know.
+
+### What the app concludes
+All limits stand in one place, `src/data/learning-rules.yaml`. They are assumptions, to be tried with learners.
+
+| Conclusion | Rule |
+|---|---|
+| stumble | the pause before a note is more than twice the learner's usual pace in this round, measured per beat |
+| works ("klappt") | two rounds in a row without a stumble |
+| settled ("sitzt") | works on two different days |
+| in time ("im Takt") | works at the chosen tempo |
+| due for review | the time since the last practice is longer than twice the gap between the last two good days, at least 2 and at most 60 days |
+| hardest spot | the bar with the most stumbles per round on the last day |
+
+Ageing never takes anything away: a bar that is due is offered for review, and stages stay open. An overheard note looks like a stumble,
+so the app says "hier hast du gezögert", not "falsch".
+
+### Taking progress along
+Export writes one file, import reads it. The envelope knows nothing about pianos, so any app can use it:
+
+```json
+{ "format": "lernapps-progress", "formatVersion": 1, "app": "piano", "exported": "2026-12-28", "data": { "v": 1 } }
+```
+
+- Import checks app and version first, shows what the file holds, and asks before it changes anything.
+- It merges: per bar the days of both sides are put together and the last three stay. So two devices can be brought together.
+- Broken or foreign files change nothing.
 
 ## Tried so far
 - `abcjs` 6.7.3 reads Ode and Kanon without a browser; both hands have equal length, fingers and syllables arrive.

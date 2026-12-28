@@ -35,4 +35,4 @@ distance per instrument on the device and subtracts it.
 ## What counts as right
 Starting values, estimated, to be tried with learners:
 - In time: up to 150 ms off is right; for short notes at most a quarter of their length, but never below 60 ms.
-- A section is mastered with 9 of 10 notes right, twice in a row.
+- When something counts as learned: [content format](content-format.md#what-the-app-concludes).
