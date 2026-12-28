@@ -18,6 +18,8 @@ hosts: bb-piece-check, bb-abc-reader
 
 ## GitHub Pages
 
+Serves the branch `gh-pages` from its root; previews of pull requests are below `pr-preview/`.
+
 Serves the files. The catalog later keeps a reviewed copy.
 
 ```arc42

@@ -51,6 +51,19 @@ attack; the same, calibrated with the single keys of part 2.
 apart), half of all answers arrive within 300 ms, and the analysis keeps up with the sound. One run has about 30 moments, so it takes
 several runs on phone, tablet and laptop.
 
+### First check, without a real piano
+2026-12-28, mixed recordings of piano notes. This says nothing yet about a real piano in a room.
+
+| Check | Shown moments confirmed | Other notes wrongly confirmed | Octaves wrongly confirmed |
+|---|---|---|---|
+| 336 mixed moments, two noise levels | 320 (95 %) | 138 of 4728 (3 %) | 245 of 996 |
+| one whole run in Chromium, sound file as microphone | 28 of 28 | 12 of 388 (3 %) | 21 of 89 |
+
+- The method compares the spectrum before and after each attack and explains the increase by notes with their overtones.
+- The threshold 0.2 was chosen with the same recordings, so real results will probably be worse.
+- Weakest are chords with a melody note above: 15 of 36 were missed among the mixed moments.
+- Half of the answers arrived within 220 ms of the attack. The delay of the microphone itself is not included.
+
 **Later use:** the test can stay in the app as the page that sets up the microphone for the learner's own piano.
 
 **Not covered:** playing in time and the app's own sound from the speaker. Both are tried once there is sound and a metronome.

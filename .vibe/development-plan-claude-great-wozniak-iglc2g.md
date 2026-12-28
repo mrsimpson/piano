@@ -40,6 +40,8 @@ Architektur (`docs/content-format.md`, `docs/input-and-timing.md`, `docs/arc42/`
   Dokumente Deutsch. Beim Anlegen der App ziehen die eigenen Blöcke in die App-Abschnitte der Plattform-Vorlage um.
 - A-9 (2026-12-28) Das Mikrofon ist der kritische Pfad und kommt zuerst (`dec-order`). Erstes Inkrement ist ein Akustik-Test in der
   echten App: Sie zeigt Tasten und Akkorde, man spielt sie, sie wertet aus. Klavierkenntnisse braucht er nicht.
+- A-10 (2026-12-28) Veröffentlicht wird über den festen Branch `gh-pages`, damit jeder Pull Request eine Vorschau bekommt
+  (`pr-preview/pr-<Nummer>/`). Die Workflows kommen aus `lernapps create`.
 - Ohne Einwand übernommen: `dec-import` (Import vor dem Bauen), `dec-sound` (berechneter Klang zuerst).
 - A-4 Das Mikrofon prüft nur, ob die erwarteten Töne klingen. Erst „Warten“, „Im Takt“ nach einem Versuch auf echten Geräten.
 
@@ -173,8 +175,9 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - Kern, Import und Mikrofon entstehen testgetrieben. Bekannte Aufnahmen sind die Testfälle des Mikrofons.
 - `lernapps create` verlangt einen leeren Ordner und einen eigenen Plan. Die App entsteht daher daneben und zieht dann ins Repo um;
   `docs/arc42` geht in die App-Abschnitte der Vorlage über.
-- Zum Ausprobieren auf Geräten braucht es GitHub Pages (HTTPS, sonst kein Mikrofon). Pages ist im Repo noch aus; einschalten und
-  den Stand nach `main` übernehmen kann nur die Person, der das Repo gehört.
+- Zum Ausprobieren auf Geräten braucht es HTTPS, sonst gibt es kein Mikrofon. GitHub Actions veröffentlicht auf den festen Branch
+  `gh-pages`; jeder Pull Request bekommt dort eine Vorschau. Die Workflows bringt `lernapps create` mit. In den Einstellungen steht
+  Pages auf „Deploy from a branch“, `gh-pages`, `/ (root)`. Das kann nur die Person einstellen, der das Repo gehört.
 - Aufnahmen kommen nicht ins öffentliche Repo, außer die aufnehmende Person will es ausdrücklich.
 
 ### Completed
@@ -187,13 +190,18 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [ ] Plan ist bestätigt
 
 ### Tasks
+**Stand 2026-12-28:** „Ja. Bau den Akustik-Test“. Klangauswertung, Ablauf und Seite sind gebaut, noch ohne die Vorlage von lernapps:
+`lernapps create` verlangt einen eigenen Plan (`.vibe/plans/01-….md`), der Schritt für Schritt bis „Code“ abgehakt ist. Dieser Plan
+ist angelegt, aber nicht abgehakt. Bis dahin fehlen Startseite, GitHub Actions und die Prüfungen der Plattform.
+
 **M1 Akustik-Test in der App** Ergebnis: Die App zeigt Tasten und Akkorde, man spielt sie am Klavier, sie sagt, was sie gehört hat
 Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [ ] App mit `lernapps create` anlegen (Archetyp `interactive`), Prüfungen in GitHub Actions, Architektur umziehen
-- [ ] Schnittstelle `Hear Played Notes` und Adapter `Microphone` mit dem Vorher-Nachher-Spektrum; getestet mit gemischten Klaviertönen
-- [ ] Seite „Akustik-Test“: Klaviatur mit markierten Tasten, sechs Teile, „Verspielt, noch mal“, Ergebnis, Aufnahme auf Wunsch speichern
-- [ ] Ganzer Ablauf im Browser geprüft, mit einer Klangdatei anstelle des Mikrofons; 360 px und Tablet
-- [ ] Pages einschalten und Stand nach `main` übernehmen (nur die Person, der das Repo gehört)
+- [ ] Schnittstelle `Hear Played Notes` für das Üben (der Akustik-Test hat vorerst seine eigene, `Ear`)
+- [x] Adapter `Microphone` mit dem Vorher-Nachher-Spektrum; getestet mit gemischten Klaviertönen
+- [x] Seite „Akustik-Test“: Klaviatur mit markierten Tasten, sechs Teile, „Verspielt, noch mal“, Ergebnis, Aufnahme auf Wunsch speichern
+- [x] Ganzer Ablauf im Browser geprüft, mit einer Klangdatei anstelle des Mikrofons; 360 px und Tablet
+- [ ] Pull Request mit Vorschau öffnen (erst nach Zustimmung); Pages auf `gh-pages` stellen (nur die Person, der das Repo gehört)
 - [ ] Test am echten Klavier auf Handy, Tablet und Laptop (nur ein Mensch kann das)
 - [ ] Verfahren an den gespeicherten Dateien vergleichen und das beste einbauen
 - [ ] **Entscheidung 1:** Kriterien erfüllt? Sonst Ausweichweg wählen
