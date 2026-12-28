@@ -20,6 +20,8 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
   heutigen Stand. Der bunte Einstieg für kleine Kinder kann als Modus weiterleben.
 - KD-6 (2026-12-28) Im Zentrum steht das bekannte Lied. Leitsatz: „Ich hole ein Lied, das ich kenne, aus dem Klavier.“
   Das Lied ist die Lektion, das Spiel ist die Musik. Grundlage: `docs/klavierdidaktik.md`.
+- KD-8 (2026-12-28) „Hänschen klein“ ist für Jugendliche und Erwachsene zu kindlich; ihr Eingang beginnt mit einem
+  Instrumentalstück. Vorschlag: Pachelbels Kanon (`docs/stueck-pachelbel-kanon.md`), noch zu bestätigen.
 - KD-7 (2026-12-28) Lieder spielen hat Vorrang vor Noten lesen. Noten kommen in jedem Lied vor, halten aber niemanden auf.
 
 Vorschläge, noch nicht bestätigt; der Lernweg und V-2 sind an KD-6 noch anzupassen:
