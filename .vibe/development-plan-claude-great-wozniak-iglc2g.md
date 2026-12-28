@@ -18,10 +18,11 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 
 - KD-5 (2026-12-28) Wir beginnen im neuen Repo. Später zieht das Ergebnis nach `mrsimpson/pianobuddy` um und ersetzt den
   heutigen Stand. Der bunte Einstieg für kleine Kinder kann als Modus weiterleben.
-- KD-6 (2026-12-28) Vor der Architektur klären wir, was im Zentrum steht: das didaktische Lernen, das Spiel oder eine
-  Verbindung. Grundlage ist eine Recherche der etablierten Methoden.
+- KD-6 (2026-12-28) Im Zentrum steht das bekannte Lied. Leitsatz: „Ich hole ein Lied, das ich kenne, aus dem Klavier.“
+  Das Lied ist die Lektion, das Spiel ist die Musik. Grundlage: `docs/klavierdidaktik.md`.
+- KD-7 (2026-12-28) Lieder spielen hat Vorrang vor Noten lesen. Noten kommen in jedem Lied vor, halten aber niemanden auf.
 
-Vorschläge, noch nicht bestätigt; V-2 bis V-4 und der Lernweg hängen an KD-6 und sind vorläufig:
+Vorschläge, noch nicht bestätigt; der Lernweg und V-2 sind an KD-6 noch anzupassen:
 
 - V-1 Archetyp `interactive`: Die Lernenden handeln in Echtzeit; ein Trainer ist nie ein `explainer` (Skill `lernapps-app`).
 - V-2 Sechs Etappen (siehe Notes). Gebaut wird zuerst ein Stück durch alle Schichten, dann Etappe für Etappe.
@@ -66,7 +67,8 @@ Vorschläge, noch nicht bestätigt; V-2 bis V-4 und der Lernweg hängen an KD-6 
 - Spaß machte es, überhaupt bekannte Melodien aus einem Instrument zu bekommen, ohne Noten kennen zu müssen.
 - Den Jüngsten halfen die Balken: Notenlinien sind schon recht eng, und Tonlängen sind darin schwer zu erkennen.
 
-### Zentrum der App (Vorschlag, offen, KD-6)
+### Zentrum der App (KD-6; Leitsatz bestätigt, Einzelheiten im Entwurf)
+An einem Lied ausgearbeitet: `docs/lied-haenschen-klein.md`.
 Leitsatz: „Ich hole ein Lied, das ich kenne, aus dem Klavier.“ Das Lied ist die Lektion; es gibt keinen Kurs neben den Liedern.
 - Ablauf je Lied: hören und mitsingen, nachspielen, im Takt spielen, in Noten wiederfinden, verändern.
 - Jedes Lied bringt eine neue Sache. Auf jeder Stufe stehen mehrere Lieder zur Wahl.
@@ -77,7 +79,7 @@ Leitsatz: „Ich hole ein Lied, das ich kenne, aus dem Klavier.“ Das Lied ist 
 - Zwei Hände früh: links ein gehaltener Ton, später Quinte, Dreiklang, eigene Bewegung.
 - Drei Eingänge, ein Kern: „Bunt“ für Kleine, Lied für Lied für Schulkinder, mehr Begleitung und Akkorde für Ältere.
 - Eine Landkarte zeigt, was man schon kann und was als Nächstes passt.
-Offen: Welches Ziel hat Vorrang, Lieder spielen oder Noten lesen? Welche Altersgruppe zuerst?
+Offen: Welcher der drei Eingänge kommt zuerst?
 
 ### Lernweg (vorläufig, hängt an KD-6)
 1. Ankommen: Sitz und Handhaltung, Fingerzahlen, das C finden, erste Töne nach Gehör.
@@ -109,7 +111,9 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 
 ## Ideation
 ### Tasks
-- [ ] Entscheiden, was im Zentrum steht (KD-6), und Lernweg und Vorschläge danach anpassen
+- [ ] Entwurf „Hänschen klein“ bestätigen lassen
+- [ ] Ersten Eingang festlegen (Bunt, Lied für Lied, Begleiten)
+- [ ] Lernweg als Liederfolge neu schneiden, Vorschläge anpassen
 - [ ] Vorschläge V-1 bis V-7 und den Lernweg bestätigen lassen
 - [ ] Anzeigenamen der App festlegen (Vorschlag: „Zwei Hände“)
 
@@ -120,6 +124,8 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [x] Namen des Repos festgelegt: `mrsimpson/Piano`
 - [x] `pianobuddy` geprüft: ersetzen, Idee als Modus behalten (V-6)
 - [x] Recherche der Methoden, Belege und Apps: `docs/klavierdidaktik.md`, tragende Belege nachgeprüft
+- [x] Zentrum entschieden (KD-6, KD-7)
+- [x] Ein Lied Schritt für Schritt entworfen
 - [x] Erfahrung mit `pianobuddy` erfragt
 - [x] Lernweg, Umfang und Grenzen entworfen
 
@@ -127,7 +133,7 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 ### Entrance Criteria
 - [ ] Ziel, Zielgruppe, Lernweg und Umfang der ersten Version sind von der Person, die den Auftrag gab, bestätigt
 - [ ] Einordnung in Plattform-Design und Lernlandkarte ist beschrieben
-- [ ] Entschieden ist, was im Zentrum steht (KD-6)
+- [x] Entschieden ist, was im Zentrum steht (KD-6)
 - [ ] Offene Fragen der Ideation sind entschieden
 
 ### Tasks
