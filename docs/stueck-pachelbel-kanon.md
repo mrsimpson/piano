@@ -1,6 +1,6 @@
-# Einstieg für Jugendliche und Erwachsene: Pachelbels Kanon
+# Ein Stück, das mitwächst: Pachelbels Kanon
 
-Entwurf vom 28. Dezember 2026. „Hänschen klein“ ist für diese Gruppe zu kindlich. Der Leitsatz bleibt:
+Entwurf vom 28. Dezember 2026. Der Kanon steht in Etappe 2 und ausgebaut in Etappe 6 (`repertoire.md`). Der Leitsatz bleibt:
 „Ich hole ein Stück, das ich kenne, aus dem Klavier.“ Der Ablauf bleibt der von `lied-haenschen-klein.md`.
 
 ## Warum der Kanon
@@ -31,11 +31,4 @@ Je Ton zwei Schläge, beide Hände immer gleichzeitig, nur weiße Tasten.
 - Alle Töne sind am Anfang gleich lang. Lange und kurze Töne übt man erst ab Stufe 6 oder an einem anderen Stück.
 - Es gibt keinen Text zum Mitsingen, man summt die Melodie.
 
-## Andere Stücke für diesen Eingang
-| Stück | Rolle | Gut | Schwierig |
-|---|---|---|---|
-| Beethoven, „Ode an die Freude“ | sanfterer Einstieg | Hauptteil auf fünf Tönen, kurze und lange Töne | manchen aus der Schule vertraut |
-| Dvořák, Largo aus der Sinfonie „Aus der Neuen Welt“ | zweites Stück | langsam, gesanglich | punktierter Rhythmus, größerer Umfang |
-| Beethoven, „Für Elise“, Anfang | Ziel, auf das man hinarbeitet | der Wunsch vieler Anfänger | schwarze Tasten, wechselnde Lagen |
-
-Auswahl und Stufung sind eine Annahme aus der Sache heraus, nicht mit Lernenden geprüft.
+Die Stufung ist eine Annahme aus der Sache heraus, nicht mit Lernenden geprüft.

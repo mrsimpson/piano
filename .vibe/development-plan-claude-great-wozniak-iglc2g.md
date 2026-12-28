@@ -15,24 +15,25 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 - KD-3 Ziel der ersten Version: beidhändig spielen.
 - KD-4 Eigenes Repo `mrsimpson/Piano`, nicht unter `lernapps`. Der Katalog bekommt später nur einen Eintrag, wie bei
   „Intervall-Garten“ (`mrsimpson/intervalle-wiese`).
-
 - KD-5 (2026-12-28) Wir beginnen im neuen Repo. Später zieht das Ergebnis nach `mrsimpson/pianobuddy` um und ersetzt den
   heutigen Stand. Der bunte Einstieg für kleine Kinder kann als Modus weiterleben.
 - KD-6 (2026-12-28) Im Zentrum steht das bekannte Lied. Leitsatz: „Ich hole ein Lied, das ich kenne, aus dem Klavier.“
   Das Lied ist die Lektion, das Spiel ist die Musik. Grundlage: `docs/klavierdidaktik.md`.
-- KD-8 (2026-12-28) „Hänschen klein“ ist für Jugendliche und Erwachsene zu kindlich; ihr Eingang beginnt mit einem
-  Instrumentalstück. Vorschlag: Pachelbels Kanon (`docs/stueck-pachelbel-kanon.md`), noch zu bestätigen.
 - KD-7 (2026-12-28) Lieder spielen hat Vorrang vor Noten lesen. Noten kommen in jedem Lied vor, halten aber niemanden auf.
+- KD-8 (2026-12-28) Jugendliche und Erwachsene beginnen mit der „Ode an die Freude“, denn „Hänschen klein“ ist ihnen zu
+  kindlich. Kanon, Largo und „Für Elise“ gehören dazu. Wir brauchen Vielfalt: `docs/repertoire.md`.
+- KD-9 (2026-12-28) Balken und Farben sind abschaltbar. Erwachsene können direkt mit Noten beginnen.
 
-Vorschläge, noch nicht bestätigt; der Lernweg und V-2 sind an KD-6 noch anzupassen:
+Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md`:
 
 - V-1 Archetyp `interactive`: Die Lernenden handeln in Echtzeit; ein Trainer ist nie ein `explainer` (Skill `lernapps-app`).
-- V-2 Sechs Etappen (siehe Notes). Gebaut wird zuerst ein Stück durch alle Schichten, dann Etappe für Etappe.
+- V-2 Sechs Etappen, jede mit mehreren Stücken zur Wahl. Gebaut wird zuerst ein Stück durch alle Schichten, dann Etappe für Etappe.
 - V-3 Zwei Spielweisen je Stück: „Warten“ (die App wartet auf den richtigen Ton) und „Im Takt“ (Metronom, Tempo wählbar).
 - V-4 Aussehen: ruhig und erwachsen, ohne Figuren und Punktejagd, damit es Kindern und Erwachsenen passt.
 - V-6 `pianobuddy` bleibt online, bis der Modus „Bunt“ alles kann, was Kinder dort heute tun. Sein Code ist Vorlage, nicht
   Grundlage (siehe Notes).
-- V-7 Farbe ist eine Hilfe, die sich abschalten lässt: im Modus „Bunt“ immer an, im Kurs blendet sie sich schrittweise aus.
+- V-7 Die drei Eingänge sind keine getrennten Modi, sondern Voreinstellungen aus Ansicht und erstem Stück. Jede Ansicht geht mit
+  jedem Stück. Die App stellt nie von allein um.
 - V-5 Sprache: erst Deutsch; die Texte liegen in Nachrichtendateien, Englisch kann folgen.
 
 ## Notes
@@ -83,16 +84,9 @@ Leitsatz: „Ich hole ein Lied, das ich kenne, aus dem Klavier.“ Das Lied ist 
 - Eine Landkarte zeigt, was man schon kann und was als Nächstes passt.
 Offen: Welcher der drei Eingänge kommt zuerst?
 
-### Lernweg (vorläufig, hängt an KD-6)
-1. Ankommen: Sitz und Handhaltung, Fingerzahlen, das C finden, erste Töne nach Gehör.
-2. Rechte Hand: fünf Töne C bis G, Violinschlüssel, Viertel, Halbe, Ganze; erste Lieder.
-3. Linke Hand: fünf Töne, Bassschlüssel; Lieder für links.
-4. Hände im Wechsel: Eine Melodie wandert von Hand zu Hand.
-5. Hände zusammen: erst gehaltene Töne links, dann Quinten und Dreiklänge, dann eigene Bewegung.
-6. Flüssig spielen: Daumenuntersatz, Tonleiter, schwarze Tasten, Achtel, ganze Stücke im Tempo.
-
-Jede Einheit: hören, sehen, langsam spielen, im Takt spielen. Schwere Takte lassen sich einzeln und nach Händen getrennt üben.
-„Flüssig“ heißt hier: ein einfaches Stück beidhändig, ohne Stocken, im Zieltempo.
+### Lernweg
+Sechs Etappen als Stückfolge: `docs/repertoire.md`. Haltung, Fingerzahlen und das C kommen beim ersten Stück dazu.
+„Flüssig“ heißt: ein einfaches Stück beidhändig, ohne Stocken, im Zieltempo.
 
 ### Grenzen der Eingaben
 - Bildschirm: Zwei Hände brauchen ein Tablet oder einen Touch-Monitor. Auf dem Handy übt man eine Hand, die App spielt die andere.
@@ -115,7 +109,7 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 ### Tasks
 - [ ] Entwurf „Hänschen klein“ bestätigen lassen
 - [ ] Ersten Eingang festlegen (Bunt, Lied für Lied, Begleiten)
-- [ ] Lernweg als Liederfolge neu schneiden, Vorschläge anpassen
+- [ ] Repertoire bestätigen lassen
 - [ ] Vorschläge V-1 bis V-7 und den Lernweg bestätigen lassen
 - [ ] Anzeigenamen der App festlegen (Vorschlag: „Zwei Hände“)
 
@@ -126,6 +120,7 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [x] Namen des Repos festgelegt: `mrsimpson/Piano`
 - [x] `pianobuddy` geprüft: ersetzen, Idee als Modus behalten (V-6)
 - [x] Recherche der Methoden, Belege und Apps: `docs/klavierdidaktik.md`, tragende Belege nachgeprüft
+- [x] Lernweg als Stückfolge geschnitten, Ansichten beschrieben (KD-8, KD-9)
 - [x] Zentrum entschieden (KD-6, KD-7)
 - [x] Ein Lied Schritt für Schritt entworfen
 - [x] Erfahrung mit `pianobuddy` erfragt
