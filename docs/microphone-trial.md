@@ -107,6 +107,13 @@ raised it, and softer attacks were lost.
 ones. 12 of them hold the shown keys, so they are most likely tries the app had missed; 4 are faint noises, of which one was taken for a
 right note. This is one recording, and the numbers were chosen with it.
 
+### The whole Ode, played by the computer
+
+2026-12-28, single recorded piano notes mixed to the whole Ode at 40, 60, 80, 100 and 120 beats per minute, through the microphone's
+listener and the practice logic. Right hand and left hand: every note confirmed. Both hands got stuck at 60 and 80 on the second C of bar 3:
+while the lower C sounds on, the new C partly cancels out and only its octave is heard. **Change:** the strongest note now counts for the asked
+key with the same name. So the app accepts a right note in a wrong octave.
+
 ## If it fails
 The operator decides. Options: hear only the melody hand while the other plays silently along; ask for a MIDI keyboard for two hands;
 or offer the microphone as a rough check without judging single notes.
