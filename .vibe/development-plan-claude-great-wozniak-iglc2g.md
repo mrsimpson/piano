@@ -234,6 +234,7 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [x] `Progress Store` mit datierten Beobachtungen; `Review` mit den Regeln an einer Stelle
 - [x] Lernstand als Datei sichern und laden, mit Zusammenführen
 - [x] Architekturtest: Modell und Importe stimmen in beide Richtungen überein; Linter verbietet `require` und dynamische Importe
+- [x] Noten der gewählten Takte schon vor dem Spielen zeigen, Ansicht dort umschaltbar (Rückmeldung vom 2026-12-28)
 - [ ] Sichern und Laden am iPhone in Safari und vom Home-Bildschirm prüfen
 - [x] `Practice Room` und `App` fügen alles zusammen
 - [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 2:** was sich ändern muss

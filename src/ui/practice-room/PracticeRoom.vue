@@ -267,6 +267,20 @@ onUnmounted(() => {
         <span class="level">{{ levelText(state.part, section) }}</span>
       </label>
     </fieldset>
+    <div class="preview">
+      <p>{{ barsName(state.from, state.to) }}, {{ partName(state.part) }}</p>
+      <button type="button" :aria-expanded="showsAids" @click="showsAids = !showsAids">{{ t("viewButton") }}</button>
+    </div>
+    <AidsPanel v-if="showsAids" :aids="aids" :t="t" @change="emit('aids', $event)" />
+    <component
+      :is="view"
+      :score="piece.score"
+      :moments="moments"
+      :current="null"
+      :aids="aids"
+      :name-of="keyName"
+      :colour-of="colourOf"
+    />
 
     <p v-if="opening" role="status">{{ t("beQuietShort") }}</p>
     <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
@@ -401,6 +415,14 @@ fieldset label {
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--page-border);
   border-radius: 0.5rem;
+}
+
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  font-weight: 600;
 }
 
 .sections label + label {
