@@ -191,7 +191,8 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 
 ### Tasks
 **Stand 2026-12-28:** Die App ist mit `lernapps create` angelegt; ihr Plan ist `.vibe/plans/01-piano.md`. Alle Prüfungen der Plattform
-bestehen. Zwei Prüfungen mit frischem Blick (lernende Person, Klavierlehrkraft) sind eingearbeitet. Es fehlt der Test am echten Klavier.
+bestehen. Zwei Prüfungen mit frischem Blick (lernende Person, Klavierlehrkraft) sind eingearbeitet. Der erste Lauf am echten Klavier (Handy) erkannte
+26 von 28 Aufgaben; danach kam die Prüfung des Grundtons dazu (`docs/microphone-trial.md`).
 
 **M1 Akustik-Test in der App** Ergebnis: Die App zeigt Tasten und Akkorde, man spielt sie am Klavier, sie sagt, was sie gehört hat
 Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
@@ -201,8 +202,9 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [x] Seite „Akustik-Test“: Klaviatur mit markierten Tasten, sechs Teile, „Verspielt, noch mal“, Ergebnis, Aufnahme auf Wunsch speichern
 - [x] Ganzer Ablauf im Browser geprüft, mit einer Klangdatei anstelle des Mikrofons; 360 px und Tablet
 - [x] Pull Request mit Vorschau öffnen
-- [ ] Vorschau erreichbar; Pages auf `gh-pages` stellen (nur die Person, der das Repo gehört)
-- [ ] Test am echten Klavier auf Handy, Tablet und Laptop (nur ein Mensch kann das)
+- [x] Vorschau erreichbar; Pages auf `gh-pages` stellen (nur die Person, der das Repo gehört)
+- [x] Test am echten Klavier auf dem Handy
+- [ ] Test am echten Klavier auf Tablet und Laptop (nur ein Mensch kann das)
 - [ ] Verfahren an den gespeicherten Dateien vergleichen und das beste einbauen
 - [ ] **Entscheidung 1:** Kriterien erfüllt? Sonst Ausweichweg wählen
 

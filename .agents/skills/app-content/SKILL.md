@@ -47,7 +47,7 @@ with a dashed edge, a dot marks middle C. The page says that it is only the midd
 
 ## Sources
 
-- Own measurements: `docs/microphone-trial.md`. Not checked with a real piano.
+- Own measurements: `docs/microphone-trial.md`; so far one run on a real piano.
 - Didactics for later increments: `docs/klavierdidaktik.md`; it marks what is verified.
 - Recordings of people never go into the repository, unless the person explicitly wants it.
 
