@@ -25,7 +25,7 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 - KD-9 (2026-12-28) Balken und Farben sind abschaltbar. Erwachsene können direkt mit Noten beginnen.
 - KD-10 (2026-12-28) Die App heißt „Piano Buddy“. Das Repertoire ist bestätigt.
 
-Architektur, Vorschläge zur Bestätigung (`docs/ablage.md`, `docs/mikrofon-versuch.md`):
+Architektur (`docs/ablage.md`, `docs/eingabe.md`, `docs/arc42/`), bestätigt am 2026-12-28:
 
 - A-1 Satz, Lektion (YAML), Weg (`src/app.yaml`) und Lernstand (nur im Browser) liegen getrennt.
 - A-5 (Wunsch der Person, die den Auftrag gab, 2026-12-28) Stück und Notation sind getrennt: Die App kennt nur ihr eigenes Modell,
@@ -33,7 +33,8 @@ Architektur, Vorschläge zur Bestätigung (`docs/ablage.md`, `docs/mikrofon-vers
 - A-2 Die acht Schritte stehen einmal; eine Lektion nennt nur Abweichungen.
 - A-3 (Wunsch der Person, die den Auftrag gab, 2026-12-28) Etappen schaltet man ausdrücklich über einen Selbsttest frei. In der
   ersten Version ist er eine Seite: Sie listet, was zuvor gelehrt wurde; „Ja, kann ich alles“ öffnet die nächste Etappe.
-- A-6 Vorschlag: Bildschirm, MIDI und Mikrofon sind Adapter mit eigenem Können; die Audio-Uhr ist die einzige Uhr (`docs/eingabe.md`).
+- A-6 Bildschirm, MIDI und Mikrofon sind Adapter mit eigenem Können; die Audio-Uhr ist die einzige Uhr (`docs/eingabe.md`).
+- Noch zu bestätigen (in `docs/arc42/09-decisions.arc42.md` als `proposed`): `dec-vorab`, `dec-klang`, `dec-reihenfolge`.
 - A-4 Das Mikrofon prüft nur, ob die erwarteten Töne klingen. Erst „Warten“, „Im Takt“ nach einem Versuch auf echten Geräten.
 
 Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md`:
@@ -143,21 +144,20 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [x] Offene Fragen der Ideation sind entschieden
 
 ### Tasks
-- [ ] Ablage bestätigen lassen (A-1 bis A-3)
-- [ ] Laufzeit und Vorlage von `@lernapps/app-templates` auf Eignung prüfen
 - [ ] Mikrofon-Versuch mit echtem Klavier und echten Geräten
-- [ ] Eingabe und Taktmessung bestätigen lassen (A-6)
-- [ ] Architektur in arc42 beschreiben
+- [ ] Drei vorgeschlagene Entscheidungen bestätigen lassen
 
 ### Completed
-- [x] Ablage entworfen und an Ode und Kanon erprobt
+- [x] Laufzeit geprüft: geeignet; lädt den Kern ohne Plugins der App, `tick` zählt nur Aufrufe, `fetch` ist verboten
+- [x] Architektur in arc42 beschrieben, `arc42 validate` ohne Fehler
+- [x] Ablage entworfen und an Ode und Kanon erprobt, bestätigt
 - [x] Mikrofon-Versuch mit Klavieraufnahmen
 
 ## Plan
 ### Entrance Criteria
-- [ ] Eingabe, Taktmessung und Lernstand sind entworfen, mit Begründung der Entscheidungen
-- [ ] Ein Versuch zeigt, was das Mikrofon beim beidhändigen Spiel leistet
-- [ ] Repo `mrsimpson/Piano` existiert
+- [x] Eingabe, Taktmessung und Lernstand sind entworfen, mit Begründung der Entscheidungen
+- [x] Ein Versuch zeigt, was das Mikrofon beim beidhändigen Spiel leistet (mit Aufnahmen; echtes Klavier steht aus)
+- [x] Repo `mrsimpson/Piano` existiert
 
 ### Tasks
 - [ ] *To be added when this phase becomes active*
