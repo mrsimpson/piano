@@ -1,0 +1,168 @@
+// Contracts of the blocks that need a browser. Each is checked through its interface as a learner or a neighbour sees it.
+import { expect, test, type Page } from "playwright/test";
+
+/** Opens the Ode at a passage and plays it on the instrument named by the button. */
+async function practise(page: Page, instrument: string, hands = "rechte Hand", bars = "Takte 1 bis 2") {
+  await page.goto("app/#ode-1");
+  await page.getByLabel(hands).check();
+  await page.getByLabel(bars).check();
+  await page.getByRole("button", { name: instrument }).click();
+}
+const press = async (page: Page, ...keys: string[]) => {
+  for (const key of keys) await page.getByRole("button", { name: key, exact: true }).first().click();
+};
+const BARS_1_AND_2 = ["E", "E", "F", "G", "G", "F", "E", "D"];
+const levelOfBars1And2 = async (page: Page) => {
+  await page.goto("app/#ode-1");
+  return page.locator("label").filter({ hasText: "Takte 1 bis 2" }).locator(".level").innerText();
+};
+
+test.describe("Hear Played Notes", () => {
+  test("Screen Keys report each key once, by touch and by computer keyboard", async ({ page }) => {
+    await practise(page, "Auf dem Bildschirm");
+    await press(page, "D");
+    await expect(page.getByText("Das war D. Gesucht: E").first()).toBeVisible();
+    await press(page, "E");
+    await page.getByRole("button", { name: "E", exact: true }).press("Enter");
+    await expect(page.getByText("Weiter: F").first()).toBeVisible();
+  });
+
+  test("Microphone reports the notes of a piano, and never names a wrong key", async ({ page }) => {
+    // a piano of ten overtones stands in for the room
+    await page.addInitScript(() => {
+      let context: AudioContext;
+      let room: MediaStreamAudioDestinationNode;
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        value: async () => {
+          context = new AudioContext();
+          room = context.createMediaStreamDestination();
+          return room.stream;
+        },
+      });
+      Object.assign(window, {
+        strike: (keys: number[]) => {
+          for (const key of keys) {
+            for (let k = 1; k <= 10; k++) {
+              const tone = new OscillatorNode(context, { frequency: 440 * 2 ** ((key - 69) / 12) * k });
+              const gain = new GainNode(context, { gain: 0.05 / k });
+              gain.gain.setTargetAtTime(0, context.currentTime + 0.01, 1 / (1 + k / 2));
+              tone.connect(gain).connect(room);
+              tone.start();
+              tone.stop(context.currentTime + 2);
+            }
+          }
+        },
+      });
+    });
+    const strike = (...keys: number[]) =>
+      page.evaluate((all) => (window as unknown as { strike(keys: number[]): void }).strike(all), keys);
+    await practise(page, "Am Klavier", "beide Hände");
+    await expect(page.getByText("Fang an: links C, rechts E").first()).toBeVisible();
+    await strike(50, 62);
+    await expect(page.getByText("Noch nicht gehört: links C, rechts E").first()).toBeVisible();
+    await page.waitForTimeout(800);
+    await strike(48, 64);
+    await expect(page.getByText("Weiter: rechts E").first()).toBeVisible();
+    await page.waitForTimeout(700);
+    await strike(64);
+    await expect(page.getByText("Weiter: rechts F").first()).toBeVisible();
+  });
+
+  test("a blocked microphone is explained, and the screen keys still work", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        value: () => Promise.reject(new DOMException("", "NotAllowedError")),
+      });
+    });
+    await practise(page, "Am Klavier");
+    await expect(page.getByRole("alert")).toBeVisible();
+    await page.getByRole("button", { name: "Auf dem Bildschirm" }).click();
+    await expect(page.getByText("Fang an: E").first()).toBeVisible();
+  });
+});
+
+for (const [view, look] of [
+  ["Staff View", "Nur Noten"],
+  ["Staff View with bars", "Balken und Noten"],
+  ["Bar View", "Bunte Balken"],
+] as const) {
+  test(`Show a Passage: ${view} shows the bars of the current moment and marks its notes`, async ({ page }) => {
+    await page.goto("app/#weg");
+    await page.getByLabel(look).check();
+    await practise(page, "Auf dem Bildschirm", "beide Hände", "Das ganze Stück");
+    const notes = page.locator("[data-moment]");
+    const wide = page.viewportSize()!.width > 560;
+    // 30 notes of the right hand and 9 of the left
+    await expect(notes).toHaveCount(wide ? 39 : 10);
+    await expect(page.locator('[data-state="now"]')).toHaveCount(2);
+    await press(page, "tiefes C", "E");
+    await expect(page.locator('[data-state="past"]')).toHaveCount(2);
+    await expect(page.locator('[data-state="now"]')).toHaveAttribute("data-moment", "1");
+    for (let i = 1; i < 8; i++) await page.getByRole("button", { name: "Überspringen" }).click();
+    await expect(page.locator('[data-state="now"]')).toHaveCount(2);
+    await expect(page.locator('[data-state="now"]').first()).toHaveAttribute("data-moment", "8");
+    const box = (await page.locator('[data-state="now"]').first().boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  });
+}
+
+test("Remember Progress: a round is still there after a reload", async ({ page }) => {
+  await practise(page, "Auf dem Bildschirm");
+  await press(page, ...BARS_1_AND_2);
+  await expect(page.getByText("Durchgespielt").or(page.getByText("Ohne Hänger")).first()).toBeVisible();
+  await page.reload();
+  expect(await levelOfBars1And2(page)).toBe("angefangen");
+});
+
+test("Remember Progress: without storage the app says so and goes on", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("", "QuotaExceededError");
+    };
+  });
+  await page.goto("app/#weg");
+  await page.getByLabel("Nur Noten").check();
+  await expect(page.getByRole("alert")).toContainText("speichert den Lernstand nicht");
+  await practise(page, "Auf dem Bildschirm");
+  await expect(page.getByText("Fang an: E").first()).toBeVisible();
+});
+
+test("Take Progress Along: a file moves progress to another device after the learner agreed", async ({
+  page,
+  browser,
+}) => {
+  await practise(page, "Auf dem Bildschirm");
+  await press(page, ...BARS_1_AND_2);
+  await expect(page.getByRole("button", { name: "Noch einmal" })).toBeVisible();
+  await page.goto("app/#weg");
+  await page.getByText("Lernstand sichern und laden").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Als Datei sichern" }).click();
+  const file = await (await download).path();
+
+  const other = await (await browser.newContext({ baseURL: new URL("/", page.url()).href })).newPage();
+  const open = async (given: Parameters<ReturnType<Page["getByLabel"]>["setInputFiles"]>[0]) => {
+    await other.goto("app/#weg");
+    await other.reload();
+    await other.getByText("Lernstand sichern und laden").click();
+    await other.getByLabel("Datei laden").setInputFiles(given);
+  };
+  await open({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await expect(other.getByText("keinen lesbaren Lernstand").first()).toBeVisible();
+  await open(file);
+  await expect(other.getByText("Die Datei enthält einen Lernstand").first()).toBeVisible();
+  expect(await levelOfBars1And2(other)).toBe("neu");
+  await open(file);
+  await other.getByRole("button", { name: "Hinzufügen" }).click();
+  await expect(other.getByText("ist hinzugefügt").first()).toBeVisible();
+  expect(await levelOfBars1And2(other)).toBe("angefangen");
+  await other.context().close();
+});
+
+test("Sound Notes in Time: the app plays a passage and hands back", async ({ page }) => {
+  await practise(page, "Auf dem Bildschirm");
+  await page.getByRole("button", { name: "Vorspielen" }).click();
+  await expect(page.locator('[data-state="now"]')).toHaveAttribute("data-moment", "2");
+  await page.getByRole("button", { name: "Anhalten" }).click();
+  await expect(page.locator('[data-state="now"]')).toHaveAttribute("data-moment", "0");
+});

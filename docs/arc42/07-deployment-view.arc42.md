@@ -185,17 +185,31 @@ hosts: bb-shell, bb-interactive-core, bb-interactive-ui, bb-interactive-data, bb
 
 <!-- app: begin -->
 
-## Acoustic test page
+## Piano Buddy in the browser
 
-The acoustic test runs in the learner's browser. The microphone's sound stays in its memory.
+All of the app runs in the learner's browser. The microphone's sound stays in its memory; progress stays in the browser's
+storage until the learner saves it as a file.
 
 ```arc42
 :::deployment-node
-id: dn-acoustic-test-page
-title: Acoustic test page
+id: dn-piano-buddy-page
+title: Piano Buddy in the browser
 type: container
 parent: dn-interactive-app-page
-hosts: bb-acoustic-test-logic, bb-acoustic-test-view, bb-microphone
+hosts: bb-tutor, bb-acoustic-test-logic, bb-hearing, bb-score, bb-repertoire, bb-practice, bb-progress, bb-review, bb-learning-path, bb-app, bb-path-page, bb-practice-room, bb-acoustic-test-view, bb-microphone, bb-screen-keys, bb-score-views, bb-sound, bb-progress-store
+:::
+```
+
+## Developer's computer
+
+Whoever adds a piece runs the import and commits the result.
+
+```arc42
+:::deployment-node
+id: dn-piece-import
+title: Developer's computer
+type: device
+hosts: bb-score-import
 :::
 ```
 

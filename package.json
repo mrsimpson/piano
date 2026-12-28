@@ -8,13 +8,18 @@
     "check": "lernapps check",
     "prepare": "lernapps hooks"
   },
+  "dependencies": {
+    "abcjs": "^6.7.3"
+  },
   "devDependencies": {
     "@doctc/arc42": "0.38.0",
     "@lernapps/app-templates": "^0.46.0",
     "@lernapps/tooling": "^0.28.0",
+    "@types/node": "^22.20.8",
     "typescript": "6.0.3",
     "vite-plus": "1.4.0",
-    "vue-tsc": "3.3.11"
+    "vue-tsc": "3.3.11",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0"

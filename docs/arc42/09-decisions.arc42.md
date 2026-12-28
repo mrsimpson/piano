@@ -468,4 +468,22 @@ addresses: qg-privacy, risk-microphone-real-piano
 :::
 ```
 
+## Tests are contracts of building blocks
+
+A test uses a block only through a modelled interface, in `contract.test.ts` beside the block or, for blocks that need a
+browser, in `e2e/contracts.e2e.ts`. Inner functions have no tests, so that a block can change inside without touching any.
+`test/architecture.test.ts` compares the modelled relationships with the imports in both directions. A lint rule forbids
+`require` and dynamic imports, which would escape that comparison. The price: the drawing library loads with the page,
+not only when staves are shown (about 150 kB compressed).
+
+```arc42
+:::decision
+id: dec-contract-tests
+title: Tests are contracts of building blocks
+status: accepted
+date: 2026-12-28
+addresses: qg-checkable
+:::
+```
+
 <!-- app: end -->

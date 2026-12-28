@@ -1,5 +1,6 @@
 // The acoustic test: shows keys, takes what the instrument heard and judges it. Pure, its state is plain JSON.
 import type { Input, Json } from "@lernapps/app-templates/interactive";
+import { sounds as soundsIn } from "../hearing/index.ts";
 import data from "../../data/acoustic-test.json" with { type: "json" };
 
 export interface Moment {
@@ -30,9 +31,6 @@ export interface State {
   index: number;
   results: readonly Result[];
 }
-
-/** From which share of the strongest note a note counts as sounding. Chosen with a real piano and mixed recordings. */
-export const THRESHOLD = 0.15;
 
 export const PARTS: readonly string[] = data.parts.map((part) => part.id);
 export const MOMENTS: readonly Moment[] = data.parts.flatMap((part) =>
@@ -89,7 +87,7 @@ function next(state: State, result?: Result): State {
 }
 
 function judge(index: number, moment: Moment, strengths: ReadonlyMap<number, number>, ms: number | null): Result {
-  const sounds = (note: number) => (strengths.get(note) ?? 0) > THRESHOLD;
+  const sounds = (note: number) => soundsIn(strengths, note);
   const sounding = [...moment.keys, ...moment.held];
   const others = RANGE.filter((note) => !sounding.includes(note));
   const isOctave = (note: number) => sounding.some((key) => (key - note) % 12 === 0);

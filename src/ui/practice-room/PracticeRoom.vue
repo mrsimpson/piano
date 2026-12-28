@@ -1,0 +1,525 @@
+<script setup lang="ts">
+// Runs the practice of a piece: choosing a passage, playing it, and what came out. Knows instrument, view and sound
+// only by its own interfaces.
+import { computed, nextTick, onUnmounted, ref, shallowRef, watch, type Component } from "vue";
+import { announce } from "@lernapps/tooling/a11y";
+import type { Input, Json } from "@lernapps/app-templates/interactive";
+import { handsOf, momentsIn, type Part, type Practice } from "../../core/practice/index.ts";
+import type { Aids, Progress } from "../../core/progress/index.ts";
+import { pieceOf } from "../../core/repertoire/index.ts";
+import { assess, hardest } from "../../core/review/index.ts";
+import { beatTicks, notesOf, type Note } from "../../core/score/index.ts";
+import { colourOf } from "./colours.ts";
+import type { Mark } from "./keyboard.ts";
+import AidsPanel from "./AidsPanel.vue";
+import type { Instrument, InstrumentProblem } from "./instrument.ts";
+import type { PianoSound } from "./piano-sound.ts";
+
+const props = defineProps<{
+  state: Practice;
+  lang: "de" | "en";
+  t: (key: string, values?: Record<string, string | number>) => string;
+  progress: Progress;
+  today: number;
+  aids: Aids;
+  /** Shows notes, with the props of score-view.ts. */
+  view: Component;
+  /** A keyboard on the screen, with the props of keyboard.ts. */
+  keyboard: Component;
+  sound: PianoSound;
+  createInstrument: () => Instrument;
+}>();
+const emit = defineEmits<{ input: [input: Input]; aids: [aids: Aids] }>();
+const send = (name: string, value?: Json) => emit("input", { kind: "action", name, ...(value ? { value } : {}) });
+
+const SILENCE_MS = 2000;
+/** What the app itself sounds must not count as played. */
+const DEAF_MS = 700;
+const PARTS: readonly Part[] = ["R", "L", "B"];
+
+const piece = computed(() => pieceOf(props.state.piece)!);
+const lesson = computed(() => piece.value.lesson);
+const moments = computed(() => momentsIn(props.state));
+const instrument = shallowRef<Instrument>();
+const problem = ref<InstrumentProblem>();
+const opening = ref(false);
+const showsAids = ref(false);
+const prompt = ref<HTMLElement>();
+const choice = ref<HTMLElement>();
+/** The moment the app is playing itself, while it does. */
+const demo = ref<number>();
+let timer: ReturnType<typeof setTimeout> | undefined;
+let deafUntil = 0;
+
+const keyName = (key: number) => props.t(`key-${key % 12}`);
+/** Middle C and the keys up to the next C have the plain name. */
+const keyLabel = (key: number) =>
+  key < 60 ? props.t("low", { key: keyName(key) }) : key > 71 ? props.t("high", { key: keyName(key) }) : keyName(key);
+const partName = (part: Part) => props.t(`part-hand-${part}`);
+const barsName = (from: number, to: number) =>
+  from === to ? props.t("bar", { bar: from }) : props.t("bars", { from, to });
+const sectionName = ([from, to]: readonly [number, number]) =>
+  from === 1 && to === piece.value.score.bars ? props.t("whole") : barsName(from, to);
+
+const shown = computed(() => demo.value ?? props.state.index);
+const now = computed(() => moments.value[shown.value]);
+const missing = computed(() =>
+  (now.value?.notes ?? []).filter((note) => demo.value !== undefined || !props.state.heard.includes(note.key)),
+);
+
+function listOf(notes: readonly Note[], name: (note: Note) => string): string {
+  if (props.state.part !== "B") return notes.map(name).join(", ");
+  return notes.map((note) => props.t(`with-hand-${note.hand}`, { what: name(note) })).join(", ");
+}
+/** The note that was meant when the right name was played too high or too low. */
+const sameName = computed(() => {
+  const { slip } = props.state;
+  return typeof slip === "number" ? missing.value.find((note) => (note.key - slip) % 12 === 0) : undefined;
+});
+const say = computed(() => {
+  const { state, t } = props;
+  if (demo.value !== undefined) return t("listen");
+  const notes = listOf(missing.value, (note) => keyName(note.key));
+  if (state.slip === "unsure") return t("unsure", { notes });
+  if (typeof state.slip === "number")
+    return t(sameName.value ? "wrongOctave" : "wrongKey", { key: keyName(state.slip), notes });
+  if (state.heard.length > 0) return t("also", { notes });
+  if (state.index === 0) return t("first", { notes });
+  const before = moments.value[state.index - 1]?.notes.map((note) => note.key).join();
+  return t(before === now.value?.notes.map((note) => note.key).join() ? "again-notes" : "next", { notes });
+});
+const hint = computed(() => {
+  const { state, t } = props;
+  if (demo.value !== undefined) return t("listenHint");
+  if (state.slip === "unsure") return t("unsureHint");
+  const goal = sameName.value ?? (missing.value.length === 1 ? missing.value[0] : undefined);
+  if (typeof state.slip === "number" && goal) {
+    return t(goal.key > state.slip ? "goRight" : "goLeft");
+  }
+  const fingers = listOf(missing.value, (note) => (note.finger ? t(`finger-${note.finger}`) : ""));
+  const beats = Math.max(0, ...missing.value.map((note) => note.length / beatTicks(piece.value.score)));
+  const line = `${fingers}. ${beats > 1 ? t("long", { beats }) : ""}`.trim();
+  return line.charAt(0).toUpperCase() + line.slice(1);
+});
+
+/** All notes of the chosen hands: the hand lies the same way in every passage. */
+const notesInPiece = computed(() =>
+  notesOf(piece.value.score, { hands: handsOf(props.state.part), from: 1, to: piece.value.score.bars }),
+);
+const range = computed(() => {
+  const keys = notesInPiece.value.map((note) => note.key);
+  // from C to C, so that the pattern of black keys shows where you are; for two hands no wider than needed
+  const from = Math.floor(Math.min(...keys) / 12) * 12;
+  const highest = Math.max(...keys);
+  return { from, to: highest - from > 12 ? highest : from + 12 };
+});
+const nextMarks = computed(() => {
+  if (!props.aids.nextKey && demo.value === undefined) return new Map<number, Mark>();
+  return new Map(missing.value.map((note) => [note.key, markOf(note)]));
+});
+const handMarks = computed(() => {
+  return new Map(notesInPiece.value.map((note) => [note.key, { ...markOf(note), text: String(note.finger ?? "") }]));
+});
+function markOf(note: Note): Mark {
+  return {
+    ...(props.aids.colours ? { colour: colourOf(note.key) } : {}),
+    ...(props.aids.fingers && note.finger ? { text: String(note.finger) } : {}),
+  };
+}
+
+const passageLevel = (part: Part, section: readonly [number, number]) =>
+  assess(props.progress, props.state.piece, part, section, props.today);
+const levelText = (part: Part, section: readonly [number, number]) => {
+  const { level, due } = passageLevel(part, section);
+  return due ? props.t("due") : props.t(`level-${level}`);
+};
+const worst = computed(() => hardest(props.state.result));
+const verdict = computed(() => {
+  const { state, t } = props;
+  if (state.skipped.length > 0) return t("doneSkipped");
+  if (worst.value === undefined) return t("doneClean");
+  const bar = state.result.find((each) => each.bar === worst.value)!;
+  return t(bar.stumbles > 0 ? "doneStumbled" : "doneMissed", { bar: bar.bar });
+});
+const outlook = computed(() =>
+  props.t(`outlook-${passageLevel(props.state.part, [props.state.from, props.state.to]).level}`),
+);
+
+function hush() {
+  instrument.value?.close();
+  instrument.value = undefined;
+}
+
+async function begin(listens: boolean) {
+  endDemo();
+  problem.value = undefined;
+  if (listens && !instrument.value) {
+    opening.value = true;
+    const next = props.createInstrument();
+    problem.value = await next.open();
+    if (problem.value) {
+      opening.value = false;
+      return;
+    }
+    instrument.value = next;
+    await next.hearSilence(SILENCE_MS);
+    opening.value = false;
+    if (instrument.value !== next) return;
+    next.onSounded(({ at, strengths }) => {
+      if (props.state.phase === "playing" && performance.now() > deafUntil) send("sounded", { at, strengths });
+    });
+  }
+  if (!listens) hush();
+  send("begin");
+}
+
+const deafen = (ms: number) => (deafUntil = Math.max(deafUntil, performance.now() + ms));
+
+function press(key: number, at: number) {
+  if (demo.value !== undefined) return;
+  deafen(DEAF_MS);
+  props.sound.play(key, 1);
+  send("played", { key, at: Math.round(at) });
+}
+
+function playDemo(index = 0) {
+  const moment = moments.value[index];
+  if (!moment) return endDemo();
+  demo.value = index;
+  const { score } = piece.value;
+  const seconds = (ticks: number) => ((ticks / beatTicks(score)) * 60) / score.tempo;
+  for (const note of moment.notes) props.sound.play(note.key, seconds(note.length));
+  const end = moments.value[index + 1]?.start ?? moment.start + Math.max(...moment.notes.map((note) => note.length));
+  const wait = 1000 * seconds(end - moment.start);
+  deafen(wait + DEAF_MS);
+  timer = setTimeout(() => playDemo(index + 1), wait);
+}
+function endDemo() {
+  clearTimeout(timer);
+  demo.value = undefined;
+}
+
+function choose(value: { part?: Part; from?: number; to?: number }) {
+  send("choose", value);
+}
+function practiseWorst() {
+  const listens = instrument.value !== undefined;
+  choose({ from: worst.value!, to: worst.value! });
+  void nextTick(() => begin(listens));
+}
+function stop() {
+  endDemo();
+  hush();
+  send("stop");
+}
+
+watch(
+  () => props.state.phase,
+  async (phase) => {
+    if (phase !== "playing") endDemo();
+    if (phase === "choose") hush();
+    if (phase === "done") announce(`${verdict.value} ${outlook.value}`);
+    await nextTick();
+    (phase === "choose" ? choice : prompt).value?.focus();
+  },
+);
+watch([say, () => props.state.phase], () => {
+  if (props.state.phase === "playing" && demo.value === undefined) announce(say.value);
+});
+onUnmounted(() => {
+  endDemo();
+  hush();
+});
+</script>
+
+<template>
+  <section v-if="state.phase === 'choose'" class="choose" :aria-label="lesson.title[lang]">
+    <a href="#weg">{{ t("backToPath") }}</a>
+    <h2 ref="choice" tabindex="-1">{{ lesson.title[lang] }}</h2>
+    <p class="muted">{{ piece.score.composer }}</p>
+    <p>{{ lesson.teaches[lang] }}</p>
+
+    <fieldset class="hands">
+      <legend>{{ t("whichHand") }}</legend>
+      <label v-for="part in PARTS" :key="part" :class="{ chosen: state.part === part }">
+        <input type="radio" name="part" :value="part" :checked="state.part === part" @change="choose({ part })" />
+        {{ partName(part) }}
+      </label>
+    </fieldset>
+    <p>{{ lesson.hands[state.part][lang] }}</p>
+    <component :is="keyboard" picture names :from="range.from" :to="range.to" :marks="handMarks" :name-of="keyName" />
+    <p class="muted">{{ t("fingerNumbers") }}</p>
+
+    <fieldset class="sections">
+      <legend>{{ t("whichBars") }}</legend>
+      <label
+        v-for="section in lesson.sections"
+        :key="section.join()"
+        :class="{ chosen: state.from === section[0] && state.to === section[1] }"
+      >
+        <input
+          type="radio"
+          name="section"
+          :checked="state.from === section[0] && state.to === section[1]"
+          @change="choose({ from: section[0], to: section[1] })"
+        />
+        <span>{{ sectionName(section) }}</span>
+        <span class="level">{{ levelText(state.part, section) }}</span>
+      </label>
+    </fieldset>
+
+    <p v-if="opening" role="status">{{ t("beQuietShort") }}</p>
+    <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
+    <div class="buttons">
+      <button type="button" class="main" :disabled="opening" @click="begin(true)">{{ t("playPiano") }}</button>
+      <button type="button" :disabled="opening" @click="begin(false)">{{ t("playScreen") }}</button>
+    </div>
+    <p class="muted">{{ t("playHint") }}</p>
+    <p class="muted source">{{ lesson.source }}</p>
+  </section>
+
+  <section v-else class="play" :aria-label="lesson.title[lang]">
+    <header>
+      <div>
+        <h2>{{ lesson.title[lang] }}</h2>
+        <p class="muted">{{ barsName(state.from, state.to) }}, {{ partName(state.part) }}</p>
+      </div>
+      <button type="button" :aria-expanded="showsAids" @click="showsAids = !showsAids">{{ t("viewButton") }}</button>
+      <button type="button" @click="stop">{{ t("finish") }}</button>
+    </header>
+    <AidsPanel v-if="showsAids" :aids="aids" :t="t" @change="emit('aids', $event)" />
+
+    <template v-if="state.phase === 'playing'">
+      <div class="prompt">
+        <p ref="prompt" tabindex="-1" :class="['say', { slip: state.slip !== null }]">{{ say }}</p>
+        <p class="muted">{{ hint }}</p>
+      </div>
+      <div class="notes">
+        <component
+          :is="view"
+          :score="piece.score"
+          :moments="moments"
+          :current="shown"
+          :aids="aids"
+          :name-of="keyName"
+          :colour-of="colourOf"
+        />
+      </div>
+      <p v-if="instrument" class="muted">{{ t("listening") }}</p>
+      <div class="buttons">
+        <button v-if="demo === undefined" type="button" @click="playDemo()">{{ t("demo") }}</button>
+        <button v-else type="button" @click="endDemo">{{ t("demoStop") }}</button>
+        <button type="button" @click="send('begin')">{{ t("fromStart") }}</button>
+        <button type="button" @click="send('skip')">{{ t("skipNote") }}</button>
+      </div>
+      <component
+        :is="keyboard"
+        class="screen-keys"
+        :from="range.from"
+        :to="range.to"
+        :marks="nextMarks"
+        :wrong="typeof state.slip === 'number' ? state.slip : undefined"
+        :names="aids.names"
+        :name-of="keyName"
+        :label-of="keyLabel"
+        @press="press"
+      />
+    </template>
+
+    <div v-else class="done">
+      <p ref="prompt" tabindex="-1" class="say">{{ verdict }}</p>
+      <p>{{ outlook }}</p>
+      <div class="buttons">
+        <button v-if="worst !== undefined && state.from !== state.to" type="button" class="main" @click="practiseWorst">
+          {{ t("practiseBar", { bar: worst }) }}
+        </button>
+        <button type="button" :class="{ main: worst === undefined || state.from === state.to }" @click="send('begin')">
+          {{ t("onceMore") }}
+        </button>
+        <button type="button" @click="stop">{{ t("otherPassage") }}</button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+p {
+  margin: 0.5rem 0;
+}
+
+h2 {
+  margin: 0.25rem 0;
+}
+
+h2:focus,
+.say:focus {
+  outline: none;
+}
+
+.muted {
+  color: var(--page-muted);
+}
+
+.source {
+  font-size: 0.875rem;
+}
+
+.problem {
+  font-weight: 600;
+}
+
+.choose > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+fieldset {
+  margin: 1.25rem 0 0.5rem;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.hands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--page-border);
+  border-radius: 0.5rem;
+}
+
+.sections label + label {
+  margin-top: 0.5rem;
+}
+
+fieldset label.chosen {
+  border-color: var(--page-accent);
+  box-shadow: inset 0 0 0 1px var(--page-accent);
+}
+
+.level {
+  margin-left: auto;
+  color: var(--page-muted);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--page-border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.main {
+  border-color: var(--page-accent);
+  background: var(--page-accent);
+  color: var(--page-on-accent);
+  font-weight: 600;
+}
+
+.play {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 0.5rem max(1rem, calc(50vw - 32rem)) 0;
+  overflow-y: auto;
+  background: var(--page-background);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+header div {
+  flex: 1;
+  min-width: 0;
+}
+
+header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+header p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.prompt {
+  min-height: 5.25rem;
+}
+
+.say {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.slip {
+  color: var(--page-wrong);
+}
+
+.notes {
+  padding-top: 0.5rem;
+  flex: 1 0 auto;
+}
+
+.play .buttons {
+  margin: 0.5rem 0;
+}
+
+.screen-keys {
+  --keys-height: clamp(8rem, 22vh, 14rem);
+
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  flex: none;
+  background: var(--page-background);
+}
+
+@media (width < 30rem) {
+  .play button:not(.key) {
+    padding-inline: 0.6rem;
+    font-size: 0.9375rem;
+  }
+
+  .play .buttons {
+    gap: 0.4rem;
+  }
+
+  header p {
+    font-size: 0.8125rem;
+  }
+}
+</style>

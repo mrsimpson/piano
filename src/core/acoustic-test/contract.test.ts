@@ -1,3 +1,4 @@
+// Contract of the block Acoustic Test Logic: Evaluate a Run.
 import { expect, test } from "vite-plus/test";
 import type { Input } from "@lernapps/app-templates/interactive";
 import { evaluate, MOMENTS, RANGE, start, step, type State } from "./index.ts";

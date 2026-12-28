@@ -1,0 +1,321 @@
+[
+  {
+    "id": "ode-1",
+    "score": {
+      "title": "Ode an die Freude",
+      "composer": "Ludwig van Beethoven",
+      "tempo": 80,
+      "meter": [4, 4],
+      "bars": 8,
+      "notes": [
+        {
+          "start": 0,
+          "length": 192,
+          "key": 48,
+          "hand": "L",
+          "finger": 5
+        },
+        {
+          "start": 0,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 48,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 96,
+          "length": 48,
+          "key": 65,
+          "hand": "R",
+          "finger": 4
+        },
+        {
+          "start": 144,
+          "length": 48,
+          "key": 67,
+          "hand": "R",
+          "finger": 5
+        },
+        {
+          "start": 192,
+          "length": 192,
+          "key": 55,
+          "hand": "L",
+          "finger": 1
+        },
+        {
+          "start": 192,
+          "length": 48,
+          "key": 67,
+          "hand": "R",
+          "finger": 5
+        },
+        {
+          "start": 240,
+          "length": 48,
+          "key": 65,
+          "hand": "R",
+          "finger": 4
+        },
+        {
+          "start": 288,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 336,
+          "length": 48,
+          "key": 62,
+          "hand": "R",
+          "finger": 2
+        },
+        {
+          "start": 384,
+          "length": 192,
+          "key": 48,
+          "hand": "L",
+          "finger": 5
+        },
+        {
+          "start": 384,
+          "length": 48,
+          "key": 60,
+          "hand": "R",
+          "finger": 1
+        },
+        {
+          "start": 432,
+          "length": 48,
+          "key": 60,
+          "hand": "R",
+          "finger": 1
+        },
+        {
+          "start": 480,
+          "length": 48,
+          "key": 62,
+          "hand": "R",
+          "finger": 2
+        },
+        {
+          "start": 528,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 576,
+          "length": 192,
+          "key": 55,
+          "hand": "L",
+          "finger": 1
+        },
+        {
+          "start": 576,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 624,
+          "length": 48,
+          "key": 62,
+          "hand": "R",
+          "finger": 2
+        },
+        {
+          "start": 672,
+          "length": 96,
+          "key": 62,
+          "hand": "R",
+          "finger": 2
+        },
+        {
+          "start": 768,
+          "length": 192,
+          "key": 48,
+          "hand": "L",
+          "finger": 5
+        },
+        {
+          "start": 768,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 816,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 864,
+          "length": 48,
+          "key": 65,
+          "hand": "R",
+          "finger": 4
+        },
+        {
+          "start": 912,
+          "length": 48,
+          "key": 67,
+          "hand": "R",
+          "finger": 5
+        },
+        {
+          "start": 960,
+          "length": 192,
+          "key": 55,
+          "hand": "L",
+          "finger": 1
+        },
+        {
+          "start": 960,
+          "length": 48,
+          "key": 67,
+          "hand": "R",
+          "finger": 5
+        },
+        {
+          "start": 1008,
+          "length": 48,
+          "key": 65,
+          "hand": "R",
+          "finger": 4
+        },
+        {
+          "start": 1056,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 1104,
+          "length": 48,
+          "key": 62,
+          "hand": "R",
+          "finger": 2
+        },
+        {
+          "start": 1152,
+          "length": 192,
+          "key": 48,
+          "hand": "L",
+          "finger": 5
+        },
+        {
+          "start": 1152,
+          "length": 48,
+          "key": 60,
+          "hand": "R",
+          "finger": 1
+        },
+        {
+          "start": 1200,
+          "length": 48,
+          "key": 60,
+          "hand": "R",
+          "finger": 1
+        },
+        {
+          "start": 1248,
+          "length": 48,
+          "key": 62,
+          "hand": "R",
+          "finger": 2
+        },
+        {
+          "start": 1296,
+          "length": 48,
+          "key": 64,
+          "hand": "R",
+          "finger": 3
+        },
+        {
+          "start": 1344,
+          "length": 96,
+          "key": 55,
+          "hand": "L",
+          "finger": 1
+        },
+        {
+          "start": 1344,
+          "length": 48,
+          "key": 62,
+          "hand": "R",
+          "finger": 2
+        },
+        {
+          "start": 1392,
+          "length": 48,
+          "key": 60,
+          "hand": "R",
+          "finger": 1
+        },
+        {
+          "start": 1440,
+          "length": 96,
+          "key": 48,
+          "hand": "L",
+          "finger": 5
+        },
+        {
+          "start": 1440,
+          "length": 96,
+          "key": 60,
+          "hand": "R",
+          "finger": 1
+        }
+      ]
+    },
+    "lesson": {
+      "source": "Melodie: Ludwig van Beethoven, 9. Sinfonie, 4. Satz (1824). Satz: Piano Buddy, CC BY 4.0",
+      "sections": [
+        [1, 2],
+        [3, 4],
+        [1, 4],
+        [5, 6],
+        [7, 8],
+        [5, 8],
+        [1, 8]
+      ],
+      "title": {
+        "de": "Ode an die Freude",
+        "en": "Ode to Joy"
+      },
+      "teaches": {
+        "de": "Neu für dich: Fünf Töne liegen unter fünf Fingern. Die Hand bleibt liegen.",
+        "en": "New for you: five notes lie under five fingers. Your hand stays in place."
+      },
+      "hands": {
+        "R": {
+          "de": "Leg den rechten Daumen auf das mittlere C. Es liegt etwa in der Mitte des Klaviers, direkt links von zwei schwarzen Tasten. Jeder Finger bekommt die nächste weiße Taste.",
+          "en": "Put your right thumb on middle C. It is near the middle of the piano, just left of two black keys. Each finger gets the next white key."
+        },
+        "L": {
+          "de": "Leg den linken kleinen Finger auf das C links vom mittleren C. Der Daumen liegt dann auf dem G.",
+          "en": "Put your left little finger on the C to the left of middle C. Your thumb then lies on G."
+        },
+        "B": {
+          "de": "Leg beide Hände hin: links den kleinen Finger auf das tiefe C, rechts den Daumen auf das mittlere C.",
+          "en": "Put both hands in place: your left little finger on the low C, your right thumb on middle C."
+        }
+      }
+    }
+  }
+]

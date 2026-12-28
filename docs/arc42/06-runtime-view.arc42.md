@@ -149,8 +149,8 @@ involves: bb-e2e, bb-interactive-description, bb-interactive-playthroughs, bb-sh
 
 ## Taking the acoustic test
 
-The microphone listens to the quiet room for three seconds. Then the view shows the keys of a moment. After an attack the
-microphone waits about 200 ms for enough sound and reports the strength of each note. The logic judges it and moves on, whether
+The Tutor starts the test at its address, and the App creates the microphone. It listens to the quiet room for three seconds. Then the view shows the keys of a moment. After an attack the
+microphone waits about 200 ms for enough sound and reports the strength of each note. The logic asks Hearing which keys sound and moves on, whether
 or not it recognised the keys. If the microphone is blocked, the view says so and stays at the introduction.
 
 ```arc42
@@ -158,7 +158,38 @@ or not it recognised the keys. If the microphone is blocked, the view says so an
 id: scenario-acoustic-test
 title: Taking the acoustic test
 trigger: The learner turns on the microphone and presses the shown keys
-involves: bb-acoustic-test-view, bb-microphone, bb-acoustic-test-logic
+involves: bb-app, bb-tutor, bb-acoustic-test-view, bb-microphone, bb-acoustic-test-logic, bb-hearing
+:::
+```
+
+## Practising a passage
+
+The App opens the piece at the passage Learning Path suggests. The Practice Room starts the microphone, listens to the quiet
+room for two seconds and shows the first notes. The microphone reports each attack; Practice confirms the asked notes and
+goes on, or stays and says so. After the last note, Practice names per bar where the learner hesitated. The App adds the
+round to the progress and stores it. While the app itself sounds, the Practice Room ignores the microphone. If the microphone
+is blocked, the learner can play on the screen.
+
+```arc42
+:::runtime-scenario
+id: scenario-practise-passage
+title: Practising a passage
+trigger: The learner chooses "Play on the piano"
+involves: bb-path-page, bb-app, bb-tutor, bb-repertoire, bb-score, bb-screen-keys, bb-sound, bb-learning-path, bb-practice-room, bb-microphone, bb-practice, bb-hearing, bb-score-views, bb-progress, bb-review, bb-progress-store
+:::
+```
+
+## Adding a piece
+
+The import reads the notation, lists what it could not take over and builds the score, which refuses what cannot be played.
+Only if every piece is sound does it write the data that the repertoire provides. A test fails while that data is out of date.
+
+```arc42
+:::runtime-scenario
+id: scenario-add-piece
+title: Adding a piece
+trigger: Someone adds a score and its lesson and runs the import
+involves: bb-score-import, bb-score, bb-repertoire
 :::
 ```
 

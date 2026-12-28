@@ -4,30 +4,48 @@ title:
   en: Piano Buddy
 description:
   de: |
-    Piano Buddy hört dir beim Klavierspielen zu. Zum Anfang gibt es einen Akustik-Test: Er zeigt, wie gut das Mikrofon
-    dein Klavier versteht. Für alle, auch wenn du noch nie Klavier gespielt hast.
+    Mit Piano Buddy holst du ein Lied, das du kennst, aus dem Klavier. Die App zeigt dir die Noten, hört dir zu und
+    wartet auf jeden Ton. Für alle ab etwa zehn Jahren, die noch nicht Klavier spielen, auch für Erwachsene.
   en: |
-    Piano Buddy listens while you play the piano. It starts with an acoustic test, which shows how well the microphone
-    understands your piano. For everyone, even if you have never played before.
+    With Piano Buddy you play a song you know on the piano. The app shows you the notes, listens to you and waits for
+    every note. For everyone from about ten years who does not play the piano yet, adults included.
 howto:
   de: |
-    - Du brauchst ein Klavier und ein Gerät mit Mikrofon.
-    - Die App zeigt dir Tasten. Du drückst sie auf deinem Klavier.
-    - Nach jedem Anschlag geht es von allein weiter, insgesamt 28 Mal.
-    - Am Ende siehst du, was das Mikrofon gehört hat. Der Klang bleibt auf deinem Gerät.
+    - Das erste Stück ist die „Ode an die Freude“. Du spielst erst rechts, dann links, dann mit beiden Händen.
+    - Wähl eine kurze Stelle und lass dir Zeit. Die App geht erst weiter, wenn der richtige Ton kommt.
+    - Am besten spielst du auf einem Klavier. Das Mikrofon hört zu, der Klang bleibt auf deinem Gerät. Ohne Klavier
+      tippst du auf die Tasten am Bildschirm.
+    - Am Ende einer Runde siehst du, wo du gezögert hast.
   en: |
-    - You need a piano and a device with a microphone.
-    - The app shows you keys. You press them on your piano.
-    - After each one it moves on by itself, 28 times in all.
-    - At the end you see what the microphone heard. The sound stays on your device.
+    - The first piece is the "Ode to Joy". You play it with your right hand, then with your left, then with both.
+    - Choose a short passage and take your time. The app only moves on when the right note comes.
+    - It is best to play on a piano. The microphone listens, and the sound stays on your device. Without a piano you
+      tap the keys on the screen.
+    - At the end of a round you see where you hesitated.
 competencies:
   - de: Ich kann das mittlere C auf dem Klavier finden.
     en: I can find middle C on the piano.
-  - de: Ich kann gezeigte Tasten auf dem Klavier finden und mehrere zugleich drücken.
-    en: I can find shown keys on the piano and press several at once.
+  - de: Ich kann mit fünf Fingern eine bekannte Melodie spielen.
+    en: I can play a well-known tune with five fingers.
+  - de: Ich kann eine Melodie mit der linken Hand begleiten.
+    en: I can accompany a tune with my left hand.
 languages: [de, en]
 navigation: none
 routes:
+  - id: weg
+    title:
+      de: Dein Weg
+      en: Your path
+    description:
+      de: Was als Nächstes dran ist
+      en: What comes next
+  - id: ode-1
+    title:
+      de: Ode an die Freude
+      en: Ode to Joy
+    description:
+      de: Fünf Töne unter fünf Fingern
+      en: Five notes under five fingers
   - id: akustik-test
     title:
       de: Akustik-Test
