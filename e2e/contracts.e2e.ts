@@ -1,11 +1,17 @@
 // Contracts of the blocks that need a browser. Each is checked through its interface as a learner or a neighbour sees it.
 import { expect, test, type Page } from "playwright/test";
 
+/** The option names also say how far the learner is. */
+async function chooseBars(page: Page, bars: string) {
+  const option = page.getByRole("option", { name: bars });
+  await page.getByLabel("Welche Takte?").selectOption(await option.innerText());
+}
+
 /** Opens the Ode at a passage and plays it on the instrument named by the button. */
 async function practise(page: Page, instrument: string, hands = "rechte Hand", bars = "Takte 1 bis 2") {
   await page.goto("app/#ode-1");
   await page.getByLabel(hands).check();
-  await page.getByLabel(bars).check();
+  await chooseBars(page, bars);
   await page.getByRole("button", { name: instrument }).click();
 }
 const press = async (page: Page, ...keys: string[]) => {
@@ -14,7 +20,7 @@ const press = async (page: Page, ...keys: string[]) => {
 const BARS_1_AND_2 = ["E", "E", "F", "G", "G", "F", "E", "D"];
 const levelOfBars1And2 = async (page: Page) => {
   await page.goto("app/#ode-1");
-  return page.locator("label").filter({ hasText: "Takte 1 bis 2" }).locator(".level").innerText();
+  return page.getByRole("option", { name: "Takte 1 bis 2" }).innerText();
 };
 
 test.describe("Hear Played Notes", () => {
@@ -92,10 +98,12 @@ for (const [view, look] of [
     const notes = page.locator("[data-moment]");
     // before playing: all of the chosen bars, none marked
     await page.goto("app/#ode-1");
-    await page.getByLabel("Takte 3 bis 4").check();
+    await chooseBars(page, "Takte 1 bis 2");
+    await expect(notes).toHaveCount(8);
+    await page.getByRole("button", { name: "Nächste Takte" }).click();
     await expect(notes).toHaveCount(7);
     await page.getByLabel("beide Hände").check();
-    await page.getByLabel("Das ganze Stück").check();
+    await chooseBars(page, "Das ganze Stück");
     await expect(notes).toHaveCount(39);
     await expect(page.locator('[data-state="next"]')).toHaveCount(39);
 
@@ -120,7 +128,7 @@ test("Remember Progress: a round is still there after a reload", async ({ page }
   await press(page, ...BARS_1_AND_2);
   await expect(page.getByText("Durchgespielt").or(page.getByText("Ohne Hänger")).first()).toBeVisible();
   await page.reload();
-  expect(await levelOfBars1And2(page)).toBe("angefangen");
+  expect(await levelOfBars1And2(page)).toContain("angefangen");
 });
 
 test("Remember Progress: without storage the app says so and goes on", async ({ page }) => {
@@ -160,11 +168,11 @@ test("Take Progress Along: a file moves progress to another device after the lea
   await expect(other.getByText("keinen lesbaren Lernstand").first()).toBeVisible();
   await open(file);
   await expect(other.getByText("Die Datei enthält einen Lernstand").first()).toBeVisible();
-  expect(await levelOfBars1And2(other)).toBe("neu");
+  expect(await levelOfBars1And2(other)).toContain("neu");
   await open(file);
   await other.getByRole("button", { name: "Hinzufügen" }).click();
   await expect(other.getByText("ist hinzugefügt").first()).toBeVisible();
-  expect(await levelOfBars1And2(other)).toBe("angefangen");
+  expect(await levelOfBars1And2(other)).toContain("angefangen");
   await other.context().close();
 });
 
