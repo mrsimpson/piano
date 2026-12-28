@@ -36,16 +36,36 @@ test("hears nothing in a quiet room", () => {
 });
 
 test("hears two hands at once, within 300 ms", () => {
-  const [answer, ...more] = listen(sound(3, [[48, 1.5], [64, 1.51]]));
+  const [answer, ...more] = listen(
+    sound(3, [
+      [48, 1.5],
+      [64, 1.51],
+    ]),
+  );
   expect(more).toEqual([]);
   expect(answer?.notes).toEqual([48, 64]);
   expect(answer?.ms).toBeLessThan(300);
 });
 
 test("hears a new note over a held one, and only the new one", () => {
-  expect(listen(sound(5, [[48, 1.5], [67, 3]])).map((answer) => answer.notes)).toEqual([[48], [67]]);
+  expect(
+    listen(
+      sound(5, [
+        [48, 1.5],
+        [67, 3],
+      ]),
+    ).map((answer) => answer.notes),
+  ).toEqual([[48], [67]]);
 });
 
 test("takes keys that land one after the other as one attack", () => {
-  expect(listen(sound(4, [[48, 1.5], [52, 1.53], [55, 1.56]]))).toHaveLength(1);
+  expect(
+    listen(
+      sound(4, [
+        [48, 1.5],
+        [52, 1.53],
+        [55, 1.56],
+      ]),
+    ),
+  ).toHaveLength(1);
 });

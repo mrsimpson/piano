@@ -1,6 +1,6 @@
 # Input and timing
 
-Confirmed on 2026-12-28. The blocks behind it: [architecture](arc42/05-building-blocks.arc42.md).
+Confirmed on 2026-12-28. The blocks behind it: [architecture](target-architecture/05-building-blocks.md).
 
 ## What each instrument can tell
 Every instrument reports notes in the same way: pitch, pressed or released, time. It also states what it can recognise.

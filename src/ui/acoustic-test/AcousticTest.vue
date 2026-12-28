@@ -1,18 +1,19 @@
 <script setup lang="ts">
 // The acoustic test: shows the keys to press, passes on what the ear heard, and shows the result.
-import { computed, nextTick, onUnmounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { announce } from "@lernapps/tooling/a11y";
 import { translator } from "@lernapps/tooling/i18n";
 import type { Input, Json } from "@lernapps/app-templates/interactive";
 import { evaluate, MOMENTS, PARTS, RANGE, type State } from "../../core/acoustic-test/index.ts";
 import de from "../../messages/de.json";
+import en from "../../messages/en.json";
 import { EarError, type Ear, type Heard } from "./ear.ts";
 import Keyboard from "./Keyboard.vue";
 import { saveRecording } from "./save-recording.ts";
 
-const props = defineProps<{ state: State; createEar: () => Ear }>();
+const props = defineProps<{ state: State; lang: string; createEar: () => Ear }>();
 const emit = defineEmits<{ input: [input: Input] }>();
-const t = translator(de);
+const t = props.lang === "en" ? translator(en, "en-GB") : translator(de);
 const send = (name: string, value?: Json) => emit("input", { kind: "action", name, ...(value ? { value } : {}) });
 
 const SILENCE_MS = 3000;
@@ -20,6 +21,11 @@ const problem = ref<string>();
 const opening = ref(false);
 const prompt = ref<HTMLElement>();
 const ear = shallowRef<Ear>();
+const download = ref<HTMLAnchorElement>();
+let device = "";
+onMounted(() => {
+  device = navigator.userAgent;
+});
 /** When each moment was shown and what was heard, in seconds of the recording; goes into the saved file. */
 const log: { moment: number; at: number; heard: Heard | null }[] = [];
 
@@ -30,10 +36,10 @@ const last = computed(() => props.state.results.at(-1));
 
 const partName = (part: string) => t(`part-${part}` as keyof typeof de);
 
-const NAMES: Record<number, string> = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "H" };
+const keyName = (note: number) => t(`key-${note % 12}` as keyof typeof de);
 function nameOf(note: number): string {
   const place = note < 60 ? "low" : note < 72 ? "middle" : "high";
-  return t(place, { key: NAMES[note % 12] ?? "" });
+  return t(place, { key: keyName(note) });
 }
 const listOf = (notes: readonly number[]) => notes.map(nameOf).join(", ");
 
@@ -86,8 +92,14 @@ function stop() {
 }
 
 async function save() {
-  if (!ear.value) return;
-  await saveRecording(ear.value.recording(), { version: 1, moments: MOMENTS, log, results: props.state.results });
+  if (!ear.value || !download.value) return;
+  await saveRecording(download.value, ear.value.recording(), {
+    version: 1,
+    device,
+    moments: MOMENTS,
+    log,
+    results: props.state.results,
+  });
 }
 
 watch(
@@ -112,7 +124,7 @@ onUnmounted(() => ear.value?.close());
         <li>{{ t("introMiddle") }}</li>
         <li>{{ t("introPrivate") }}</li>
       </ul>
-      <Keyboard :from="48" :to="79" :press="[60]" :hold="[]" />
+      <Keyboard :from="48" :to="79" :press="[60]" :hold="[]" :name-of="keyName" />
       <p v-if="problem" role="alert" class="problem">{{ problem }}</p>
       <button type="button" class="main" :disabled="opening" @click="begin">{{ t("begin") }}</button>
     </template>
@@ -123,7 +135,7 @@ onUnmounted(() => ear.value?.close());
         <span v-if="moment.keys.length">· {{ t("moment", { number: state.index, count: plays }) }}</span>
       </p>
       <p ref="prompt" class="prompt" tabindex="-1">{{ instruction }}</p>
-      <Keyboard :from="RANGE[0]!" :to="RANGE.at(-1)!" :press="moment.keys" :hold="moment.held" />
+      <Keyboard :from="RANGE[0]!" :to="RANGE.at(-1)!" :press="moment.keys" :hold="moment.held" :name-of="keyName" />
       <p v-if="last" class="last">
         {{ t(last.confirmed ? "lastHeard" : last.attack ? "lastUnsure" : "lastMissed") }}
       </p>
@@ -157,6 +169,7 @@ onUnmounted(() => ear.value?.close());
         </tbody>
       </table>
       <p>{{ t("saveHint") }}</p>
+      <a ref="download" hidden></a>
       <div class="buttons">
         <button type="button" class="main" @click="save">{{ t("save") }}</button>
         <button type="button" @click="begin">{{ t("restart") }}</button>

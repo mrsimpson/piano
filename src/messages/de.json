@@ -41,5 +41,12 @@
   "of": "{count} von {total}",
   "saveHint": "Du kannst die Aufnahme als Datei speichern. Mit ihr lässt sich das Zuhören verbessern, ohne dass du noch einmal spielst. Die Datei nennt auch Browser und Gerät.",
   "save": "Aufnahme speichern",
-  "restart": "Neu beginnen"
+  "restart": "Neu beginnen",
+  "key-0": "C",
+  "key-2": "D",
+  "key-4": "E",
+  "key-5": "F",
+  "key-7": "G",
+  "key-9": "A",
+  "key-11": "H"
 }
