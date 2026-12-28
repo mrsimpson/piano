@@ -10,7 +10,7 @@ Er beschreibt, was Lernende erleben, nicht die Technik.
 - Melodie: Volksweise. Text: Franz Wiedemann (1821–1882). Melodie abgeglichen mit
   [Wikibooks, Liederbuch](https://de.wikibooks.org/wiki/Liederbuch/_H%C3%A4nschen_klein) (dort in D-Dur). Der Satz ist ein eigener.
 
-Dieses Lied gilt für Kinder. Jugendliche und Erwachsene beginnen mit einem Instrumentalstück: `stueck-pachelbel-kanon.md`.
+Dieses Lied gilt für Kinder. Jugendliche und Erwachsene beginnen mit der „Ode an die Freude“: `repertoire.md`.
 
 ## Die Noten
 4/4-Takt, C-Dur. Ein Strich `–` hält den Ton einen Schlag weiter.
@@ -50,6 +50,7 @@ weniger Hilfe als beim letzten Mal.
 
 Niemand muss an einem Lied durch alle Stufen. Die Stufe wächst über viele Lieder. Man kann sie immer selbst umstellen, denn
 Lieder spielen hat Vorrang vor Noten lesen. Farbe steht nie allein: Name oder Lage sagen dasselbe.
+Balken und Farbe lassen sich ganz abschalten, siehe `repertoire.md`.
 
 ## Rückmeldung
 - Ton und Zeitpunkt getrennt: „Hier kam D statt E“ ist etwas anderes als „zu früh“.
