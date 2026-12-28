@@ -159,5 +159,7 @@
   "key-6": "F sharp",
   "key-8": "G sharp",
   "key-10": "A sharp",
-  "wrongOctave": "{key} is right, but in another place. Look for: {notes}"
+  "wrongOctave": "{key} is right, but in another place. Look for: {notes}",
+  "previousBars": "Previous bars",
+  "nextBars": "Next bars"
 }

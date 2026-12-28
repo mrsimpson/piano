@@ -202,6 +202,22 @@ function endDemo() {
 function choose(value: { part?: Part; from?: number; to?: number }) {
   send("choose", value);
 }
+/** The portions of the lesson, and the chosen bars if they are none of them, such as a single hard bar. */
+const sections = computed(() => {
+  const { from, to } = props.state;
+  const all = lesson.value.sections;
+  return all.some((each) => each[0] === from && each[1] === to) ? all : [[from, to] as const, ...all];
+});
+const sectionIndex = computed(() =>
+  sections.value.findIndex(([from, to]) => from === props.state.from && to === props.state.to),
+);
+const sectionAt = (step: number) => sections.value[sectionIndex.value + step];
+function pick(index: number) {
+  const section = sections.value[index];
+  if (section) choose({ from: section[0], to: section[1] });
+}
+const move = (step: number) => pick(sectionIndex.value + step);
+
 function practiseWorst() {
   const listens = instrument.value !== undefined;
   choose({ from: worst.value!, to: worst.value! });
@@ -250,23 +266,20 @@ onUnmounted(() => {
     <component :is="keyboard" picture names :from="range.from" :to="range.to" :marks="handMarks" :name-of="keyName" />
     <p class="muted">{{ t("fingerNumbers") }}</p>
 
-    <fieldset class="sections">
-      <legend>{{ t("whichBars") }}</legend>
-      <label
-        v-for="section in lesson.sections"
-        :key="section.join()"
-        :class="{ chosen: state.from === section[0] && state.to === section[1] }"
-      >
-        <input
-          type="radio"
-          name="section"
-          :checked="state.from === section[0] && state.to === section[1]"
-          @change="choose({ from: section[0], to: section[1] })"
-        />
-        <span>{{ sectionName(section) }}</span>
-        <span class="level">{{ levelText(state.part, section) }}</span>
-      </label>
-    </fieldset>
+    <label for="bars" class="label">{{ t("whichBars") }}</label>
+    <div class="sections">
+      <button type="button" :aria-label="t('previousBars')" :aria-disabled="!sectionAt(-1)" @click="move(-1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <select id="bars" :value="sectionIndex" @change="pick(($event.target as HTMLSelectElement).selectedIndex)">
+        <option v-for="(section, index) in sections" :key="section.join()" :value="index">
+          {{ sectionName(section) }} ({{ levelText(state.part, section) }})
+        </option>
+      </select>
+      <button type="button" :aria-label="t('nextBars')" :aria-disabled="!sectionAt(1)" @click="move(1)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
     <div class="preview">
       <p>{{ barsName(state.from, state.to) }}, {{ partName(state.part) }}</p>
       <button type="button" :aria-expanded="showsAids" @click="showsAids = !showsAids">{{ t("viewButton") }}</button>
@@ -425,18 +438,51 @@ fieldset label {
   font-weight: 600;
 }
 
-.sections label + label {
-  margin-top: 0.5rem;
+.label {
+  display: block;
+  margin: 1.25rem 0 0.5rem;
+  font-weight: 600;
+}
+
+.sections {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sections select {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--page-border);
+  border-radius: 0.5rem;
+  background: var(--page-background);
+  color: inherit;
+  font: inherit;
+}
+
+.sections button {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+}
+
+.sections button[aria-disabled="true"] {
+  opacity: 0.4;
+}
+
+.sections svg {
+  display: block;
+  width: 1.5rem;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
 fieldset label.chosen {
   border-color: var(--page-accent);
   box-shadow: inset 0 0 0 1px var(--page-accent);
-}
-
-.level {
-  margin-left: auto;
-  color: var(--page-muted);
 }
 
 .buttons {

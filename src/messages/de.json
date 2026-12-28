@@ -159,5 +159,7 @@
   "key-6": "Fis",
   "key-8": "Gis",
   "key-10": "Ais",
-  "wrongOctave": "Das {key} stimmt, nur an anderer Stelle. Gesucht: {notes}"
+  "wrongOctave": "Das {key} stimmt, nur an anderer Stelle. Gesucht: {notes}",
+  "previousBars": "Vorige Takte",
+  "nextBars": "Nächste Takte"
 }
