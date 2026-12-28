@@ -50,7 +50,15 @@ const instruction = computed(() => {
   const keys = listOf(now.keys);
   if (now.held.length > 0) return t("pressWhileHolding", { keys, held: listOf(now.held) });
   if (now.part === "hold") return t("pressAndHold", { keys });
-  return now.keys.length > 1 ? t("pressTogether", { keys }) : t("press", { keys });
+  if (now.keys.length === 1) return t("press", { keys });
+  // three keys are a chord for one hand; else the highest key is the right hand's
+  if (now.keys.length === 3) return t("pressTogether", { keys });
+  return t("pressBothHands", { left: listOf(now.keys.slice(0, -1)), right: listOf(now.keys.slice(-1)) });
+});
+
+const hint = computed(() => {
+  if (moment.value?.part === "hold") return t("hintHold");
+  return t((moment.value?.keys.length ?? 0) > 1 ? "hintTogether" : "hintSingle");
 });
 
 async function begin() {
@@ -108,7 +116,7 @@ watch(
     if (phase === "playing") announce(instruction.value);
     if (phase === "done") {
       ear.value?.close(); // the recording stays until the next run
-      announce(t("done"));
+      announce(`${t("done")} ${t(`verdict-${result.value.verdict}`)}`);
     }
   },
 );
@@ -122,6 +130,8 @@ onUnmounted(() => ear.value?.close());
       <ul>
         <li>{{ t("introPlace") }}</li>
         <li>{{ t("introMiddle") }}</li>
+        <li>{{ t("introPicture") }}</li>
+        <li>{{ t("introNames") }}</li>
         <li>{{ t("introPrivate") }}</li>
       </ul>
       <Keyboard :from="48" :to="79" :press="[60]" :hold="[]" :name-of="keyName" />
@@ -134,11 +144,12 @@ onUnmounted(() => ear.value?.close());
         {{ t("part", { number: PARTS.indexOf(moment.part) + 1, count: PARTS.length, name: partName(moment.part) }) }}
         <span v-if="moment.keys.length">· {{ t("moment", { number: state.index, count: plays }) }}</span>
       </p>
-      <p ref="prompt" class="prompt" tabindex="-1">{{ instruction }}</p>
-      <Keyboard :from="RANGE[0]!" :to="RANGE.at(-1)!" :press="moment.keys" :hold="moment.held" :name-of="keyName" />
       <p v-if="last" class="last">
         {{ t(last.confirmed ? "lastHeard" : last.attack ? "lastUnsure" : "lastMissed") }}
       </p>
+      <p ref="prompt" class="prompt" tabindex="-1">{{ instruction }}</p>
+      <Keyboard :from="RANGE[0]!" :to="RANGE.at(-1)!" :press="moment.keys" :hold="moment.held" :name-of="keyName" />
+      <p v-if="moment.keys.length">{{ hint }} {{ t("stuck") }}</p>
       <div class="buttons">
         <button v-if="moment.keys.length" type="button" @click="skip">{{ t("skip") }}</button>
         <button v-if="last" type="button" @click="send('again')">{{ t("again") }}</button>
@@ -147,27 +158,32 @@ onUnmounted(() => ear.value?.close());
     </template>
 
     <template v-else>
-      <p class="prompt">{{ t("done") }}</p>
+      <p class="prompt">{{ t("done") }} {{ t(`verdict-${result.verdict}`) }}</p>
       <p>{{ t("confirmed", { count: result.all.confirmed, total: result.all.moments }) }}</p>
-      <p>{{ t("wrong", { count: result.all.wrong, total: result.all.asked }) }}</p>
-      <p>{{ t("wrongOctaves", { count: result.all.octavesWrong, total: result.all.octavesAsked }) }}</p>
-      <p v-if="result.medianMs !== null">{{ t("speed", { ms: result.medianMs }) }}</p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">{{ t("columnPart") }}</th>
-            <th scope="col">{{ t("columnConfirmed") }}</th>
-            <th scope="col">{{ t("columnWrong") }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="part in result.parts" :key="part.part">
-            <th scope="row">{{ partName(part.part) }}</th>
-            <td>{{ t("of", { count: part.confirmed, total: part.moments }) }}</td>
-            <td>{{ t("of", { count: part.wrong, total: part.asked }) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <details>
+        <summary>{{ t("details") }}</summary>
+        <p v-if="result.all.asked">{{ t("wrong", { count: result.all.wrong, total: result.all.asked }) }}</p>
+        <p v-if="result.all.octavesAsked">
+          {{ t("wrongOctaves", { count: result.all.octavesWrong, total: result.all.octavesAsked }) }}
+        </p>
+        <p v-if="result.medianMs !== null">{{ t("speed", { ms: result.medianMs }) }}</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ t("columnPart") }}</th>
+              <th scope="col">{{ t("columnConfirmed") }}</th>
+              <th scope="col">{{ t("columnWrong") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="part in result.parts" :key="part.part">
+              <th scope="row">{{ partName(part.part) }}</th>
+              <td>{{ t("of", { count: part.confirmed, total: part.moments }) }}</td>
+              <td>{{ t("of", { count: part.wrong, total: part.asked }) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
       <p>{{ t("saveHint") }}</p>
       <a ref="download" hidden></a>
       <div class="buttons">
@@ -215,6 +231,12 @@ button {
   background: var(--page-accent);
   color: var(--page-on-accent);
   font-weight: 600;
+}
+
+summary {
+  min-height: 2.75rem;
+  line-height: 2.75rem;
+  cursor: pointer;
 }
 
 table {

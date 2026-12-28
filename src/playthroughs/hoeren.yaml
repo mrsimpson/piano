@@ -5,11 +5,11 @@ seed: 1
 steps:
   - inputs: [{ kind: action, name: start }]
     state: { phase: playing, index: 0 }
-    announce: "Sei drei Sekunden still. Die App hört auf den Raum."
+    announce: "Sei drei Sekunden still. So lernt die App den Raum kennen und hört danach nur auf dein Klavier."
   - inputs: [{ kind: action, name: silent }]
     state: { index: 1 }
-    announce: "Drücke: tiefes C"
-  - inputs: [{ kind: action, name: heard, value: { ms: 210, strengths: [[48, 1]] } }]
+    announce: "Drücke: mittleres C"
+  - inputs: [{ kind: action, name: heard, value: { ms: 210, strengths: [[60, 1]] } }]
     state:
       {
         index: 2,
@@ -27,7 +27,7 @@ steps:
             },
           ],
       }
-    announce: "Drücke: tiefes E"
-  - inputs: [{ kind: action, name: heard, value: { ms: 210, strengths: [[53, 1]] } }]
+    announce: "Drücke: mittleres E"
+  - inputs: [{ kind: action, name: heard, value: { ms: 210, strengths: [[65, 1]] } }]
     state: { index: 3 }
-    announce: "Drücke: tiefes G"
+    announce: "Drücke: mittleres G"
