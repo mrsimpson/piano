@@ -25,6 +25,9 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 - KD-9 (2026-12-28) Balken und Farben sind abschaltbar. Erwachsene können direkt mit Noten beginnen.
 - KD-10 (2026-12-28) Die App heißt „Piano Buddy“. Das Repertoire ist bestätigt.
 
+- KD-11 (2026-12-28) Die Optik der Mockups passt. Offen ist, wie weit das Konzept trägt. Darum zählen Erweiterbarkeit und
+  Änderbarkeit bei jedem Schritt der Umsetzung.
+
 Architektur (`docs/content-format.md`, `docs/input-and-timing.md`, `docs/target-architecture/`), bestätigt am 2026-12-28:
 
 - A-1 Satz, Lektion (YAML), Weg (`src/app.yaml`) und Lernstand (nur im Browser) liegen getrennt.
@@ -55,6 +58,14 @@ Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md
   Grundlage (siehe Notes).
 - V-7 Die drei Eingänge sind keine getrennten Modi, sondern Voreinstellungen aus Ansicht und erstem Stück. Jede Ansicht geht mit
   jedem Stück. Die App stellt nie von allein um.
+- V-8 (offen) Gespeichert werden Beobachtungen je Takt und Hand (die letzten drei Runden: gezögert, danebengegriffen, Tempo), nicht das
+  Urteil. „Gelernt“ und „schwerste Stelle“ rechnet eine Regel daraus aus. So lassen sich Regel und Abschnitte später ändern, ohne
+  Fortschritt zu verlieren. Ersetzt die Speicherung je Abschnitt in `docs/content-format.md`.
+- V-9 (offen) Gelernt in drei Stufen: „klappt“ (zweimal hintereinander ohne Hänger), „sitzt“ (an einem anderen Tag noch einmal), „im
+  Takt“. Die alte Regel „9 von 10 richtig“ taugt für „Warten“ nicht, denn dort wird am Ende jeder Ton richtig. Hänger: die Pause vor
+  einem Ton ist mehr als doppelt so lang wie im eigenen Tempo üblich. Alle Werte sind Annahmen und stehen an einer Stelle.
+- V-10 (offen) Safari kann Gespeichertes nach sieben Tagen Nutzung ohne Besuch der App löschen. Abhilfe: Lernstand als Datei sichern
+  und laden; Hinweis auf den Home-Bildschirm. Am iPhone zu prüfen.
 - V-5 Entschieden am 2026-12-28: Deutsch und Englisch, von Anfang an vollständig.
 
 ## Notes
