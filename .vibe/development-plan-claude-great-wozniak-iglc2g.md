@@ -27,7 +27,9 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 
 Architektur, Vorschläge zur Bestätigung (`docs/ablage.md`, `docs/mikrofon-versuch.md`):
 
-- A-1 Satz als ABC, Lektion als YAML daneben, Weg in `src/app.yaml`, Lernstand nur im Browser.
+- A-1 Satz, Lektion (YAML), Weg (`src/app.yaml`) und Lernstand (nur im Browser) liegen getrennt.
+- A-5 (Wunsch der Person, die den Auftrag gab, 2026-12-28) Stück und Notation sind getrennt: Die App kennt nur ihr eigenes Modell,
+  Formate und Notenbild hängen als Adapter daran. Zuerst ABC und `abcjs`, MusicXML bei Bedarf.
 - A-2 Die acht Schritte stehen einmal; eine Lektion nennt nur Abweichungen.
 - A-3 Die Progression hängt am Können, nichts ist gesperrt. Der Build prüft den Weg.
 - A-4 Das Mikrofon prüft nur, ob die erwarteten Töne klingen. Erst „Warten“, „Im Takt“ nach einem Versuch auf echten Geräten.
