@@ -107,20 +107,37 @@ navigation: none                  # die App zeigt ihren Weg selbst
 Jeder Satz hat so eine feste Adresse, zum Beispiel `app/#ode-1`. Eine Lehrkraft kann sie verschicken.
 Dasselbe Stück kommt schwerer gesetzt wieder: `kanon-1` in Etappe 2, `kanon-2` in Etappe 6.
 
-## Die Progression: Können statt Schlösser
+## Die Progression: Etappen, die man selbst öffnet
 Die Etappe sagt nur, wo ein Stück liegt. Warum es dort liegt, sagt das Können.
 
 ```yaml
 # src/data/koennen.yaml
-fuenf-toene:   { name: Fünf Töne in einer Lage }
-sprung-links:  { name: Links springt die Hand, braucht: [fuenf-toene] }
-punktierung:   { name: Punktierte Noten, braucht: [fuenf-toene] }
-zwei-stimmen:  { name: Zwei eigene Stimmen, braucht: [sprung-links] }
+fuenf-toene:   { name: Fünf Töne in einer Lage, probe: { satz: ode-1, takte: 5-8 } }
+sprung-links:  { name: Links springt die Hand, braucht: [fuenf-toene], probe: { satz: kanon-1, takte: 1-4 } }
 ```
 
-- **Nichts ist gesperrt.** Fehlt ein Können, sagt die App: „Vorher hilft dir der Kanon.“ Spielen darf man trotzdem.
-- **Der Vorschlag für das nächste Stück** ist das erste ungespielte, dessen neues Können man vorbereitet hat.
-- **Wer Stücke auslässt, bleibt nicht hängen.** Darum hängt der Vorschlag am Können und nicht an der Nummer der Etappe.
+Etappe 1 ist offen, die übrigen sind zu, aber sichtbar. Drei Wege öffnen eine Etappe:
+
+| Weg | Was man tut | Gilt das Können als gezeigt? |
+|---|---|---|
+| **Gespielt** | zwei Stücke der Etappe davor beidhändig im Takt spielen | ja, das der gespielten Stücke |
+| **Selbsttest** | „Das kann ich schon“: kurze Proben spielen | ja, das geprobte und alles, worauf es aufbaut |
+| **Selbst geöffnet** | „Trotzdem öffnen“ antippen | nein, die App schlägt weiter vor, was vorher hilft |
+
+Auch wer die Bedingung erfüllt, öffnet die Etappe mit einem eigenen Tippen. So bleibt der Moment sichtbar und gehört dem Lernenden.
+
+### Der Selbsttest
+- Er fragt nur, was die Etappe voraussetzt und noch nicht gezeigt ist. Er beginnt mit dem schwersten Können: Wer es zeigt,
+  überspringt die Proben für alles darunter.
+- Eine Probe ist ein kurzer Abschnitt aus einem vorhandenen Stück. Es entsteht kein eigener Inhalt für Tests.
+- Man darf die Probe vorher anhören, die Ansicht wählen und sie beliebig oft wiederholen.
+- Klappt es nicht, sagt die App: „Das hilft dir dabei“ und nennt das passende Stück. Es gibt kein „durchgefallen“ und keine Note.
+- Mit dem Mikrofon prüft der Test vorerst nur die Töne, nicht den Takt (`mikrofon-versuch.md`).
+
+Ein Link auf ein Stück öffnet dieses Stück immer, auch in einer geschlossenen Etappe. Sonst liefe der Link einer Lehrkraft ins Leere.
+
+Der Vorschlag für das nächste Stück ist das erste ungespielte in einer offenen Etappe, dessen Voraussetzungen gezeigt sind.
+Gibt es keines, schlägt die App das Stück vor, das die fehlende Voraussetzung bringt.
 
 Der Build prüft den Weg, damit er beim Wachsen nicht zerfällt:
 1. Jeder Satz bringt höchstens ein neues großes Können.
@@ -128,14 +145,17 @@ Der Build prüft den Weg, damit er beim Wachsen nicht zerfällt:
 3. Beide Hände sind in jedem Takt gleich lang.
 4. Was sich aus den Noten messen lässt, muss zur Lektion passen: Tastenumfang je Hand, größter Sprung, Notenlängen, schwarze Tasten.
 5. Jeder Satz nennt seine Quelle.
+6. Jedes Können hat eine Probe, und deren Takte gibt es.
 
 ## Der Lernstand: auf dem Gerät
 ```json
 { "v": 1, "ansicht": "noten",
+  "etappen": { "etappe-2": "probe" }, "gezeigt": ["fuenf-toene"],
   "saetze": { "ode-1": { "zuletzt": "2026-12-28", "abschnitte": { "1-2": { "r": 80, "l": 60, "b": 0 } } } } }
 ```
 
-- Je Abschnitt steht das höchste sichere Tempo für rechts, links und beide Hände. Das Können berechnet die App daraus.
+- Je Abschnitt steht das höchste sichere Tempo für rechts, links und beide Hände. Das Können aus gespielten Stücken
+  berechnet die App daraus. Gespeichert wird nur, was der Selbsttest gezeigt hat und wie eine Etappe geöffnet wurde.
 - Die Ansicht gilt für alle Stücke. Sie steht nicht in der Lektion.
 - Kein Konto: Wer das Gerät wechselt, beginnt neu. Ein Export als Datei kann folgen.
 - Eine veröffentlichte `id` bleibt für immer. Ändern sich die Takte eines Abschnitts, verfällt nur dessen Stand.
