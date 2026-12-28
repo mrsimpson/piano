@@ -64,6 +64,29 @@ several runs on phone, tablet and laptop.
 - Weakest are chords with a melody note above: 11 of 36 were missed among the mixed moments.
 - Half of the answers arrived within 220 ms of the attack. The delay of the microphone itself is not included.
 
+### First run on a real piano
+2026-12-28, an acoustic piano, a phone with Safari, one run by a person who does not play. The recording is not in the repository.
+
+- The app confirmed 26 of 28 moments, with 12 false alarms in 385, and answered after 204 ms (median).
+- The spectrum shows what was really pressed. In two moments it was not the shown keys: once the app noticed, once (two Ds instead
+  of G and D) it confirmed a G that nobody played.
+- So 25 of the 26 rightly played moments were confirmed. The missed one was a G major chord with the B an octave above its own B.
+
+**Change:** a note now counts only if its fundamental is there, at most 24 dB below the strongest partial. The threshold went from
+0.2 to 0.15. The limit of 24 dB was chosen with this run; the mixed recordings check it independently.
+
+| Same sound, evaluated again | Before | After |
+|---|---|---|
+| Real piano: rightly played moments confirmed | 25 of 26 | 25 of 26 |
+| Real piano: wrongly played moments noticed | 1 of 2 | 2 of 2 |
+| Real piano: false alarms | 12 of 385 | 6 of 385 |
+| Real piano: octaves wrongly confirmed | 21 of 92 | 14 of 92 |
+| Mixed recordings: moments confirmed | 324 of 336 | 330 of 336 |
+| Mixed recordings: false alarms | 147 of 4692 | 149 of 4692 |
+| Mixed recordings: octaves wrongly confirmed | 248 of 1032 | 184 of 1032 |
+
+One run on one device is not enough for the criteria above. Tablet, laptop and another piano are still open.
+
 **Later use:** the test can stay in the app as the page that sets up the microphone for the learner's own piano.
 
 **Not covered:** playing in time and the app's own sound from the speaker. Both are tried once there is sound and a metronome.

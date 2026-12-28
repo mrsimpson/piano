@@ -455,8 +455,8 @@ addresses: qg-accessibility, qg-understandable
 ## Own search for notes in the spectrum
 
 The microphone compares the spectrum before and after each attack. The neural network basic-pitch was more often right
-about pairs of notes, but took about three seconds per answer; the own search takes a few milliseconds. Real pianos may
-change the choice: [microphone trial](../microphone-trial.md).
+about pairs of notes, but took about three seconds per answer; the own search takes a few milliseconds. A note counts
+only if its fundamental is there. More real pianos may change the choice: [microphone trial](../microphone-trial.md).
 
 ```arc42
 :::decision

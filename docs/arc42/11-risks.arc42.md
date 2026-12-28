@@ -31,7 +31,7 @@ introduced without detection until a production incident occurs.
 :::risk
 id: risk-no-perf-tests
 title: No Automated Performance Regression Tests
-severity: high
+severity: medium
 mitigation: Add k6 load test suite as a nightly CI job with a p95 threshold gate.
 :::
 ```
@@ -128,15 +128,14 @@ mitigation: Planned; until then the build checks determinism with every playthro
 
 <!-- app: begin -->
 
-## Microphone not tried with a real piano
+## Microphone tried with one real piano only
 
-All measurements use mixed recordings of single piano notes. A room, a cheap microphone or a piano out of tune may give
-worse results.
+One run on one phone and one piano went well. Another room, device or a piano out of tune may give worse results.
 
 ```arc42
 :::risk
 id: risk-microphone-real-piano
-title: Microphone not tried with a real piano
+title: Microphone tried with one real piano only
 severity: high
 mitigation: The acoustic test is the first increment; its result decides about the microphone before pieces are built.
 :::

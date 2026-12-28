@@ -31,8 +31,8 @@ export interface State {
   results: readonly Result[];
 }
 
-/** From which share of the strongest note a note counts as sounding. Chosen with mixed recordings of piano notes. */
-export const THRESHOLD = 0.2;
+/** From which share of the strongest note a note counts as sounding. Chosen with a real piano and mixed recordings. */
+export const THRESHOLD = 0.15;
 
 export const PARTS: readonly string[] = data.parts.map((part) => part.id);
 export const MOMENTS: readonly Moment[] = data.parts.flatMap((part) =>

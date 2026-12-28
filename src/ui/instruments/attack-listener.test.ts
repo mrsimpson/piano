@@ -58,6 +58,17 @@ test("hears a new note over a held one, and only the new one", () => {
   ).toEqual([[48], [67]]);
 });
 
+test("does not take overtones of two keys for a third key", () => {
+  // two Ds share many overtones with the G between them
+  const [answer] = listen(
+    sound(3, [
+      [50, 1.5],
+      [62, 1.5],
+    ]),
+  );
+  expect(new Map(answer?.strengths).get(55)).toBe(0);
+});
+
 test("takes keys that land one after the other as one attack", () => {
   expect(
     listen(

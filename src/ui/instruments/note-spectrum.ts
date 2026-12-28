@@ -5,6 +5,13 @@ export const LOWEST = 45;
 export const HIGHEST = 84;
 const OVERTONES = 8;
 const ROUNDS = 100;
+/**
+ * A key that sounds has a fundamental at most this far below the strongest partial (24 dB). Without it, a note is only
+ * guessed from overtones of other keys. Chosen with a recording of a real piano on a phone.
+ */
+const LEAST_FUNDAMENTAL = 10 ** (-24 / 20);
+/** Rumble below the lowest note does not count as the strongest partial. */
+const LOWEST_HERTZ = 80;
 
 /** Magnitudes of the Hann-weighted spectrum. The length of `sound` is a power of two. */
 export function magnitudes(sound: Float32Array): Float64Array {
@@ -46,7 +53,8 @@ export function noteFinder(sampleRate: number, length: number) {
 
   return (before: Float32Array, after: Float32Array): NoteStrengths => {
     const old = magnitudes(before);
-    const increase = magnitudes(after).map((value, i) => Math.sqrt(Math.max(0, value - old[i]!)));
+    const growth = magnitudes(after).map((value, i) => Math.max(0, value - old[i]!));
+    const increase = growth.map(Math.sqrt);
     const target = patterns.map((p) => dot(p, increase));
     const strength = notes.map(() => 0);
     for (let round = 0; round < ROUNDS; round++) {
@@ -56,14 +64,22 @@ export function noteFinder(sampleRate: number, length: number) {
         strength[i] = Math.max(0, rest);
       }
     }
+    const loudest = Math.max(...growth.subarray(Math.ceil((LOWEST_HERTZ * length) / sampleRate)));
+    notes.forEach((note, i) => {
+      const bin = Math.round((frequencyOf(note) * length) / sampleRate);
+      const fundamental = Math.max(...growth.subarray(bin - 1, bin + 2));
+      if (fundamental < LEAST_FUNDAMENTAL * loudest) strength[i] = 0;
+    });
     const strongest = Math.max(...strength) || 1;
     return new Map(notes.map((note, i) => [note, strength[i]! / strongest]));
   };
 }
 
+const frequencyOf = (note: number) => 440 * 2 ** ((note - 69) / 12);
+
 function pattern(note: number, sampleRate: number, length: number): Float64Array {
   const bins = new Float64Array(length / 2);
-  const base = (440 * 2 ** ((note - 69) / 12) * length) / sampleRate;
+  const base = (frequencyOf(note) * length) / sampleRate;
   for (let k = 1; k <= OVERTONES; k++) {
     const centre = base * k;
     for (let bin = Math.ceil(centre - 2); bin < centre + 2 && bin < bins.length; bin++) {
