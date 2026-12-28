@@ -38,7 +38,8 @@ Architektur (`docs/content-format.md`, `docs/input-and-timing.md`, `docs/arc42/`
   Blöcke folgen der Verantwortung; Schnittstellen sagen, was sie anbieten.
 - A-8 (Vorgabe, 2026-12-28) Architektur, Code, Dateinamen und Schlüssel sind Englisch; Texte für Lernende und die didaktischen
   Dokumente Deutsch. Beim Anlegen der App ziehen die eigenen Blöcke in die App-Abschnitte der Plattform-Vorlage um.
-- A-9 (2026-12-28) Das Mikrofon ist der kritische Pfad und kommt zuerst (`dec-order`).
+- A-9 (2026-12-28) Das Mikrofon ist der kritische Pfad und kommt zuerst (`dec-order`). Erstes Inkrement ist ein Akustik-Test in der
+  echten App: Sie zeigt Tasten und Akkorde, man spielt sie, sie wertet aus. Klavierkenntnisse braucht er nicht.
 - Ohne Einwand übernommen: `dec-import` (Import vor dem Bauen), `dec-sound` (berechneter Klang zuerst).
 - A-4 Das Mikrofon prüft nur, ob die erwarteten Töne klingen. Erst „Warten“, „Im Takt“ nach einem Versuch auf echten Geräten.
 
@@ -168,7 +169,7 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [ ] Plan bestätigen lassen
 
 ### Vorgehen
-- Jeder Meilenstein endet mit etwas, das man ausprobieren kann. Nach M1a, M1b und M2 wird neu entschieden.
+- Jeder Meilenstein endet mit etwas, das man ausprobieren kann. Nach M1 und M2 wird neu entschieden.
 - Kern, Import und Mikrofon entstehen testgetrieben. Bekannte Aufnahmen sind die Testfälle des Mikrofons.
 - `lernapps create` verlangt einen leeren Ordner und einen eigenen Plan. Die App entsteht daher daneben und zieht dann ins Repo um;
   `docs/arc42` geht in die App-Abschnitte der Vorlage über.
@@ -186,18 +187,16 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [ ] Plan ist bestätigt
 
 ### Tasks
-**M1a Hört man es auf Aufnahmen?** Ergebnis: Zahlen je Verfahren an einem echten Klavier
-- [ ] Aufnahmen vom echten Klavier (nur ein Mensch kann das; Liste im Chat und in `docs/microphone-trial.md`, Trial 2)
-- [ ] Prüfstand `tools/microphone-bench`: spielt Aufnahmen ab, vergleicht mit dem Gespielten, zählt bestätigt und falsch bestätigt
-- [ ] Drei Verfahren vergleichen: `basic-pitch`, Vorher-Nachher-Spektrum, dasselbe mit Einmessen am eigenen Klavier
-- [ ] **Entscheidung 1:** mindestens 95 von 100 richtig bestätigt, höchstens 5 von 100 falsch bestätigt; sonst Ausweichweg wählen
-
-**M1b Hört man es auf Geräten?** Ergebnis: eine Seite, die am Klavier sagt, ob die erwarteten Töne klangen
+**M1 Akustik-Test in der App** Ergebnis: Die App zeigt Tasten und Akkorde, man spielt sie am Klavier, sie sagt, was sie gehört hat
+Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [ ] App mit `lernapps create` anlegen (Archetyp `interactive`), Prüfungen in GitHub Actions, Architektur umziehen
-- [ ] Schnittstelle `Hear Played Notes` und Adapter `Microphone`, ohne `fetch`, Echo- und Rauschfilter aus
-- [ ] Versuchsseite: führt durch die Töne, misst Trefferquote, Antwortzeit und Streuung der Zeitstempel
-- [ ] Pages einschalten; Versuch auf Handy, Tablet und Laptop (nur ein Mensch kann das)
-- [ ] **Entscheidung 2:** halbe Antworten unter 300 ms, Auswertung hält Schritt; „Im Takt“ mit Mikrofon nur bei höchstens 50 ms Streuung
+- [ ] Schnittstelle `Hear Played Notes` und Adapter `Microphone` mit dem Vorher-Nachher-Spektrum; getestet mit gemischten Klaviertönen
+- [ ] Seite „Akustik-Test“: Klaviatur mit markierten Tasten, sechs Teile, „Verspielt, noch mal“, Ergebnis, Aufnahme auf Wunsch speichern
+- [ ] Ganzer Ablauf im Browser geprüft, mit einer Klangdatei anstelle des Mikrofons; 360 px und Tablet
+- [ ] Pages einschalten und Stand nach `main` übernehmen (nur die Person, der das Repo gehört)
+- [ ] Test am echten Klavier auf Handy, Tablet und Laptop (nur ein Mensch kann das)
+- [ ] Verfahren an den gespeicherten Dateien vergleichen und das beste einbauen
+- [ ] **Entscheidung 1:** Kriterien erfüllt? Sonst Ausweichweg wählen
 
 **M2 Die Ode mit Mikrofon, Spielweise „Warten“** Ergebnis: Man spielt die Ode am Klavier, beide Hände
 - [ ] `Score`: Modell mit Noten finden und bauen, Zeiten als Brüche
@@ -206,15 +205,16 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [ ] `Practice`: „Warten“, je Hand und beidhändig, mit Durchspielen der Plattform geprüft
 - [ ] `Bar View` und `Staff View` mit einzeln schaltbaren Hilfen; Noten bei 360 px prüfen
 - [ ] `Practice Room` und `App` fügen alles zusammen
-- [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 3:** was sich ändern muss
+- [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 2:** was sich ändern muss
 
 **M3 Ohne Klavier spielen, mit Klang** Ergebnis: Die Ode geht auch auf dem Tablet und am E-Piano
 - [ ] `Sound` mit `Computed Piano`: anhören, Begleitung der anderen Hand
 - [ ] `Screen Keys` und `MIDI Keyboard`; `Instruments` nennt, was auf dem Gerät geht
-- [ ] Eigenen Klang und Mikrofon vertragen lassen, nach dem Ergebnis aus M1b
+- [ ] Prüfen, ob der eigene Klang das Mikrofon stört; sonst Kopfhörer oder Stille beim Zuhören
 
 **M4 Alle acht Schritte und „Im Takt“** Ergebnis: Die Ode ist eine vollständige Lektion
 - [ ] Metronom, musikalische Zeit, Verzögerung durch Mittippen messen
+- [ ] Streuung der Zeitstempel mit Mikrofon messen; „Im Takt“ mit Mikrofon nur bei höchstens 50 ms
 - [ ] „Im Takt“ urteilen, auch bei angehaltener Oberfläche (`qs-load`)
 - [ ] Schritte aus `steps.yaml`: hören, Hand hinlegen, Echo, zusammensetzen, im Takt, linke Hand, Noten, verändern
 

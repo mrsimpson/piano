@@ -122,7 +122,7 @@ addresses: qg-honest, risk-microphone
 ## Microphone First
 
 The microphone is the critical path: whether an acoustic piano can be heard decides what the app is. So it comes before every
-other instrument, with recordings first and devices second. Rejected: screen and MIDI first, because the largest risk would show
+other instrument, as an acoustic test in the app itself. Rejected: screen and MIDI first, because the largest risk would show
 last. The price: the first playable version comes later. If the trial fails, the operator decides on the fallback.
 
 ```arc42
