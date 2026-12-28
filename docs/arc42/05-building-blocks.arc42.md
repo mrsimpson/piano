@@ -1,12 +1,24 @@
-# Bausteinsicht
+# Building Block View
 
-Die Namen Laufzeit, Kern, Oberfläche und Daten folgen dem Archetyp `interactive`. Beim Anlegen der App ziehen die Teile darunter in dessen Vorlage um.
+Each block has one responsibility. An interface says what its owner offers or, for an adapter interface, what its owner
+asks others to fulfil. Solid arrows mean "uses", dotted arrows mean "fulfils".
 
-## Ebene 1
+## The Adapter Pattern Used Here
+
+| Role | Task | Playing | Seeing | Hearing | Importing |
+|---|---|---|---|---|---|
+| Consumer | defines the interface | Practice Room | Practice Room | Practice Room | Piece Check |
+| Adapter | fulfils it | Screen Keys, MIDI Keyboard, Microphone | Bar View, Staff View | Computed Piano | ABC Reader |
+| Parent of the adapters | chooses and creates one | Instruments | Score Views | Sound | Notation Readers |
+
+The App asks each parent for an adapter and hands it to the Practice Room. The Practice Room knows only its own
+interfaces, never an adapter or its parent. Progress has a single adapter, which the App creates itself.
+
+## Level 1
 
 ```arc42
 :::diagram
-id: bausteine-ebene-1
+id: building-blocks-level-1
 view: building-block
 notation: mermaid
 :::
@@ -14,519 +26,772 @@ notation: mermaid
 
 ```mermaid
 flowchart TB
-    bb-archetype-runtime["Laufzeit der Plattform"]
-    bb-interactive-ui["Oberfläche"]
-    subgraph bb-interactive-core["Kern"]
-        bb-satz["Satz"]
+    bb-platform-runtime["Platform Runtime"]
+    bb-app["App"]
+    bb-progress-store["Progress Store"]
+    bb-practice-room["Practice Room"]
+    bb-instruments["Instruments"]
+    bb-score-views["Score Views"]
+    bb-sound["Sound"]
+    subgraph bb-tutor["Tutor"]
+        bb-practice["Practice"]
+        bb-learning-path["Learning Path"]
     end
-    bb-interactive-data["Daten"]
-    bb-satz-werkzeug["Satz-Werkzeug"]
-    bb-archetype-runtime -->|"if-kern"| bb-interactive-core
-    bb-archetype-runtime -->|"if-wurzel"| bb-interactive-ui
-    bb-interactive-core -->|"if-inhalte"| bb-interactive-data
-    bb-satz-werkzeug -->|"if-quellen"| bb-interactive-data
-    bb-interactive-ui -->|"if-satz"| bb-satz
-    bb-interactive-ui -->|"if-lernweg"| bb-interactive-core
+    bb-score["Score"]
+    bb-repertoire["Repertoire"]
+    bb-score-import["Score Import"]
+    bb-app -.->|"if-host-view"| bb-platform-runtime
+    bb-tutor -.->|"if-host-logic"| bb-platform-runtime
+    bb-progress-store -.->|"if-remember-progress"| bb-app
+    bb-app -->|"if-practise-piece"| bb-practice-room
+    bb-app -->|"if-choose-instrument"| bb-instruments
+    bb-app -->|"if-choose-view"| bb-score-views
+    bb-app -->|"if-start-sound"| bb-sound
+    bb-app -->|"if-suggest-piece"| bb-learning-path
+    bb-app -->|"if-unlock-stage"| bb-learning-path
+    bb-practice-room -->|"if-judge-playing"| bb-practice
+    bb-practice-room -->|"if-find-notes"| bb-score
+    bb-score-views -->|"if-find-notes"| bb-score
+    bb-practice -->|"if-find-notes"| bb-score
+    bb-tutor -->|"if-provide-lessons"| bb-repertoire
+    bb-score-import -->|"if-publish-scores"| bb-repertoire
+    bb-score-import -->|"if-build-score"| bb-score
 ```
 
-## Laufzeit der Plattform
+## Platform Runtime
 
-Fremder Baustein. Er baut die Seiten, hält den Zustand des Kerns und reicht Eingaben weiter.
+Hosts the app: builds its pages, keeps its state and passes every action to its logic. External, not ours to change.
+It defines what an app must fulfil to be hosted.
 
 ```arc42
 :::building-block
-id: bb-archetype-runtime
-title: Laufzeit der Plattform
-technology: @lernapps/app-templates, Vue
-requires: if-kern, if-wurzel
+title: Platform Runtime
+id: bb-platform-runtime
+technology: @lernapps/app-templates
 :::
 ```
 
-### Seiten
+### Open by Address
 
-Startseite, App-Seite und je Satz eine feste Adresse.
+Opens the start page, the app, or one piece at `app/#<score id>`. An address stays valid once published.
 
 ```arc42
 :::interface
-id: if-seiten
-title: Seiten und Adressen
-provider: bb-archetype-runtime
-protocol: HTTPS, statische Dateien
+title: Open by Address
+id: if-open-by-address
+provider: bb-platform-runtime
+protocol: HTTPS, static files
 :::
 ```
 
-## Daten
+### Host App Logic
 
-Alles, was man ergänzt, ohne Code zu schreiben: Quelldateien der Sätze, Lektionen, Weg, Können, Ablauf. Dazu die erzeugten Sätze. Aufbau: [Ablage](../ablage.md).
-
-```arc42
-:::building-block
-id: bb-interactive-data
-title: Daten
-technology: ABC, YAML, JSON
-implements: concept-koennen
-:::
-```
-
-### Quellen
-
-ABC oder MusicXML je Satz, YAML je Lektion, Etappen und Reihenfolge in `src/app.yaml`.
+Asks for the first state of a piece and, for each action, the next state. The logic must be free of the browser and give
+the same result for the same actions, because the build replays them.
 
 ```arc42
 :::interface
-id: if-quellen
-title: Quelldateien
-provider: bb-interactive-data
-protocol: Dateien
-:::
-```
-
-### Inhalte
-
-Geprüfte Sätze, Lektionen, Können und Weg als JSON.
-
-```arc42
-:::interface
-id: if-inhalte
-title: Fertige Inhalte
-provider: bb-interactive-data
-protocol: JSON-Import
-:::
-```
-
-## Satz-Werkzeug
-
-Läuft vor dem Bauen, nie im Browser. Es liest die Quellen, prüft sie und schreibt die fertigen Inhalte.
-Es lehnt ab, was das Modell nicht kennt, statt es zu verschlucken.
-
-```arc42
-:::building-block
-id: bb-satz-werkzeug
-title: Satz-Werkzeug
-technology: TypeScript, Node
-requires: if-quellen
-implements: concept-adapter
-:::
-```
-
-```arc42
-:::diagram
-id: bausteine-werkzeug
-view: building-block
-notation: mermaid
-roots: bb-satz-werkzeug
-:::
-```
-
-```mermaid
-flowchart TB
-    subgraph bb-satz-werkzeug["Satz-Werkzeug"]
-        bb-pruefung["Prüfung"]
-        bb-abc-leser["ABC-Leser"]
-    end
-    bb-abc-leser -.->|"if-leser"| bb-pruefung
-```
-
-### Befehl
-
-Prüft und wandelt alle Stücke. Je Fehler eine Zeile mit Datei und Takt.
-
-```arc42
-:::interface
-id: if-satz-befehl
-title: Befehl zum Prüfen und Wandeln
-provider: bb-satz-werkzeug
-protocol: Kommandozeile
-:::
-```
-
-### Prüfung
-
-Gleich lange Hände je Takt, Umfang und Sprünge passend zur Lektion, höchstens ein neues Können, Voraussetzungen vorher, Quelle genannt.
-
-```arc42
-:::building-block
-id: bb-pruefung
-title: Prüfung
-technology: TypeScript
-parent: bb-satz-werkzeug
-:::
-```
-
-#### Leser
-
-`lies(text)` ergibt einen Satz und eine Liste dessen, was nicht verstanden wurde.
-
-```arc42
-:::interface
-id: if-leser
-title: Leser für ein Notenformat
-provider: bb-pruefung
+title: Host App Logic
+id: if-host-logic
+provider: bb-platform-runtime
 protocol: TypeScript
 :::
 ```
 
-### ABC-Leser
+### Host App View
 
-Erster Adapter, gebaut auf `abcjs`. Ein Leser für MusicXML folgt mit dem ersten Stück, das so vorliegt.
-
-```arc42
-:::building-block
-id: bb-abc-leser
-title: ABC-Leser
-technology: abcjs
-parent: bb-satz-werkzeug
-realizes: if-leser
-:::
-```
-
-## Kern
-
-Reine Logik ohne Browser. Er kennt Satz, Übung und Lernweg, aber weder ABC noch MIDI.
-
-```arc42
-:::building-block
-id: bb-interactive-core
-title: Kern
-technology: TypeScript
-requires: if-inhalte
-implements: concept-uhr, concept-koennen
-:::
-```
-
-```arc42
-:::diagram
-id: bausteine-kern
-view: building-block
-notation: mermaid
-roots: bb-interactive-core
-:::
-```
-
-```mermaid
-flowchart TB
-    subgraph bb-interactive-core["Kern"]
-        bb-satz["Satz"]
-        bb-uebung["Übung"]
-        bb-lernweg["Lernweg"]
-    end
-    bb-uebung -->|"if-satz"| bb-satz
-    bb-lernweg -->|"if-satz"| bb-satz
-```
-
-### Kernvertrag
-
-`start` und `step` der Plattform. Töne und Audio-Zeit kommen als Aktionen mit Wert.
+Asks for a component that shows the current state and reports the learner's actions.
 
 ```arc42
 :::interface
-id: if-kern
-title: Kernvertrag
-provider: bb-interactive-core
-protocol: start, step
-:::
-```
-
-### Lernweg abfragen
-
-Offene Etappen, nächster Vorschlag, Liste für den Selbsttest.
-
-```arc42
-:::interface
-id: if-lernweg
-title: Lernweg abfragen
-provider: bb-interactive-core
-protocol: TypeScript
-:::
-```
-
-### Satz
-
-Das Modell der Musik. Zeiten sind Brüche einer Viertel.
-
-```arc42
-:::building-block
-id: bb-satz
-title: Satz
-technology: TypeScript
-parent: bb-interactive-core
-:::
-```
-
-#### Satz lesen
-
-Töne mit Beginn, Dauer, Name, Hand, Finger und Silbe; Abschnitte nach Takten.
-
-```arc42
-:::interface
-id: if-satz
-title: Satz lesen
-provider: bb-satz
-protocol: TypeScript
-:::
-```
-
-### Übung
-
-Führt durch die acht Schritte, vergleicht Gespieltes mit dem Satz und kennt „Warten“ und „Im Takt“.
-
-```arc42
-:::building-block
-id: bb-uebung
-title: Übung
-technology: TypeScript
-parent: bb-interactive-core
-requires: if-satz
-realizes: if-kern
-:::
-```
-
-### Lernweg
-
-Leitet aus Lernstand und Können ab, was offen ist und was als Nächstes passt.
-
-```arc42
-:::building-block
-id: bb-lernweg
-title: Lernweg
-technology: TypeScript
-parent: bb-interactive-core
-requires: if-satz
-realizes: if-lernweg
-:::
-```
-
-## Oberfläche
-
-Vue-Komponenten. Sie zeigen den Zustand und übersetzen Geräte in Eingaben für den Kern. Browser-Schnittstellen gibt es nur hier.
-
-```arc42
-:::building-block
-id: bb-interactive-ui
-title: Oberfläche
-technology: Vue, Web Audio, Web MIDI
-requires: if-satz, if-lernweg
-implements: concept-adapter, concept-hilfen
-:::
-```
-
-```arc42
-:::diagram
-id: bausteine-oberflaeche
-view: building-block
-notation: mermaid
-roots: bb-interactive-ui
-:::
-```
-
-```mermaid
-flowchart TB
-    subgraph bb-interactive-ui["Oberfläche"]
-        bb-ansicht["Ansicht"]
-        bb-notenbild["Notenbild"]
-        bb-klang["Klang und Uhr"]
-        bb-lernstand["Lernstand"]
-        bb-tasten["Bildschirmtasten"]
-        bb-midi["MIDI"]
-        bb-mikrofon["Mikrofon"]
-    end
-    bb-ansicht -->|"if-notenbild"| bb-notenbild
-    bb-tasten -.->|"if-tonereignis"| bb-ansicht
-    bb-midi -.->|"if-tonereignis"| bb-ansicht
-    bb-mikrofon -.->|"if-tonereignis"| bb-ansicht
-    bb-ansicht -->|"if-klang"| bb-klang
-    bb-ansicht -->|"if-lernstand"| bb-lernstand
-    bb-tasten -->|"if-klang"| bb-klang
-    bb-midi -->|"if-klang"| bb-klang
-    bb-mikrofon -->|"if-klang"| bb-klang
-```
-
-### Bedienung
-
-Weg, Selbsttest, Stück, Einstellungen für Balken, Farben, Tonnamen und Finger.
-
-```arc42
-:::interface
-id: if-bedienung
-title: Bedienung
-provider: bb-interactive-ui
-protocol: Browser
-:::
-```
-
-### Wurzelkomponente
-
-Die Komponente, die die Laufzeit startet. Sie zeigt den Zustand und sendet Eingaben.
-
-```arc42
-:::interface
-id: if-wurzel
-title: Wurzelkomponente
-provider: bb-interactive-ui
+title: Host App View
+id: if-host-view
+provider: bb-platform-runtime
 protocol: Vue
 :::
 ```
 
-### Geräte
+## App
 
-MIDI-Nachrichten oder Schall.
-
-```arc42
-:::interface
-id: if-geraete
-title: Instrument anschließen
-provider: bb-interactive-ui
-protocol: Web MIDI, Mikrofon
-:::
-```
-
-### Ansicht
-
-Zeigt Weg, Selbsttest und Stück, zeichnet die Balken selbst und schaltet Hilfen einzeln.
+Carries a learner through a visit: restores progress, shows path, self-test or practice room, and saves progress.
+It puts the parts together: it gets instrument, view and sound from their parents and hands them to the Practice Room.
 
 ```arc42
 :::building-block
-id: bb-ansicht
-title: Ansicht
+title: App
+id: bb-app
 technology: Vue
-parent: bb-interactive-ui
-requires: if-notenbild, if-klang, if-lernstand
-realizes: if-bedienung, if-wurzel
+requires: if-practise-piece, if-choose-instrument, if-choose-view, if-start-sound, if-suggest-piece, if-unlock-stage
+realizes: if-host-view
+implements: concept-optional-aids
 :::
 ```
 
-#### Tonereignis
+### Learn Pieces
 
-Ton, gedrückt oder losgelassen, Zeit der Audio-Uhr. Dazu, was der Eingang erkennen kann. Tabelle: [Eingabe](../eingabe.md).
+Lets a learner pick a piece, practise it, confirm "Ja, kann ich alles" to open the next stage, and set each aid.
 
 ```arc42
 :::interface
-id: if-tonereignis
-title: Tonereignis
-provider: bb-ansicht
+title: Learn Pieces
+id: if-learn-pieces
+provider: bb-app
+protocol: Browser
+:::
+```
+
+### Remember Progress
+
+Asks for the saved progress, and for new progress to be kept until the next visit. If nothing can be kept, the app must
+go on without an error.
+
+```arc42
+:::interface
+title: Remember Progress
+id: if-remember-progress
+provider: bb-app
 protocol: TypeScript
 :::
 ```
 
-### Notenbild
+## Progress Store
 
-Adapter: zeichnet einen Satz mit `abcjs` als Noten.
-
-```arc42
-:::building-block
-id: bb-notenbild
-title: Notenbild
-technology: abcjs
-parent: bb-interactive-ui
-:::
-```
-
-#### Noten zeichnen
-
-`zeichne(satz, ausschnitt)`; markiert Töne nach ihrer Nummer.
-
-```arc42
-:::interface
-id: if-notenbild
-title: Noten zeichnen
-provider: bb-notenbild
-protocol: TypeScript
-:::
-```
-
-### Klang und Uhr
-
-Spielt Töne, Begleitung und Metronom und liefert die einzige Uhr. Der Klavierklang entsteht zuerst aus Obertönen, wie in `lernapps/musik`.
+Adapter: keeps progress on the device, in the storage of the platform. Created by the App.
 
 ```arc42
 :::building-block
-id: bb-klang
-title: Klang und Uhr
-technology: Web Audio
-parent: bb-interactive-ui
-:::
-```
-
-#### Klang
-
-Ton zu einer Zeit spielen, Zeit ablesen.
-
-```arc42
-:::interface
-id: if-klang
-title: Klang und Zeit
-provider: bb-klang
-protocol: TypeScript
-:::
-```
-
-### Lernstand
-
-Liest und schreibt den Lernstand über den Speicher der Plattform. Ohne Speicher läuft die App weiter und merkt sich nichts.
-
-```arc42
-:::building-block
-id: bb-lernstand
-title: Lernstand
+title: Progress Store
+id: bb-progress-store
 technology: @lernapps/tooling/storage
-parent: bb-interactive-ui
+realizes: if-remember-progress
+implements: concept-adapters
 :::
 ```
 
-#### Lernstand laden und sichern
+## Practice Room
 
-Tempo je Abschnitt und Hand, offene Etappe, Bestätigtes, Ansicht, Verzögerung je Eingang.
+Runs the practice of one piece: shows it, sounds accompaniment and metronome, takes in what is played and shows the
+feedback. It defines what it needs from instrument, view and sound.
+
+```arc42
+:::building-block
+title: Practice Room
+id: bb-practice-room
+technology: Vue
+requires: if-judge-playing, if-find-notes
+implements: concept-music-time, concept-optional-aids
+:::
+```
+
+### Practise a Piece
+
+Practises a given score with the instrument, view and sound handed over, until the learner leaves.
 
 ```arc42
 :::interface
-id: if-lernstand
-title: Lernstand laden und sichern
-provider: bb-lernstand
-protocol: localStorage
+title: Practise a Piece
+id: if-practise-piece
+provider: bb-practice-room
+protocol: Vue
 :::
 ```
 
-### Bildschirmtasten
+### Hear Played Notes
 
-Tasten zum Tippen und für die Computertastatur.
+Asks an instrument to report each note: pitch, pressed or released, and when. The instrument also states whether it can
+name wrong keys, notice releases and keep up with a beat.
+
+```arc42
+:::interface
+title: Hear Played Notes
+id: if-hear-played-notes
+provider: bb-practice-room
+protocol: TypeScript
+:::
+```
+
+### Show a Passage
+
+Asks a view to show some bars of a score with the chosen aids, and to mark notes as next, right or missed.
+
+```arc42
+:::interface
+title: Show a Passage
+id: if-show-passage
+provider: bb-practice-room
+protocol: TypeScript
+:::
+```
+
+### Sound Notes in Time
+
+Asks to sound notes and metronome beats at given musical times, and to say which musical time a played note belongs to.
+
+```arc42
+:::interface
+title: Sound Notes in Time
+id: if-sound-notes
+provider: bb-practice-room
+protocol: TypeScript
+:::
+```
+
+## Instruments
+
+Knows which instruments this device supports. Creates the chosen one and releases it again.
 
 ```arc42
 :::building-block
-id: bb-tasten
-title: Bildschirmtasten
+title: Instruments
+id: bb-instruments
+technology: TypeScript
+implements: concept-adapters
+:::
+```
+
+```arc42
+:::diagram
+id: building-blocks-instruments
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-instruments["Instruments"]
+        bb-screen-keys["Screen Keys"]
+        bb-midi-keyboard["MIDI Keyboard"]
+        bb-microphone["Microphone"]
+    end
+    bb-practice-room["Practice Room"]
+    bb-screen-keys -.->|"if-hear-played-notes"| bb-practice-room
+    bb-midi-keyboard -.->|"if-hear-played-notes"| bb-practice-room
+    bb-microphone -.->|"if-hear-played-notes"| bb-practice-room
+```
+
+### Choose an Instrument
+
+Lists the instruments that work on this device, with the reason for each that does not, and returns the chosen one ready
+to play.
+
+```arc42
+:::interface
+title: Choose an Instrument
+id: if-choose-instrument
+provider: bb-instruments
+protocol: TypeScript
+:::
+```
+
+### Connect an Instrument
+
+Takes in MIDI messages or the sound of a piano after the learner allowed it.
+
+```arc42
+:::interface
+title: Connect an Instrument
+id: if-connect-instrument
+provider: bb-instruments
+protocol: Web MIDI, microphone
+:::
+```
+
+### Screen Keys
+
+Adapter: turns touches, clicks and computer keys into played notes.
+
+```arc42
+:::building-block
+title: Screen Keys
+id: bb-screen-keys
 technology: Vue
-parent: bb-interactive-ui
-requires: if-klang
-realizes: if-tonereignis
+parent: bb-instruments
+realizes: if-hear-played-notes
 :::
 ```
 
-### MIDI
+### MIDI Keyboard
 
-Meldet jede Taste genau. Auf iPhone und iPad fehlt er.
+Adapter: turns MIDI messages into played notes. Recognises every key exactly.
 
 ```arc42
 :::building-block
-id: bb-midi
-title: MIDI
+title: MIDI Keyboard
+id: bb-midi-keyboard
 technology: Web MIDI
-parent: bb-interactive-ui
-requires: if-klang
-realizes: if-tonereignis, if-geraete
+parent: bb-instruments
+realizes: if-hear-played-notes, if-connect-instrument
 :::
 ```
 
-### Mikrofon
+### Microphone
 
-Bestätigt nur erwartete Töne. Gebaut wird er nach dem Versuch auf echten Geräten.
+Adapter: confirms expected notes in the sound of a piano. Cannot name wrong keys. Built after the trial on real devices.
 
 ```arc42
 :::building-block
-id: bb-mikrofon
-title: Mikrofon
-technology: offen, Kandidat @spotify/basic-pitch
-parent: bb-interactive-ui
-requires: if-klang
-realizes: if-tonereignis, if-geraete
+title: Microphone
+id: bb-microphone
+technology: open, candidate @spotify/basic-pitch
+parent: bb-instruments
+realizes: if-hear-played-notes, if-connect-instrument
 :::
 ```
+
+## Score Views
+
+Knows the ways to show a score. Creates the view that fits the aids the learner chose.
+
+```arc42
+:::building-block
+title: Score Views
+id: bb-score-views
+technology: TypeScript
+requires: if-find-notes
+implements: concept-adapters, concept-optional-aids
+:::
+```
+
+```arc42
+:::diagram
+id: building-blocks-score-views
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-score-views["Score Views"]
+        bb-bar-view["Bar View"]
+        bb-staff-view["Staff View"]
+    end
+    bb-practice-room["Practice Room"]
+    bb-bar-view -.->|"if-show-passage"| bb-practice-room
+    bb-staff-view -.->|"if-show-passage"| bb-practice-room
+```
+
+### Choose a View
+
+Returns a view for the chosen aids: bars, colours, note names, finger numbers, staves.
+
+```arc42
+:::interface
+title: Choose a View
+id: if-choose-view
+provider: bb-score-views
+protocol: TypeScript
+:::
+```
+
+### Bar View
+
+Adapter: shows notes as bars whose length is their duration.
+
+```arc42
+:::building-block
+title: Bar View
+id: bb-bar-view
+technology: Vue, SVG
+parent: bb-score-views
+realizes: if-show-passage
+:::
+```
+
+### Staff View
+
+Adapter: shows notes on staves. The only block at runtime that knows the drawing library.
+
+```arc42
+:::building-block
+title: Staff View
+id: bb-staff-view
+technology: abcjs
+parent: bb-score-views
+realizes: if-show-passage
+:::
+```
+
+## Sound
+
+Gets sound going on this device after a tap and creates the piano that sounds.
+
+```arc42
+:::building-block
+title: Sound
+id: bb-sound
+technology: TypeScript
+implements: concept-adapters
+:::
+```
+
+```arc42
+:::diagram
+id: building-blocks-sound
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-sound["Sound"]
+        bb-computed-piano["Computed Piano"]
+    end
+    bb-practice-room["Practice Room"]
+    bb-computed-piano -.->|"if-sound-notes"| bb-practice-room
+```
+
+### Start Sound
+
+After a tap, unlocks audio and returns a piano ready to sound, or says why the device stays silent.
+
+```arc42
+:::interface
+title: Start Sound
+id: if-start-sound
+provider: bb-sound
+protocol: TypeScript
+:::
+```
+
+### Computed Piano
+
+Adapter: computes piano tones from overtones and owns the audio clock. A piano from recordings could stand beside it.
+
+```arc42
+:::building-block
+title: Computed Piano
+id: bb-computed-piano
+technology: Web Audio
+parent: bb-sound
+realizes: if-sound-notes
+implements: concept-music-time
+:::
+```
+
+## Tutor
+
+Decides what the learner does next and what was right. Free of the browser. It combines practice and path into the logic
+the runtime hosts. Blocks of the view reach it through the runtime: they report an action and get the new state.
+
+```arc42
+:::building-block
+title: Tutor
+id: bb-tutor
+technology: TypeScript
+requires: if-provide-lessons
+realizes: if-host-logic
+:::
+```
+
+```arc42
+:::diagram
+id: building-blocks-tutor
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-tutor["Tutor"]
+        bb-practice["Practice"]
+        bb-learning-path["Learning Path"]
+    end
+    bb-score["Score"]
+    bb-practice -->|"if-find-notes"| bb-score
+```
+
+### Practice
+
+Leads through the eight steps of a piece and judges playing, either waiting for the right notes or in time.
+
+```arc42
+:::building-block
+title: Practice
+id: bb-practice
+technology: TypeScript
+parent: bb-tutor
+requires: if-find-notes
+implements: concept-music-time
+:::
+```
+
+#### Judge Playing
+
+Takes a played note with its musical time and what the instrument can recognise. Returns right, early, late, missed or
+wrong key, the notes expected next, and whether the section is mastered. Says "wrong key" only if the instrument can tell.
+
+```arc42
+:::interface
+title: Judge Playing
+id: if-judge-playing
+provider: bb-practice
+protocol: TypeScript
+:::
+```
+
+### Learning Path
+
+Knows the order of pieces, what each one teaches and what that builds on.
+
+```arc42
+:::building-block
+title: Learning Path
+id: bb-learning-path
+technology: TypeScript
+parent: bb-tutor
+implements: concept-skills
+:::
+```
+
+#### Suggest a Piece
+
+For given progress, returns the open stages, the piece that fits next and, if a skill is missing, the piece that helps.
+
+```arc42
+:::interface
+title: Suggest a Piece
+id: if-suggest-piece
+provider: bb-learning-path
+protocol: TypeScript
+:::
+```
+
+#### Unlock a Stage
+
+For a closed stage, lists the skills taught before it and which of them were already played. On confirmation, opens the
+stage and all before it. Checks nothing.
+
+```arc42
+:::interface
+title: Unlock a Stage
+id: if-unlock-stage
+provider: bb-learning-path
+protocol: TypeScript
+:::
+```
+
+## Score
+
+Owns the model of music that all other blocks share. Knows no file format, device or drawing library.
+
+```arc42
+:::building-block
+title: Score
+id: bb-score
+technology: TypeScript
+:::
+```
+
+### Find Notes
+
+Returns the notes of a hand, a section or a moment, with start, length, name, finger and syllable. Measures range, leaps
+and note lengths.
+
+```arc42
+:::interface
+title: Find Notes
+id: if-find-notes
+provider: bb-score
+protocol: TypeScript
+:::
+```
+
+### Build a Score
+
+Builds a score from notes and refuses an impossible one, such as hands of different length in a bar.
+
+```arc42
+:::interface
+title: Build a Score
+id: if-build-score
+provider: bb-score
+protocol: TypeScript
+:::
+```
+
+## Repertoire
+
+Holds the pieces: sources, lessons, skills and path. Data only. The format is in [Content format](../content-format.md).
+
+```arc42
+:::building-block
+title: Repertoire
+id: bb-repertoire
+technology: ABC, YAML, JSON
+implements: concept-skills
+:::
+```
+
+### Contribute a Piece
+
+Takes a score file and a lesson file per score, and one entry in the path.
+
+```arc42
+:::interface
+title: Contribute a Piece
+id: if-contribute-piece
+provider: bb-repertoire
+protocol: Files
+:::
+```
+
+### Publish Checked Scores
+
+Hands out all sources and takes the checked scores that replace the previous ones.
+
+```arc42
+:::interface
+title: Publish Checked Scores
+id: if-publish-scores
+provider: bb-repertoire
+protocol: Files
+:::
+```
+
+### Provide Lessons
+
+Provides checked scores, their lessons, the skills and the path.
+
+```arc42
+:::interface
+title: Provide Lessons
+id: if-provide-lessons
+provider: bb-repertoire
+protocol: JSON import
+:::
+```
+
+## Score Import
+
+Turns contributed files into checked scores before the build. Never runs in the browser.
+
+```arc42
+:::building-block
+title: Score Import
+id: bb-score-import
+technology: TypeScript, Node
+requires: if-publish-scores, if-build-score
+:::
+```
+
+```arc42
+:::diagram
+id: building-blocks-score-import
+view: building-block
+notation: mermaid
+:::
+```
+
+```mermaid
+flowchart TB
+    subgraph bb-score-import["Score Import"]
+        bb-piece-check["Piece Check"]
+        subgraph bb-notation-readers["Notation Readers"]
+            bb-abc-reader["ABC Reader"]
+        end
+    end
+    bb-abc-reader -.->|"if-read-notation"| bb-piece-check
+    bb-piece-check -->|"if-choose-reader"| bb-notation-readers
+```
+
+### Import Pieces
+
+Checks and imports all pieces. Reports each problem in one line with file and bar, and then publishes nothing.
+
+```arc42
+:::interface
+title: Import Pieces
+id: if-import-pieces
+provider: bb-score-import
+protocol: Command line
+:::
+```
+
+### Piece Check
+
+Makes sure that a piece is sound and fits the path: at most one new skill, prerequisites earlier, source named, measured
+notes match the lesson.
+
+```arc42
+:::building-block
+title: Piece Check
+id: bb-piece-check
+technology: TypeScript
+parent: bb-score-import
+requires: if-choose-reader
+realizes: if-import-pieces
+implements: concept-skills
+:::
+```
+
+#### Read a Notation
+
+Asks for the notes in a text and a list of everything that could not be taken over.
+
+```arc42
+:::interface
+title: Read a Notation
+id: if-read-notation
+provider: bb-piece-check
+protocol: TypeScript
+:::
+```
+
+### Notation Readers
+
+Knows the supported formats and creates the reader for a file.
+
+```arc42
+:::building-block
+title: Notation Readers
+id: bb-notation-readers
+technology: TypeScript
+parent: bb-score-import
+implements: concept-adapters
+:::
+```
+
+#### Choose a Reader
+
+Returns the reader for a file name, or the list of supported formats.
+
+```arc42
+:::interface
+title: Choose a Reader
+id: if-choose-reader
+provider: bb-notation-readers
+protocol: TypeScript
+:::
+```
+
+#### ABC Reader
+
+Adapter: reads ABC notation. A MusicXML reader joins it when a piece needs one.
+
+```arc42
+:::building-block
+title: ABC Reader
+id: bb-abc-reader
+technology: abcjs
+parent: bb-notation-readers
+realizes: if-read-notation
+:::
+```
+
+## Source Folders
+
+Planned; the paths join the model when the code exists.
+
+| Folder | Blocks |
+|---|---|
+| `src/core/practice`, `src/core/learning-path` | Tutor |
+| `src/core/score` | Score |
+| `src/ui/app`, `src/ui/progress-store` | App, Progress Store |
+| `src/ui/practice-room` | Practice Room and its interfaces |
+| `src/ui/instruments`, `src/ui/score-views`, `src/ui/sound` | parents with their adapters |
+| `src/data` | Repertoire |
+| `tools/score-import` | Score Import |

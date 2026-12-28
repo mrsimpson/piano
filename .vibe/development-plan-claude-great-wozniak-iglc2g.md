@@ -25,7 +25,7 @@ Von der Person, die den Auftrag gab, entschieden (2026-12-28):
 - KD-9 (2026-12-28) Balken und Farben sind abschaltbar. Erwachsene können direkt mit Noten beginnen.
 - KD-10 (2026-12-28) Die App heißt „Piano Buddy“. Das Repertoire ist bestätigt.
 
-Architektur (`docs/ablage.md`, `docs/eingabe.md`, `docs/arc42/`), bestätigt am 2026-12-28:
+Architektur (`docs/content-format.md`, `docs/input-and-timing.md`, `docs/arc42/`), bestätigt am 2026-12-28:
 
 - A-1 Satz, Lektion (YAML), Weg (`src/app.yaml`) und Lernstand (nur im Browser) liegen getrennt.
 - A-5 (Wunsch der Person, die den Auftrag gab, 2026-12-28) Stück und Notation sind getrennt: Die App kennt nur ihr eigenes Modell,
@@ -33,8 +33,12 @@ Architektur (`docs/ablage.md`, `docs/eingabe.md`, `docs/arc42/`), bestätigt am 
 - A-2 Die acht Schritte stehen einmal; eine Lektion nennt nur Abweichungen.
 - A-3 (Wunsch der Person, die den Auftrag gab, 2026-12-28) Etappen schaltet man ausdrücklich über einen Selbsttest frei. In der
   ersten Version ist er eine Seite: Sie listet, was zuvor gelehrt wurde; „Ja, kann ich alles“ öffnet die nächste Etappe.
-- A-6 Bildschirm, MIDI und Mikrofon sind Adapter mit eigenem Können; die Audio-Uhr ist die einzige Uhr (`docs/eingabe.md`).
-- Noch zu bestätigen (in `docs/arc42/09-decisions.arc42.md` als `proposed`): `dec-vorab`, `dec-klang`, `dec-reihenfolge`.
+- A-6 Bildschirm, MIDI und Mikrofon sind Adapter mit eigenem Können; die Audio-Uhr ist die einzige Uhr (`docs/input-and-timing.md`).
+- A-7 (Vorgabe, 2026-12-28) Der Consumer definiert die Schnittstelle, der Adapter erfüllt sie, der Parent der Adapter erzeugt ihn.
+  Blöcke folgen der Verantwortung; Schnittstellen sagen, was sie anbieten.
+- A-8 (Vorgabe, 2026-12-28) Architektur, Code, Dateinamen und Schlüssel sind Englisch; Texte für Lernende und die didaktischen
+  Dokumente Deutsch. Beim Anlegen der App ziehen die eigenen Blöcke in die App-Abschnitte der Plattform-Vorlage um.
+- Noch zu bestätigen (in `docs/arc42/09-decisions.arc42.md` als `proposed`): `dec-import`, `dec-sound`, `dec-order`.
 - A-4 Das Mikrofon prüft nur, ob die erwarteten Töne klingen. Erst „Warten“, „Im Takt“ nach einem Versuch auf echten Geräten.
 
 Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md`:

@@ -1,53 +1,54 @@
-# Risiken und technische Schulden
+# Risks and Technical Debt
 
-## Mikrofon im echten Zimmer
+## Microphone in a Real Room
 
-Geprüft ist es nur mit gemischten Aufnahmen. Hall, Verstimmung und Handymikrofone fehlen. Ein Durchlauf brauchte ohne Grafikkarte rund drei Sekunden. Oktaven täuschen das Verfahren.
+Tested only with mixed recordings. Reverb, detuned pianos and phone microphones are missing. One pass took about three
+seconds without a graphics card. Octaves mislead the method.
 
 ```arc42
 :::risk
-id: risk-mikrofon
-title: Mikrofon auf echten Geräten ungeprüft
+id: risk-microphone
+title: Microphone untested on real devices
 severity: high
-mitigation: Versuch mit Klavier, Tablet und Handy vor dem Bau; erste Version zuerst mit Bildschirm und MIDI
+mitigation: Trial with piano, tablet and phone before building it; screen and MIDI first
 :::
 ```
 
-## Didaktik ungeprüft
+## Didactics Untested
 
-Reihenfolge der Stücke, Toleranzen und Hilfen beruhen auf Überlegung und Literatur, nicht auf Versuchen mit Lernenden.
+Order of pieces, tolerances and aids rest on reasoning and literature, not on trials with learners.
 
 ```arc42
 :::risk
-id: risk-didaktik
-title: Weg nicht mit Lernenden erprobt
+id: risk-didactics
+title: Path not tried with learners
 severity: high
-mitigation: Die Ode früh mit je einem Kind und einem Erwachsenen ausprobieren
+mitigation: Let one child and one adult try the Ode early
 :::
 ```
 
-## Noten auf dem Handy
+## Staves on a Phone
 
-Zwei Systeme bei 360 px können zu klein werden. Ungeprüft.
+Two staves at 360 px may be too small. Not checked.
 
 ```arc42
 :::risk
-id: risk-noten-klein
-title: Notenbild bei 360 px
+id: risk-small-staves
+title: Readability of staves at 360 px
 severity: medium
-mitigation: Beim ersten Stück prüfen; zwei Takte je Zeile zeigen
+mitigation: Check with the first piece; show two bars per line
 :::
 ```
 
-## Berechneter Klang
+## Computed Sound
 
-Er könnte auf Dauer dünn klingen und die Freude mindern.
+It may sound thin and spoil the joy.
 
 ```arc42
 :::risk
-id: risk-klang
-title: Klang nicht schön genug
+id: risk-sound
+title: Sound not pleasant enough
 severity: medium
-mitigation: Beim Ausprobieren fragen; Schnittstelle erlaubt Aufnahmen
+mitigation: Ask learners in the first trial; add recordings as another adapter
 :::
 ```

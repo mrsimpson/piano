@@ -1,30 +1,30 @@
-# Einführung und Ziele
+# Introduction and Goals
 
-## 1.1 Aufgabe
+## 1.1 Requirements Overview
 
-Piano Buddy bringt Menschen jeden Alters ohne Vorkenntnisse zum flüssigen beidhändigen Spiel einfacher Stücke.
-Leitsatz: „Ich hole ein Lied, das ich kenne, aus dem Klavier.“ Das Stück ist die Lektion, einen Kurs daneben gibt es nicht.
+Piano Buddy takes people of any age from no experience to fluent two-handed playing of simple pieces.
+Its principle: "I get a tune I know out of the piano." The piece is the lesson; there is no course beside it.
 
-| Was man tut | Wo beschrieben |
+| What learners do | Described in (German) |
 |---|---|
-| ein Stück in acht Schritten lernen | [Lied als Lektion](../lied-haenschen-klein.md) |
-| aus Stücken in sechs Etappen wählen | [Repertoire](../repertoire.md) |
-| auf Bildschirm, E-Piano oder echtem Klavier spielen | [Eingabe](../eingabe.md) |
-| Balken, Farben und Noten nach Wunsch zeigen | [Repertoire](../repertoire.md) |
+| learn a piece in eight steps | [Lied als Lektion](../lied-haenschen-klein.md) |
+| choose from pieces in six stages | [Repertoire](../repertoire.md) |
+| show or hide bars, colours, note names and staves | [Repertoire](../repertoire.md) |
+| play on the screen, a MIDI keyboard or an acoustic piano | [Input and timing](../input-and-timing.md) (English) |
 
-Nicht in der ersten Version: Pedal, Bewertung der Lautstärke, eigene Dateien, Konto, Rangliste, geschützte Lieder.
+Out of scope for the first version: pedal, judging loudness, learners' own files, accounts, rankings, copyrighted songs.
 
-## 1.2 Qualitätsziele
+## 1.2 Quality Goals
 
-Die drei wichtigsten: ehrliche Rückmeldung, genaues Timing, günstig wachsendes Repertoire.
-Alle Ziele mit messbaren Szenarien stehen in [10-quality-requirements.arc42.md](10-quality-requirements.arc42.md).
+The three that matter most: honest feedback, exact timing, and a repertoire that is cheap to extend.
+See [10-quality-requirements.arc42.md](10-quality-requirements.arc42.md) for all goals and their scenarios.
 
-## 1.3 Beteiligte
+## 1.3 Stakeholders
 
-| Rolle | Erwartung |
+| Role | Expectations |
 |---|---|
-| Lernende, Kinder wie Erwachsene | schnell Musik machen, nicht feststecken, nicht bevormundet werden |
-| Lehrkräfte und Eltern | ein Stück verlinken; wissen, dass nichts das Gerät verlässt |
-| Autorin oder Autor von Stücken | ein Stück ergänzen, ohne Code zu schreiben |
-| Betreiber (`mrsimpson`) | verständlicher Code, später Umzug nach `mrsimpson/pianobuddy` |
-| lernapps.net | Regeln der Plattform eingehalten, Abweichungen in `limits` |
+| Learners, children and adults | make music soon, never get stuck, stay in charge |
+| Teachers and parents | link to a piece; know that nothing leaves the device |
+| Authors of pieces | add a piece without writing code |
+| Operator (`mrsimpson`) | understandable code; a later move to `mrsimpson/pianobuddy` |
+| lernapps.net | the platform's rules are kept, deviations are listed in `limits` |

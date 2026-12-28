@@ -1,85 +1,97 @@
-# Glossar
+# Glossary
 
-## Stück
+## Piece (Stück)
 
-Begriff der App.
+Term of the app.
 
 ```arc42
 :::glossary-term
-id: term-stueck
-title: Stück
-definition: Ein Werk, zum Beispiel der Kanon. Es kann mehrere Sätze haben.
+id: term-piece
+title: Piece (Stück)
+definition: A work, such as the Canon. It can have several scores.
 :::
 ```
 
-## Satz
+## Score (Satz)
 
-Begriff der App.
+Term of the app.
 
 ```arc42
 :::glossary-term
-id: term-satz
-title: Satz
-definition: Eine spielbare Fassung eines Stücks mit fester Kennung, zum Beispiel kanon-1. Nicht der Satz einer Sinfonie.
+id: term-score
+title: Score (Satz)
+definition: One playable arrangement of a piece with a fixed id, such as kanon-1.
 :::
 ```
 
-## Lektion
+## Lesson (Lektion)
 
-Begriff der App.
+Term of the app.
 
 ```arc42
 :::glossary-term
-id: term-lektion
-title: Lektion
-definition: Was zu einem Satz nicht in den Noten steht: Neues, Abschnitte, Hinweise, Quelle.
+id: term-lesson
+title: Lesson (Lektion)
+definition: What the notes of a score do not say: what is new, sections, hints, source.
 :::
 ```
 
-## Etappe
+## Stage (Etappe)
 
-Begriff der App.
+Term of the app.
 
 ```arc42
 :::glossary-term
-id: term-etappe
-title: Etappe
-definition: Eine Gruppe von Sätzen im Weg, die man gemeinsam freischaltet.
+id: term-stage
+title: Stage (Etappe)
+definition: A group of scores in the path that is unlocked together.
 :::
 ```
 
-## Können
+## Skill (Können)
 
-Begriff der App.
+Term of the app.
 
 ```arc42
 :::glossary-term
-id: term-koennen
-title: Können
-definition: Eine Fähigkeit, die ein Satz beibringt und auf die andere bauen.
+id: term-skill
+title: Skill (Können)
+definition: An ability that a score teaches and others build on.
 :::
 ```
 
-## Abschnitt
+## Section (Abschnitt)
 
-Begriff der App.
+Term of the app.
 
 ```arc42
 :::glossary-term
-id: term-abschnitt
-title: Abschnitt
-definition: Einige Takte eines Satzes, die man als Häppchen übt.
+id: term-section
+title: Section (Abschnitt)
+definition: A few bars of a score that are practised as one portion.
 :::
 ```
 
-## Ansicht
+## Aid (Hilfe)
 
-Begriff der App.
+Term of the app.
 
 ```arc42
 :::glossary-term
-id: term-ansicht
-title: Ansicht
-definition: Die Wahl der Hilfen: Balken, Farben, Tonnamen, Fingerzahlen, Noten.
+id: term-aid
+title: Aid (Hilfe)
+definition: Something that makes a score easier to read: bars, colours, note names, finger numbers.
+:::
+```
+
+## Musical time
+
+Term of the app.
+
+```arc42
+:::glossary-term
+id: term-musical-time
+title: Musical time
+definition: The position in a score, counted in beats.
 :::
 ```

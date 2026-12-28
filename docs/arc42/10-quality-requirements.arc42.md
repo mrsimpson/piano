@@ -1,109 +1,109 @@
-# Qualitätsanforderungen
+# Quality Requirements
 
-## Ehrliche Rückmeldung
+## Honest Feedback
 
-Wer richtig spielt und „falsch“ hört, verliert das Vertrauen. Im Zweifel schweigt die App.
+Learners who play right and are told "wrong" lose trust. In doubt the app stays silent.
 
 ```arc42
 :::quality-goal
-id: qg-ehrlich
-title: Ehrliche Rückmeldung
+title: Honest Feedback
+id: qg-honest
 priority: high
 :::
 ```
 
-## Genaues Timing
+## Exact Timing
 
-Das Urteil über früh und spät stimmt, auch wenn das Gerät beschäftigt ist.
+The judgement on early and late holds even when the device is busy.
 
 ```arc42
 :::quality-goal
+title: Exact Timing
 id: qg-timing
-title: Genaues Timing
 priority: high
 :::
 ```
 
-## Günstig wachsendes Repertoire
+## Repertoire Cheap to Extend
 
-Vielfalt entsteht nur, wenn ein neues Stück wenig kostet.
+Variety only comes about if a new piece costs little.
 
 ```arc42
 :::quality-goal
-id: qg-wachsen
-title: Günstig wachsendes Repertoire
+title: Repertoire Cheap to Extend
+id: qg-extensible
 priority: high
 :::
 ```
 
-## Verständlicher Code
+## Understandable Code
 
-Ein anderer Mensch oder Assistent findet sich schnell zurecht.
+Another person or assistant finds their way quickly.
 
 ```arc42
 :::quality-goal
-id: qg-verstehen
-title: Verständlicher Code
+title: Understandable Code
+id: qg-understandable
 priority: medium
 :::
 ```
 
-## Richtig gespielt mit Mikrofon
+## Right Notes Are Confirmed
 
-Zielwert, auf echten Geräten noch zu messen.
+Target value, still to be measured on real devices.
 
 ```arc42
 :::quality-scenario
-id: qs-mikrofon
-title: Richtiges wird erkannt
-quality: qg-ehrlich
-stimulus: Beide Hände spielen die erwarteten Töne auf einem echten Klavier
-response: Die App bestätigt sie
-metric: mindestens 95 von 100 richtigen Stellen bestätigt
+title: Right Notes Are Confirmed
+id: qs-microphone
+quality: qg-honest
+stimulus: Both hands play the expected notes on an acoustic piano
+response: The app confirms them
+metric: at least 95 of 100 right moments confirmed
 :::
 ```
 
-## Bild kommt zu spät
+## Judgement Under Load
 
-Der Test hält die Oberfläche künstlich an.
+The test blocks the view on purpose.
 
 ```arc42
 :::quality-scenario
-id: qs-last
-title: Urteil unter Last
+title: Judgement Under Load
+id: qs-load
 quality: qg-timing
-stimulus: Die Oberfläche steht 200 ms still, während ein MIDI-Ton eintrifft
-response: Das Urteil richtet sich nach dem Zeitstempel des Tons
-metric: Abweichung höchstens 10 ms
+stimulus: The view stands still for 200 ms while a MIDI note arrives
+response: The judgement uses the time stamp of the note
+metric: deviation of at most 10 ms
 :::
 ```
 
-## Neues Stück
+## New Piece Without Code
 
-Änderungsszenario.
+Change scenario.
 
 ```arc42
 :::quality-scenario
-id: qs-neues-stueck
-title: Stück ohne Code
-quality: qg-wachsen
-stimulus: Ein gemeinfreies Stück kommt dazu
-response: Es erscheint im Weg, spielbar in allen Ansichten
-metric: zwei neue Dateien, ein Eintrag, null Zeilen Code
+title: New Piece Without Code
+id: qs-new-piece
+quality: qg-extensible
+stimulus: A piece in the public domain is added
+response: It appears in the path, playable in every view
+metric: two new files, one entry, no line of code
 :::
 ```
 
-## Neues Format
+## New Instrument
 
-Änderungsszenario.
+Change scenario.
 
 ```arc42
 :::quality-scenario
-id: qs-neues-format
-title: MusicXML ergänzen
-quality: qg-verstehen
-stimulus: Ein Leser für MusicXML kommt dazu
-response: Alle Prüfungen gelten auch für ihn
-metric: keine Änderung in Kern und Oberfläche
+title: New Instrument
+id: qs-new-instrument
+quality: qg-understandable
+stimulus: Another way to play is added
+response: It fulfils "Hear Played Notes"
+metric: changes only in the folder of Instruments
 :::
 ```
