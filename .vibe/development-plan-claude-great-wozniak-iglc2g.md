@@ -58,14 +58,13 @@ Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md
   Grundlage (siehe Notes).
 - V-7 Die drei Eingänge sind keine getrennten Modi, sondern Voreinstellungen aus Ansicht und erstem Stück. Jede Ansicht geht mit
   jedem Stück. Die App stellt nie von allein um.
-- V-8 (offen) Gespeichert werden Beobachtungen je Takt und Hand (die letzten drei Runden: gezögert, danebengegriffen, Tempo), nicht das
-  Urteil. „Gelernt“ und „schwerste Stelle“ rechnet eine Regel daraus aus. So lassen sich Regel und Abschnitte später ändern, ohne
-  Fortschritt zu verlieren. Ersetzt die Speicherung je Abschnitt in `docs/content-format.md`.
-- V-9 (offen) Gelernt in drei Stufen: „klappt“ (zweimal hintereinander ohne Hänger), „sitzt“ (an einem anderen Tag noch einmal), „im
-  Takt“. Die alte Regel „9 von 10 richtig“ taugt für „Warten“ nicht, denn dort wird am Ende jeder Ton richtig. Hänger: die Pause vor
-  einem Ton ist mehr als doppelt so lang wie im eigenen Tempo üblich. Alle Werte sind Annahmen und stehen an einer Stelle.
-- V-10 (offen) Safari kann Gespeichertes nach sieben Tagen Nutzung ohne Besuch der App löschen. Abhilfe: Lernstand als Datei sichern
-  und laden; Hinweis auf den Home-Bildschirm. Am iPhone zu prüfen.
+- V-8 (bestätigt am 2026-12-28) Gespeichert werden Beobachtungen je Takt und Hand mit Datum, nicht das Urteil. So kann Gelerntes altern
+  und zur Wiederholung kommen, und die Regeln bleiben änderbar. Format: `docs/content-format.md`.
+- V-9 (offen) „klappt“, „sitzt“ (an zwei verschiedenen Tagen), „im Takt“, dazu „fällig“ und „schwerste Stelle“. Alle Grenzwerte sind
+  Annahmen und stehen in einer Datei.
+- V-10 (Wunsch vom 2026-12-28) Allgemeiner Export und Import: eine Hülle, die nichts vom Klavier weiß, damit andere Apps sie nutzen können.
+  Safari löscht nach sieben Tagen Nutzung ohne Tippen in der App; ausgenommen ist nur der Home-Bildschirm, und der hat einen eigenen
+  Speicher. Am iPhone zu prüfen.
 - V-5 Entschieden am 2026-12-28: Deutsch und Englisch, von Anfang an vollständig.
 
 ## Notes
@@ -227,6 +226,8 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [ ] `Repertoire`: `ode-1` mit Lektion, Können und Weg
 - [ ] `Practice`: „Warten“, je Hand und beidhändig, mit Durchspielen der Plattform geprüft
 - [ ] `Bar View` und `Staff View` mit einzeln schaltbaren Hilfen; Noten bei 360 px prüfen
+- [ ] `Progress Store` mit datierten Beobachtungen; `Review` mit den Regeln an einer Stelle
+- [ ] Lernstand als Datei sichern und laden, mit Zusammenführen; am iPhone in Safari und vom Home-Bildschirm prüfen
 - [ ] `Practice Room` und `App` fügen alles zusammen
 - [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 2:** was sich ändern muss
 
@@ -242,7 +243,7 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [ ] Schritte aus `steps.yaml`: hören, Hand hinlegen, Echo, zusammensetzen, im Takt, linke Hand, Noten, verändern
 
 **M5 Der Weg** Ergebnis: Man lernt mehrere Stücke und schaltet eine Etappe frei
-- [ ] `Learning Path`, `Progress Store`, Selbsttest-Seite, Vorschlag für das nächste Stück
+- [ ] `Learning Path`, Selbsttest-Seite, Vorschlag für das nächste Stück
 - [ ] Sätze: `haenschen-1`, `entchen-1`, `weihnachtsmann-1`, `kanon-1`, je mit Quelle der Melodie
 
 **M6 Erste Version** Ergebnis: veröffentlicht

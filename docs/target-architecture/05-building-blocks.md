@@ -36,6 +36,7 @@ flowchart TB
     subgraph bb-tutor["Tutor"]
         bb-practice["Practice"]
         bb-learning-path["Learning Path"]
+        bb-review["Review"]
     end
     bb-score["Score"]
     bb-repertoire["Repertoire"]
@@ -49,6 +50,8 @@ flowchart TB
     bb-app -->|"if-start-sound"| bb-sound
     bb-app -->|"if-suggest-piece"| bb-learning-path
     bb-app -->|"if-unlock-stage"| bb-learning-path
+    bb-app -->|"if-assess-progress"| bb-review
+    bb-learning-path -->|"if-assess-progress"| bb-review
     bb-practice-room -->|"if-judge-playing"| bb-practice
     bb-practice-room -->|"if-find-notes"| bb-score
     bb-score-views -->|"if-find-notes"| bb-score
@@ -121,7 +124,7 @@ It puts the parts together: it gets instrument, view and sound from their parent
 title: App
 id: bb-app
 technology: Vue
-requires: if-practise-piece, if-choose-instrument, if-choose-view, if-start-sound, if-suggest-piece, if-unlock-stage
+requires: if-practise-piece, if-choose-instrument, if-choose-view, if-start-sound, if-suggest-piece, if-unlock-stage, if-assess-progress
 realizes: if-host-view
 implements: concept-optional-aids
 :::
@@ -137,6 +140,20 @@ title: Learn Pieces
 id: if-learn-pieces
 provider: bb-app
 protocol: Browser
+:::
+```
+
+### Take Progress Along
+
+Writes all progress to a file, and merges such a file into the progress on this device after the learner agreed. Refuses files of
+other apps and broken ones.
+
+```arc42
+:::interface
+title: Take Progress Along
+id: if-take-progress-along
+provider: bb-app
+protocol: JSON file
 :::
 ```
 
@@ -499,8 +516,10 @@ flowchart TB
     subgraph bb-tutor["Tutor"]
         bb-practice["Practice"]
         bb-learning-path["Learning Path"]
+        bb-review["Review"]
     end
     bb-score["Score"]
+    bb-learning-path -->|"if-assess-progress"| bb-review
     bb-practice -->|"if-find-notes"| bb-score
 ```
 
@@ -543,6 +562,7 @@ title: Learning Path
 id: bb-learning-path
 technology: TypeScript
 parent: bb-tutor
+requires: if-assess-progress
 implements: concept-skills
 :::
 ```
@@ -570,6 +590,33 @@ stage and all before it. Checks nothing.
 title: Unlock a Stage
 id: if-unlock-stage
 provider: bb-learning-path
+protocol: TypeScript
+:::
+```
+
+### Review
+
+Concludes from dated observations what is learned, what is due again and where it is hardest. The only block that knows these
+rules, so they can change without touching practice, path or stored progress.
+
+```arc42
+:::building-block
+title: Review
+id: bb-review
+technology: TypeScript
+parent: bb-tutor
+:::
+```
+
+#### Assess Progress
+
+For given observations and a given day, returns per bar and hand: works, settled, in time, due. Names the hardest bar.
+
+```arc42
+:::interface
+title: Assess Progress
+id: if-assess-progress
+provider: bb-review
 protocol: TypeScript
 :::
 ```
