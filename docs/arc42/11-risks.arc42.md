@@ -10,7 +10,20 @@ seconds without a graphics card. Octaves mislead the method.
 id: risk-microphone
 title: Microphone untested on real devices
 severity: high
-mitigation: Trial with piano, tablet and phone before building it; screen and MIDI first
+mitigation: Built first; compare methods on real recordings, then try on piano, tablet and phone, with a decision after each
+:::
+```
+
+## The App Hears Itself
+
+Accompaniment and metronome from the speaker reach the microphone. The app could take its own notes for the learner's.
+
+```arc42
+:::risk
+id: risk-own-sound
+title: Own sound confuses the microphone
+severity: medium
+mitigation: Try it in the device trial; else headphones, or silence while the microphone listens
 :::
 ```
 

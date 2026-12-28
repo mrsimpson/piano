@@ -38,7 +38,8 @@ Architektur (`docs/content-format.md`, `docs/input-and-timing.md`, `docs/arc42/`
   Blöcke folgen der Verantwortung; Schnittstellen sagen, was sie anbieten.
 - A-8 (Vorgabe, 2026-12-28) Architektur, Code, Dateinamen und Schlüssel sind Englisch; Texte für Lernende und die didaktischen
   Dokumente Deutsch. Beim Anlegen der App ziehen die eigenen Blöcke in die App-Abschnitte der Plattform-Vorlage um.
-- Noch zu bestätigen (in `docs/arc42/09-decisions.arc42.md` als `proposed`): `dec-import`, `dec-sound`, `dec-order`.
+- A-9 (2026-12-28) Das Mikrofon ist der kritische Pfad und kommt zuerst (`dec-order`).
+- Ohne Einwand übernommen: `dec-import` (Import vor dem Bauen), `dec-sound` (berechneter Klang zuerst).
 - A-4 Das Mikrofon prüft nur, ob die erwarteten Töne klingen. Erst „Warten“, „Im Takt“ nach einem Versuch auf echten Geräten.
 
 Vorschläge, noch nicht bestätigt; V-2 folgt den Etappen in `docs/repertoire.md`:
@@ -148,8 +149,7 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [x] Offene Fragen der Ideation sind entschieden
 
 ### Tasks
-- [ ] Mikrofon-Versuch mit echtem Klavier und echten Geräten
-- [ ] Drei vorgeschlagene Entscheidungen bestätigen lassen
+*Abgeschlossen am 2026-12-28. Der Mikrofon-Versuch am echten Klavier ist Schritt M1 in „Code“.*
 
 ### Completed
 - [x] Laufzeit geprüft: geeignet; lädt den Kern ohne Plugins der App, `tick` zählt nur Aufrufe, `fetch` ist verboten
@@ -164,19 +164,69 @@ Der Plan begann in `lernapps/apps` und liegt seit 2026-12-28 hier. Ab dem Bauen 
 - [x] Repo `mrsimpson/Piano` existiert
 
 ### Tasks
-- [ ] *To be added when this phase becomes active*
+- [ ] Umfang der ersten Version bestätigen lassen: Etappen 1 und 2, fünf Sätze
+- [ ] Plan bestätigen lassen
+
+### Vorgehen
+- Jeder Meilenstein endet mit etwas, das man ausprobieren kann. Nach M1a, M1b und M2 wird neu entschieden.
+- Kern, Import und Mikrofon entstehen testgetrieben. Bekannte Aufnahmen sind die Testfälle des Mikrofons.
+- `lernapps create` verlangt einen leeren Ordner und einen eigenen Plan. Die App entsteht daher daneben und zieht dann ins Repo um;
+  `docs/arc42` geht in die App-Abschnitte der Vorlage über.
+- Zum Ausprobieren auf Geräten braucht es GitHub Pages (HTTPS, sonst kein Mikrofon). Pages ist im Repo noch aus; einschalten und
+  den Stand nach `main` übernehmen kann nur die Person, der das Repo gehört.
+- Aufnahmen kommen nicht ins öffentliche Repo, außer die aufnehmende Person will es ausdrücklich.
 
 ### Completed
-*None yet*
+- [x] Meilensteine geschnitten, Mikrofon zuerst; Kriterien der Versuche in `docs/microphone-trial.md`
 
 ## Code
 ### Entrance Criteria
-- [ ] Aufgaben sind in lauffähige Schritte geschnitten; der erste führt ein Stück durch alle Schichten
-- [ ] Lieder und Quellen (gemeinfrei) stehen fest
+- [x] Aufgaben sind in lauffähige Schritte geschnitten; der kritische Pfad kommt zuerst, dann ein Stück durch alle Schichten
+- [ ] Lieder und Quellen (gemeinfrei) der ersten Version stehen fest
 - [ ] Plan ist bestätigt
 
 ### Tasks
-- [ ] *To be added when this phase becomes active*
+**M1a Hört man es auf Aufnahmen?** Ergebnis: Zahlen je Verfahren an einem echten Klavier
+- [ ] Aufnahmen vom echten Klavier (nur ein Mensch kann das; Liste im Chat und in `docs/microphone-trial.md`, Trial 2)
+- [ ] Prüfstand `tools/microphone-bench`: spielt Aufnahmen ab, vergleicht mit dem Gespielten, zählt bestätigt und falsch bestätigt
+- [ ] Drei Verfahren vergleichen: `basic-pitch`, Vorher-Nachher-Spektrum, dasselbe mit Einmessen am eigenen Klavier
+- [ ] **Entscheidung 1:** mindestens 95 von 100 richtig bestätigt, höchstens 5 von 100 falsch bestätigt; sonst Ausweichweg wählen
+
+**M1b Hört man es auf Geräten?** Ergebnis: eine Seite, die am Klavier sagt, ob die erwarteten Töne klangen
+- [ ] App mit `lernapps create` anlegen (Archetyp `interactive`), Prüfungen in GitHub Actions, Architektur umziehen
+- [ ] Schnittstelle `Hear Played Notes` und Adapter `Microphone`, ohne `fetch`, Echo- und Rauschfilter aus
+- [ ] Versuchsseite: führt durch die Töne, misst Trefferquote, Antwortzeit und Streuung der Zeitstempel
+- [ ] Pages einschalten; Versuch auf Handy, Tablet und Laptop (nur ein Mensch kann das)
+- [ ] **Entscheidung 2:** halbe Antworten unter 300 ms, Auswertung hält Schritt; „Im Takt“ mit Mikrofon nur bei höchstens 50 ms Streuung
+
+**M2 Die Ode mit Mikrofon, Spielweise „Warten“** Ergebnis: Man spielt die Ode am Klavier, beide Hände
+- [ ] `Score`: Modell mit Noten finden und bauen, Zeiten als Brüche
+- [ ] `Score Import` mit ABC-Leser und Prüfungen; veraltete Sätze lassen GitHub Actions scheitern
+- [ ] `Repertoire`: `ode-1` mit Lektion, Können und Weg
+- [ ] `Practice`: „Warten“, je Hand und beidhändig, mit Durchspielen der Plattform geprüft
+- [ ] `Bar View` und `Staff View` mit einzeln schaltbaren Hilfen; Noten bei 360 px prüfen
+- [ ] `Practice Room` und `App` fügen alles zusammen
+- [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 3:** was sich ändern muss
+
+**M3 Ohne Klavier spielen, mit Klang** Ergebnis: Die Ode geht auch auf dem Tablet und am E-Piano
+- [ ] `Sound` mit `Computed Piano`: anhören, Begleitung der anderen Hand
+- [ ] `Screen Keys` und `MIDI Keyboard`; `Instruments` nennt, was auf dem Gerät geht
+- [ ] Eigenen Klang und Mikrofon vertragen lassen, nach dem Ergebnis aus M1b
+
+**M4 Alle acht Schritte und „Im Takt“** Ergebnis: Die Ode ist eine vollständige Lektion
+- [ ] Metronom, musikalische Zeit, Verzögerung durch Mittippen messen
+- [ ] „Im Takt“ urteilen, auch bei angehaltener Oberfläche (`qs-load`)
+- [ ] Schritte aus `steps.yaml`: hören, Hand hinlegen, Echo, zusammensetzen, im Takt, linke Hand, Noten, verändern
+
+**M5 Der Weg** Ergebnis: Man lernt mehrere Stücke und schaltet eine Etappe frei
+- [ ] `Learning Path`, `Progress Store`, Selbsttest-Seite, Vorschlag für das nächste Stück
+- [ ] Sätze: `haenschen-1`, `entchen-1`, `weihnachtsmann-1`, `kanon-1`, je mit Quelle der Melodie
+
+**M6 Erste Version** Ergebnis: veröffentlicht
+- [ ] WCAG 2.1 AA, 360 px, Tablet, Desktop; Texte nach Plattformregeln; `limits` ehrlich
+- [ ] Umzug nach `mrsimpson/pianobuddy` und Eintrag im Katalog (beides erst nach ausdrücklicher Zustimmung)
+
+Danach Etappe für Etappe: 3 bis 6 aus `docs/repertoire.md`.
 
 ### Completed
 *None yet*
