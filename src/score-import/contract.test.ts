@@ -12,12 +12,15 @@ const abc = (right: string, left: string, key = "C") =>
   `X:1\nT:T\nM:4/4\nL:1/4\nQ:1/4=80\nK:${key}\n%%score {R L}\nV:R\nV:L clef=bass\n[V:R] ${right}\n[V:L] ${left}\n`;
 
 /** The same cases in every format: a new reader must add its own. */
-const EXAMPLES: Readonly<Record<string, Record<"sound" | "short" | "unequal" | "sharp" | "triplet", string>>> = {
+const EXAMPLES: Readonly<
+  Record<string, Record<"sound" | "short" | "unequal" | "sharps" | "flat" | "triplet", string>>
+> = {
   ".abc": {
     sound: abc("!1!C D E2 |]", "[C,G,]4 |]"),
     short: abc("C D E |]", "C,4 |]"),
     unequal: abc("C D E F | C4 |]", "C,4 |]"),
-    sharp: abc("C D E F |]", "C,4 |]", "G"),
+    sharps: abc("F =F F ^c | c F2 z |]", "[^G,F,]4 | G,4 |]", "G"),
+    flat: abc("C D E _B |]", "C,4 |]"),
     triplet: abc("(3CDE F G A |]", "C,4 |]"),
   },
 };
@@ -38,10 +41,19 @@ describe.each(Object.entries(READERS))("Read a Notation: %s", (format, read) => 
     ]);
   });
 
+  test("sharps come from the signature or stand before a note; both signs hold to the end of the bar", () => {
+    const { score, problems } = read(examples.sharps);
+    expect(problems).toEqual([]);
+    expect(score.sharps).toBe(1);
+    const keys = (hand: string) => score.notes.filter((note) => note.hand === hand).map((note) => note.key);
+    expect(keys("R")).toEqual([66, 65, 65, 73, 72, 66]);
+    expect(keys("L").toSorted()).toEqual([54, 55, 56]);
+  });
+
   test("names everything it cannot take over", () => {
     expect(read(examples.short).problems).toEqual(["R, bar 1: lasts 3 quarter notes"]);
     expect(read(examples.unequal).problems).toEqual(["the right hand has 2 bars, the left hand 1"]);
-    expect(read(examples.sharp).problems.join()).toMatch("sharps and flats");
+    expect(read(examples.flat).problems.join()).toMatch("flats");
     expect(read(examples.triplet).problems.join()).toMatch("triplets");
   });
 });

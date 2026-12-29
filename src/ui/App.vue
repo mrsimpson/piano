@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The root component. Puts the parts together: progress, instrument, view and sound.
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { translator } from "@lernapps/tooling/i18n";
 import type { Input } from "@lernapps/app-templates/interactive";
 import type { State } from "../core/index.ts";
@@ -8,12 +8,14 @@ import {
   addRound,
   dayOf,
   DEFAULT_AIDS,
+  fitted,
+  goOnAt,
   NO_PROGRESS,
   type Aids,
   type Place,
   type Progress,
 } from "../core/progress/index.ts";
-import { suggest } from "../core/learning-path/index.ts";
+import { resume } from "../core/learning-path/index.ts";
 import { pieceOf } from "../core/repertoire/index.ts";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -51,8 +53,8 @@ onMounted(() => {
 onUnmounted(() => sound.close());
 
 function keep(next: Progress) {
-  progress.value = next;
-  forgets.value = store?.save(next) === false;
+  progress.value = fitted(next);
+  forgets.value = store?.save(progress.value) === false;
 }
 const setAids = (next: Aids) => keep({ ...progress.value, aids: next });
 
@@ -60,12 +62,21 @@ const place = computed(() => progress.value.place ?? "piano");
 const setRecords = (next: boolean) => keep({ ...progress.value, records: next });
 const setPlace = (next: Place) => keep({ ...progress.value, place: next });
 
-/** Opens a piece at the passage that helps most now. */
+/** Hands on what the learner does, and remembers per piece which hand and bars they are at. */
+function practise(input: Input) {
+  emit("input", input);
+  if (input.kind !== "action" || (input.name !== "choose" && input.name !== "begin")) return;
+  void nextTick(() => {
+    if (props.state.view === "practice") keep(goOnAt(progress.value, props.state.piece, props.state));
+  });
+}
+
+/** Opens a piece where the learner left it, a new one at its first passage. */
 function chooseNext() {
   if (props.state.view !== "practice" || props.state.phase !== "choose") return;
   const piece = pieceOf(props.state.piece);
   if (!piece) return;
-  const { part, from, to } = suggest(progress.value, piece, today.value);
+  const { part, from, to } = resume(progress.value, piece, today.value);
   emit("input", { kind: "action", name: "choose", value: { part, from, to } });
 }
 watch(() => (props.state.view === "practice" ? props.state.piece : props.state.view), chooseNext);
@@ -102,7 +113,7 @@ watch(result, (bars) => {
     :keyboard="ScreenKeys"
     :sound="sound"
     :create-instrument="(options) => createListeningPiano(devices, options)"
-    @input="emit('input', $event)"
+    @input="practise"
     @aids="setAids"
     @place="setPlace"
     @records="setRecords"

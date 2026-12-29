@@ -24,6 +24,8 @@ export interface Score {
   /** Beats per bar, and the note that counts as one beat: 4 is a quarter note. */
   meter: readonly [beats: number, unit: number];
   bars: number;
+  /** Sharps at the start of each line: 1 is F sharp, 2 adds C sharp. Flats are not supported yet. */
+  sharps: number;
   /** Sorted by start, then by key. */
   notes: readonly Note[];
 }
@@ -46,6 +48,11 @@ type Meter = Pick<Score, "meter">;
 export const beatTicks = ({ meter }: Meter): number => (4 * QUARTER) / meter[1];
 export const barTicks = (score: Meter): number => score.meter[0] * beatTicks(score);
 export const barOf = (score: Meter, start: number): number => Math.floor(start / barTicks(score)) + 1;
+
+/** In the order in which key signatures add them: F, C, G, D, A, E, B. */
+const SHARPS = [5, 0, 7, 2, 9, 4, 11];
+/** The white keys that the signature raises, as numbers from C = 0. */
+export const raisedBy = (sharps: number): readonly number[] => SHARPS.slice(0, sharps);
 
 /** White keys from the lowest C of a MIDI keyboard on: neighbours on the staff differ by 1. */
 export const staffStep = (key: number): number =>
@@ -77,6 +84,21 @@ export function notesOf(score: Score, { hands, from, to }: Passage): Note[] {
     const bar = barOf(score, note.start);
     return hands.includes(note.hand) && bar >= from && bar <= to;
   });
+}
+
+/**
+ * The keys under the fingers before the hand moves for the first time, with the finger if it is given. `notes` are those of
+ * one hand. The hand has moved once a finger takes another key or a key gets another finger.
+ */
+export function firstPosition(notes: readonly Note[]): ReadonlyMap<number, number | undefined> {
+  const position = new Map<number, number | undefined>();
+  for (const { key, finger } of notes) {
+    const known = position.get(key);
+    const taken = [...position].some(([other, its]) => other !== key && its !== undefined && its === finger);
+    if (taken || (known !== undefined && finger !== undefined && known !== finger)) break;
+    position.set(key, finger ?? known);
+  }
+  return position;
 }
 
 export function momentsOf(score: Score, passage: Passage): Moment[] {

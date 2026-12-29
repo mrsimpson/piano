@@ -11,13 +11,15 @@ description:
     every note. For everyone from about ten years who does not play the piano yet, adults included.
 howto:
   de: |
-    - Das erste Stück ist die „Ode an die Freude“. Du spielst erst rechts, dann links, dann mit beiden Händen.
+    - Such dir ein Stück aus. Ganz am Anfang passt die „Ode an die Freude“.
+    - Du spielst erst rechts, dann links, dann mit beiden Händen. Die App merkt sich je Stück, wo du warst.
     - Wähl eine kurze Stelle und lass dir Zeit. Die App geht erst weiter, wenn der richtige Ton kommt.
     - Am besten spielst du auf einem Klavier. Das Mikrofon hört zu, der Klang bleibt auf deinem Gerät. Ohne Klavier
       tippst du auf die Tasten am Bildschirm. Das wählst du beim Stück in den Einstellungen.
     - Am Ende einer Runde siehst du, wo du gezögert hast.
   en: |
-    - The first piece is the "Ode to Joy". You play it with your right hand, then with your left, then with both.
+    - Choose a piece. The "Ode to Joy" suits you if you are just starting.
+    - You play with your right hand, then with your left, then with both. The app remembers where you were in each piece.
     - Choose a short passage and take your time. The app only moves on when the right note comes.
     - It is best to play on a piano. The microphone listens, and the sound stays on your device. Without a piano you
       tap the keys on the screen. You choose this in the settings of the piece.
@@ -31,6 +33,32 @@ competencies:
     en: I can accompany a tune with my left hand.
 languages: [de, en]
 navigation: none
+# The pieces in the order of the path, grouped by stage. The import takes titles, stages and order from here.
+groups:
+  - id: stage-1
+    title:
+      de: Fünf Töne
+      en: Five notes
+  - id: stage-2
+    title:
+      de: Die Hand wird weiter
+      en: The hand grows wider
+  - id: stage-3
+    title:
+      de: Neue Rhythmen
+      en: New rhythms
+  - id: stage-4
+    title:
+      de: Die Hände werden selbstständig
+      en: The hands become independent
+  - id: stage-5
+    title:
+      de: Die Hand wandert
+      en: The hand travels
+  - id: stage-6
+    title:
+      de: Flüssig spielen
+      en: Playing fluently
 routes:
   - id: weg
     title:
@@ -40,12 +68,165 @@ routes:
       de: Was als Nächstes dran ist
       en: What comes next
   - id: ode-1
+    group: stage-1
     title:
-      de: Ode an die Freude
-      en: Ode to Joy
+      de: "Ode an die Freude"
+      en: "Ode to Joy"
     description:
-      de: Fünf Töne unter fünf Fingern
-      en: Five notes under five fingers
+      de: "Fünf Töne unter fünf Fingern"
+      en: "Five notes under five fingers"
+  - id: haenschen-1
+    group: stage-1
+    title:
+      de: "Hänschen klein"
+      en: "Lightly Row"
+    description:
+      de: "Kurze und lange Töne"
+      en: "Short and long notes"
+  - id: frage-1
+    group: stage-1
+    title:
+      de: "Frage und Antwort"
+      en: "Question and Answer"
+    description:
+      de: "Die Hände wechseln sich ab"
+      en: "The hands take turns"
+  - id: entchen-1
+    group: stage-2
+    title:
+      de: "Alle meine Entchen"
+      en: "All My Little Ducks"
+    description:
+      de: "Ein sechster Ton"
+      en: "A sixth note"
+  - id: weihnachtsmann-1
+    group: stage-2
+    title:
+      de: "Morgen kommt der Weihnachtsmann"
+      en: "Twinkle, Twinkle, Little Star"
+    description:
+      de: "Ein Sprung nach oben"
+      en: "A leap upwards"
+  - id: regen-1
+    group: stage-2
+    title:
+      de: "Regen am Fenster"
+      en: "Rain on the Window"
+    description:
+      de: "Eine neue Lage, und es klingt traurig"
+      en: "A new position, and it sounds sad"
+  - id: kanon-1
+    group: stage-2
+    title:
+      de: "Kanon, Kern"
+      en: "Canon, the core"
+    description:
+      de: "Links springt die Hand"
+      en: "The left hand leaps"
+  - id: ode-2
+    group: stage-3
+    title:
+      de: "Ode an die Freude, ganz"
+      en: "Ode to Joy, complete"
+    description:
+      de: "Lange und kurze Töne im Wechsel"
+      en: "Dotted notes and quavers"
+  - id: largo-1
+    group: stage-3
+    title:
+      de: "Largo aus der Neuen Welt"
+      en: "Largo from the New World"
+    description:
+      de: "Langsam und mit weitem Atem"
+      en: "Slow, with a long breath"
+  - id: greensleeves-1
+    group: stage-3
+    title:
+      de: "Greensleeves"
+      en: "Greensleeves"
+    description:
+      de: "Dreiertakt, Moll und die ersten schwarzen Tasten"
+      en: "Three beats, a minor key and the first black keys"
+  - id: walzer-1
+    group: stage-3
+    title:
+      de: "Kleiner Walzer"
+      en: "Little Waltz"
+    description:
+      de: "Links Ton und Zweiklang im Dreiertakt"
+      en: "A bass note and two chords, in three"
+  - id: jakob-1
+    group: stage-4
+    title:
+      de: "Bruder Jakob"
+      en: "Brother John"
+    description:
+      de: "Links spielt dieselbe Melodie später"
+      en: "The left hand plays the same tune later"
+  - id: menuett-1
+    group: stage-4
+    title:
+      de: "Menuett in G"
+      en: "Minuet in G"
+    description:
+      de: "Zwei eigene Stimmen"
+      en: "Two independent voices"
+  - id: boogie-1
+    group: stage-4
+    title:
+      de: "Boogie um vier"
+      en: "Boogie at Four"
+    description:
+      de: "Links läuft, rechts antwortet"
+      en: "The left hand walks, the right hand answers"
+  - id: elise-1
+    group: stage-5
+    title:
+      de: "Für Elise, Anfang"
+      en: "Für Elise, opening"
+    description:
+      de: "Schwarze Tasten, und die Hände lösen sich ab"
+      en: "Black keys, and the hands take over from each other"
+  - id: echo-1
+    group: stage-5
+    title:
+      de: "Echo im Tal"
+      en: "Echo in the Valley"
+    description:
+      de: "Die rechte Hand springt eine Oktave"
+      en: "The right hand leaps an octave"
+  - id: kanon-2
+    group: stage-6
+    title:
+      de: "Kanon, ausgebaut"
+      en: "Canon, extended"
+    description:
+      de: "Links fließen Akkorde, rechts wird es immer schneller"
+      en: "Flowing chords on the left, an ever faster right hand"
+  - id: praeludium-1
+    group: stage-6
+    title:
+      de: "Präludium in C"
+      en: "Prelude in C"
+    description:
+      de: "Akkorde als gleichmäßiger Fluss"
+      en: "Chords as an even flow"
+  - id: gymnopedie-1
+    group: stage-6
+    title:
+      de: "Gymnopédie Nr. 1"
+      en: "Gymnopédie No. 1"
+    description:
+      de: "Links Bass und Akkord, rechts viel Ruhe"
+      en: "Bass and chord on the left, calm on the right"
+  - id: lichter-1
+    group: stage-6
+    title:
+      de: "Stadtlichter"
+      en: "City Lights"
+    description:
+      de: "Vier Akkorde wie im Popsong"
+      en: "Four chords, as in a pop song"
   - id: akustik-test
     title:
       de: Akustik-Test

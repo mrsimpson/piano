@@ -21,6 +21,12 @@ test("a passage is as far as its weakest bar", () => {
   expect(assess(rounds(10, 10), "ode-1", "R", [1, 3], 10).level).toBe("new");
 });
 
+test("a bar where the hand rests asks for nothing", () => {
+  // in this piece the left hand waits in bar 1
+  const left = addRound(NO_PROGRESS, "frage-1", "L", result(0, [2]), 10);
+  expect(assess(left, "frage-1", "L", [1, 2], 10).level).toBe("started");
+});
+
 test("a repetition is due later, the longer the last gap was, and never lowers the level", () => {
   expect(bars1to2(rounds(10, 10), 11).due).toBe(false);
   expect(bars1to2(rounds(10, 10), 12).due).toBe(true);

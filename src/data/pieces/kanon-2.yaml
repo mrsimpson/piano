@@ -1,0 +1,12 @@
+source: "Johann Pachelbel, Kanon in D-Dur (um 1690), hier in C-Dur und gekürzt. Satz: Piano Buddy, CC BY 4.0"
+sections: [1-4, 5-8, 1-8, 9-10, 11-12, 9-12, 13-14, 15-17, 13-17, 9-17, 1-17]
+teaches:
+  de: "Links zerlegst du jeden Akkord in vier Töne. Darüber wird die Melodie immer lebhafter."
+  en: "Your left hand breaks each chord into four notes. Above it the tune grows ever livelier."
+hands:
+  R:
+    de: "Leg den dritten Finger rechts auf das C über dem mittleren C, den kleinen auf das E."
+    en: "Put your right third finger on the C above middle C, the little finger on E."
+  L:
+    de: "Leg den linken kleinen Finger auf das C links vom mittleren C. Der Daumen liegt dann auf dem G."
+    en: "Put your left little finger on the C to the left of middle C. Your thumb then lies on G."

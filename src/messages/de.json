@@ -109,11 +109,7 @@
   "outlook-settled": "Das sitzt. Die App schlägt dir später eine Wiederholung vor.",
   "practiseBar": "Nur Takt {bar} üben",
   "onceMore": "Noch einmal",
-  "suggest-next": "Hier geht es weiter",
-  "suggest-due": "Zeit für eine Wiederholung",
-  "suggest-enjoy": "Das kannst du. Spiel es zum Vergnügen.",
   "goOn": "Zum Stück",
-  "morePieces": "Weitere Stücke folgen.",
   "forgets": "Dein Browser speichert den Lernstand nicht. Sichere ihn unten als Datei.",
   "howToPlay": "Wie möchtest du spielen?",
   "howToPlayHint": "Jede Ansicht führt zum selben Lied. Du kannst jederzeit wechseln.",
@@ -158,5 +154,10 @@
   "recording": "Aufnahme",
   "records": "Mein Spiel aufnehmen",
   "recordsHint": "Hilft, wenn die App Töne nicht erkennt. Sie behält die letzten drei Minuten auf deinem Gerät, bis du das Stück verlässt oder neu beginnst. Die Datei hält alles fest, was das Mikrofon hört, auch Stimmen. Sie nennt außerdem Browser und Gerät.",
-  "listeningRecords": "Das Mikrofon hört zu und nimmt auf."
+  "listeningRecords": "Das Mikrofon hört zu und nimmt auf.",
+  "level-of": "{works} von {all} Übungen klappen",
+  "stagesTitle": "Alle Stücke",
+  "goOnHere": "Hier warst du zuletzt",
+  "startHere": "Fang hier an",
+  "dueHint": "Zeit für eine Wiederholung"
 }

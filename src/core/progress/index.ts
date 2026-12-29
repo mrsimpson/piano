@@ -28,6 +28,12 @@ export type Place = (typeof PLACES)[number];
 
 type Bars = Readonly<Record<string, readonly Day[]>>;
 
+export interface Last {
+  part: Part;
+  from: number;
+  to: number;
+}
+
 export interface Progress {
   v: 1;
   /** Missing until the learner chose. */
@@ -36,6 +42,8 @@ export interface Progress {
   place?: Place;
   /** Whether to keep a recording that the learner can save. Missing until the learner changed it: no. */
   records?: boolean;
+  /** Per piece the passage to go on with. The piece practised last stands last. */
+  last?: Readonly<Record<string, Last>>;
   scores: Readonly<Record<string, Readonly<Partial<Record<Part, Bars>>>>>;
 }
 
@@ -75,9 +83,22 @@ export function addRound(
   return withBars(progress, piece, part, bars);
 }
 
+/** Notes where to go on with a piece. */
+export function goOnAt(progress: Progress, piece: string, { part, from, to }: Last): Progress {
+  const { [piece]: _, ...others } = progress.last ?? {};
+  return { ...progress, last: { ...others, [piece]: { part, from, to } } };
+}
+
+/** The piece practised last. */
+export const lastPiece = (progress: Progress): string | undefined => Object.keys(progress.last ?? {}).at(-1);
+
 /** Brings two devices together. Settings of `mine` win. */
 export function merge(mine: Progress, theirs: Progress): Progress {
   let merged: Progress = { ...theirs, ...mine };
+  if (theirs.last) {
+    merged = { ...merged, last: theirs.last };
+    for (const [piece, last] of Object.entries(mine.last ?? {})) merged = goOnAt(merged, piece, last);
+  }
   for (const [piece, parts] of Object.entries(theirs.scores)) {
     for (const [part, theirBars] of Object.entries(parts) as [Part, Bars][]) {
       const bars: Record<string, readonly Day[]> = { ...mine.scores[piece]?.[part] };
@@ -86,6 +107,24 @@ export function merge(mine: Progress, theirs: Progress): Progress {
     }
   }
   return merged;
+}
+
+/** The platform keeps 100 kB, at two bytes per character. */
+const MOST_CHARACTERS = 45_000;
+
+/** Makes progress fit into the browser: the pieces not practised for longest keep only their last two days per bar. */
+export function fitted(progress: Progress): Progress {
+  const recent = Object.keys(progress.last ?? {});
+  const oldestFirst = Object.keys(progress.scores).toSorted((a, b) => recent.indexOf(a) - recent.indexOf(b));
+  let smaller = progress;
+  for (const piece of oldestFirst) {
+    if (JSON.stringify(smaller).length <= MOST_CHARACTERS) break;
+    for (const [part, bars] of Object.entries(smaller.scores[piece] ?? {}) as [Part, Bars][]) {
+      const fewer = Object.entries(bars).map(([bar, days]) => [bar, days.slice(-2)]);
+      smaller = withBars(smaller, piece, part, Object.fromEntries(fewer) as Bars);
+    }
+  }
+  return smaller;
 }
 
 /** Of a day that both practised, the one with more rounds stays. */
@@ -106,6 +145,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isDay = (value: unknown): boolean =>
   Array.isArray(value) && value.length === 6 && value.every((each) => Number.isInteger(each) && each >= 0);
+const isLast = (value: unknown): boolean =>
+  isRecord(value) &&
+  ["R", "L", "B"].includes(value["part"] as string) &&
+  [value["from"], value["to"]].every((bar) => Number.isInteger(bar) && (bar as number) >= 1);
 const isAids = (value: unknown): boolean =>
   isRecord(value) && Object.keys(DEFAULT_AIDS).every((name) => typeof value[name] === "boolean");
 
@@ -125,6 +168,8 @@ export function readFile(text: string): { exported: string; progress: Progress }
 export function isProgress(value: unknown): value is Progress {
   if (!isRecord(value) || value["v"] !== 1 || !isRecord(value["scores"])) return false;
   if (value["aids"] !== undefined && !isAids(value["aids"])) return false;
+  if (value["last"] !== undefined && !(isRecord(value["last"]) && Object.values(value["last"]).every(isLast)))
+    return false;
   if (value["records"] !== undefined && typeof value["records"] !== "boolean") return false;
   if (value["place"] !== undefined && !PLACES.some((place) => place === value["place"])) return false;
   return Object.values(value["scores"]).every(

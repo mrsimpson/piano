@@ -19,20 +19,21 @@ const hands = computed(() =>
 const page = computed(() => pageOf(props.moments, width.value));
 
 const SCALE = 1.25;
+const LEAST_SCALE = 0.7;
 
-function draw() {
-  if (!box.value || !page.value || width.value === 0) return;
-  const { from, to } = page.value;
+/** Draws the passage. Returns how many times wider than its box it came out, at most 1 if it fits. */
+function render(barsPerLine: number, scale: number): number {
   const abc = toAbc(props.score, {
-    ...page.value,
+    ...page.value!,
+    barsPerLine,
     hands: hands.value,
     fingers: props.aids.fingers,
     nameOf: props.aids.names ? props.nameOf : undefined,
   });
-  abcjs.renderAbc(box.value, abc, {
+  abcjs.renderAbc(box.value!, abc, {
     add_classes: true,
     foregroundColor: "currentColor",
-    scale: SCALE,
+    scale,
     staffwidth: width.value - 6,
     paddingtop: 0,
     paddingbottom: 0,
@@ -40,6 +41,21 @@ function draw() {
     paddingright: 2,
     format: { stretchlast: 1, vocalfont: "sans-serif 12 bold" },
   });
+  // abcjs multiplies the width of the svg by the scale, but not that of the staves: what counts is where the staves end
+  const ends = [...box.value!.querySelectorAll(".abcjs-staff-wrapper")].map(
+    (line) => line.getBoundingClientRect().right,
+  );
+  return (Math.max(...ends) - box.value!.getBoundingClientRect().left) / (width.value + 2);
+}
+
+function draw() {
+  if (!box.value || !page.value || width.value === 0) return;
+  const { from, to, barsPerLine } = page.value;
+  // how much room signs and names take is known only once they are drawn: then fewer bars a line, at last smaller ones
+  let bars = barsPerLine;
+  let excess = render(bars, SCALE);
+  while (excess > 1 && bars > 1) excess = render((bars /= 2), SCALE);
+  for (let scale = SCALE; excess > 1 && scale > LEAST_SCALE;) excess = render(1, (scale *= Math.min(0.95, 1 / excess)));
   drawn = hands.value.flatMap((hand, voice) => {
     const elements = box.value!.querySelectorAll<SVGGraphicsElement>(`.abcjs-note.abcjs-v${voice}`);
     return chordsOf(props.score, hand, from, to).flatMap((chord, i) => {
@@ -101,6 +117,11 @@ watch(() => props.current, mark, { flush: "post" });
 <style scoped>
 .staves {
   color: var(--page-text);
+}
+
+/* smaller notes come in an svg narrower than its staves */
+.staves :deep(svg) {
+  overflow: visible;
 }
 
 .staves :deep([data-state="past"]) {

@@ -6,7 +6,7 @@ import type { NotationReader } from "./notation-reader.ts";
 interface Pitch {
   /** White keys above middle C. */
   pitch: number;
-  accidental?: string;
+  accidental?: string | null;
   startTie?: unknown;
 }
 
@@ -21,7 +21,7 @@ interface Element {
 }
 
 interface Staff {
-  key?: { accidentals?: unknown[] };
+  key?: { accidentals?: { acc: string; note: string }[] };
   meter?: { value?: { num: string; den: string }[] };
   voices?: Element[][];
 }
@@ -30,37 +30,53 @@ const WHITE = [0, 2, 4, 5, 7, 9, 11];
 const HANDS: readonly Hand[] = ["R", "L"];
 const keyOf = (pitch: number) => 60 + 12 * Math.floor(pitch / 7) + WHITE[((pitch % 7) + 7) % 7]!;
 
+/** In the order in which key signatures add them. */
+const SHARPS = "fcgdaeb";
+const SHIFT: Readonly<Record<string, number>> = { sharp: 1, natural: 0 };
+const nameOf = (pitch: number) => "cdefgab"[((pitch % 7) + 7) % 7]!;
+
 export const readAbc: NotationReader = (text) => {
   const [tune] = abcjs.parseOnly(text);
   const problems = (tune?.warnings ?? []).map(String);
   const meta = (tune?.metaText ?? {}) as { title?: string; composer?: string; tempo?: { bpm?: number } };
   const staves = (tune?.lines ?? []).map((line) => (line.staff ?? []) as unknown as Staff[]);
   const meter = staves[0]?.[0]?.meter?.value?.[0];
+  const signature = staves[0]?.[0]?.key?.accidentals ?? [];
+  if (signature.some(({ acc }) => acc !== "sharp")) problems.push("flats are not supported yet");
+  const sharps = signature.length;
   const notes: Note[] = [];
   const bars = HANDS.map((hand, index) => {
     let start = 0;
     let bar = 1;
     let barStart = 0;
+    /** Sharps and naturals hold until the end of the bar. */
+    let changed = new Map<number, number>();
     const full = (4 * QUARTER * Number(meter?.num ?? 4)) / Number(meter?.den ?? 4);
     const report = (what: string) => problems.push(`${hand}, bar ${bar}: ${what}`);
     for (const line of staves) {
       const staff = line[index];
-      if (staff?.key?.accidentals?.length) report("sharps and flats are not supported yet");
+      if ((staff?.key?.accidentals?.length ?? sharps) !== sharps) report("a new key is not supported yet");
       for (const element of staff?.voices?.[0] ?? []) {
         if (element.el_type === "bar") {
           if (start - barStart !== full) report(`lasts ${(start - barStart) / QUARTER} quarter notes`);
           barStart = start;
+          changed = new Map();
           bar++;
         }
         if (element.el_type !== "note") continue;
         if (element.startTriplet) report("triplets are not supported yet");
         if (element.gracenotes) report("grace notes are not supported yet");
         const length = Math.round((element.duration ?? 0) * 4 * QUARTER);
-        const finger = Number(element.decoration?.find((each) => /^[1-5]$/.test(each)));
-        for (const pitch of element.rest ? [] : (element.pitches ?? [])) {
-          if (pitch.accidental) report("sharps and flats are not supported yet");
-          if (pitch.startTie) report("ties are not supported yet");
-          notes.push({ start, length, key: keyOf(pitch.pitch), hand, ...(finger ? { finger } : {}) });
+        const fingers = (element.decoration ?? []).filter((each) => /^[1-5]$/.test(each)).map(Number);
+        for (const [i, { pitch, accidental, startTie }] of (element.rest ? [] : (element.pitches ?? [])).entries()) {
+          if (accidental) {
+            if (SHIFT[accidental] === undefined) report("flats are not supported yet");
+            changed.set(pitch, SHIFT[accidental] ?? 0);
+          }
+          if (startTie) report("ties are not supported yet");
+          const shift = changed.get(pitch) ?? (SHARPS.indexOf(nameOf(pitch)) < sharps ? 1 : 0);
+          const finger = fingers[i];
+          notes.push({ start, length, key: keyOf(pitch) + shift, hand, ...(finger ? { finger } : {}) });
         }
         start += length;
       }
@@ -78,6 +94,7 @@ export const readAbc: NotationReader = (text) => {
       tempo: meta.tempo?.bpm ?? 0,
       meter: [Number(meter?.num), Number(meter?.den)],
       bars: bars[0] ?? 0,
+      sharps,
       notes,
     },
   };

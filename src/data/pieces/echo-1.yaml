@@ -1,0 +1,12 @@
+source: "Musik und Satz: Piano Buddy, CC BY 4.0"
+sections: [1-2, 3-4, 1-4, 5-8, 1-8, 9-12, 13-16, 9-16, 1-16]
+teaches:
+  de: "Unten rufst du, oben antwortet das Echo. Die Hand behält ihre Form und zieht als Ganzes um."
+  en: "You call low down, the echo answers high up. Your hand keeps its shape and moves as a whole."
+hands:
+  R:
+    de: "Leg den rechten Daumen auf das mittlere C. Jeder Finger bekommt eine weiße Taste."
+    en: "Put your right thumb on middle C. Each finger gets one white key."
+  L:
+    de: "Leg den linken kleinen Finger auf das C links vom mittleren C. Der Daumen liegt dann auf dem G."
+    en: "Put your left little finger on the C to the left of middle C. Your thumb then lies on G."

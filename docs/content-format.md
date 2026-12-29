@@ -33,32 +33,30 @@ V:L clef=bass
 The import turns it into the score model. Per note: start, length, name (F sharp is not G flat), hand, finger, syllable. Also metre, key
 and tempo. Times are whole ticks, 48 to a quarter note, so triplets and sixteenths stay exact. Slurs, loudness and pedal join the model when a piece needs them.
 
+A key signature with sharps, sharps and naturals before a note, rests, chords and fingers are read. Flats, triplets, ties and grace notes
+are not supported yet; the import names them.
+
 ## Lesson: only what the notes do not say
 ```yaml
 # src/data/pieces/ode-1.yaml
-piece: ode                        # connects all scores of one piece
-source: "Beethoven, 9. Sinfonie, 4. Satz; Satz: Piano Buddy, CC BY 4.0"
-teaches: [five-finger-position]
-sections: [1-2, 3-4, 5-6, 7-8]    # bars practised as one portion
-hints:
-  hand: Leg den Daumen auf das C. Jeder Finger hat jetzt seine Taste.
-  3-4: Zum Schluss bleibst du auf dem D stehen.
-alsoRight:                        # the dotted rhythm of the original, note and length in quarters
-  4: { right: [E4 3/2, D4 1/2, D4 2] }
-  8: { right: [D4 3/2, C4 1/2, C4 2] }
+source: "Melodie: Ludwig van Beethoven, 9. Sinfonie, 4. Satz (1824). Satz: Piano Buddy, CC BY 4.0"
+sections: [1-2, 3-4, 1-4, 5-6, 7-8, 5-8, 1-8]   # bars practised as one portion, in this order
+teaches: { de: "Neu für dich: …", en: "New for you: …" }
+hands:                                          # where each hand lies at the start
+  R: { de: "Leg den rechten Daumen …", en: "Put your right thumb …" }
+  L: { de: …, en: … }
 ```
 
-A lesson names a step only where it differs, such as `steps: { without: [sing] }`.
+Planned: `alsoRight` for a rhythm that counts as well, and `steps` where a lesson differs.
 
 ## Path: groups and routes
+The path in `src/app.yaml` gives stage, order, title and summary of every piece. The import takes them from there.
+
 ```yaml
 groups:
-  - { id: stage-1, title: Fünf Töne }
-  - { id: stage-2, title: Die Hand wird weiter }
+  - { id: stage-1, title: { de: Fünf Töne, en: Five notes } }
 routes:
-  - { id: ode-1, title: Ode an die Freude, group: stage-1 }
-  - { id: haenschen-1, title: Hänschen klein, group: stage-1 }
-  - { id: kanon-1, title: "Kanon, Kern", group: stage-2 }
+  - { id: ode-1, group: stage-1, title: { de: Ode an die Freude, en: Ode to Joy }, description: { de: …, en: … } }
 navigation: none                  # the app shows its own path
 ```
 
@@ -87,6 +85,9 @@ Stage 1 is open; the others are closed but visible. Tapping a closed stage shows
 - The next suggestion is the first unplayed piece in an open stage whose needed skills are shown.
 
 ## What the import checks
+Today: full bars, both hands equally long, a source, sections inside the piece in which each hand plays, notes from A2 to C6, a route with
+a stage. Planned:
+
 1. Both hands have the same length in every bar.
 2. A score teaches at most one big new skill.
 3. A needed skill is taught by an earlier piece.
@@ -101,9 +102,13 @@ change later, and progress stays.
 ```json
 { "v": 1, "place": "piano",
   "aids": { "staves": true, "bars": false, "colours": false, "names": true, "fingers": false, "nextKey": true },
+  "last": { "kanon-1": { "part": "R", "from": 1, "to": 2 }, "ode-1": { "part": "B", "from": 3, "to": 4 } },
   "openUntil": "stage-2", "confirmed": ["five-finger-position"],
   "scores": { "ode-1": { "R": { "1": [[20815, 4, 2, 1, 0, 0], [20817, 2, 2, 0, 0, 60]] } } } }
 ```
+
+`last` holds per piece the hand and bars to go on with; the piece practised last stands last. When two devices are brought together, this
+device wins piece by piece.
 
 `place` is where the learner plays, `piano` or `screen`; `aids` is what they want to see. `records` says whether to keep a recording of the
 playing; the recording itself is never stored. All are missing until the learner changes them.
@@ -121,10 +126,8 @@ Per score, hand (`R`, `L`, `B` for both together) and bar it holds the last thre
 
 - Days, not times: enough for repeating, and it says less about the person.
 - Bars, not sections: sections can be cut anew at any time. If the notes of a bar change, only that bar starts again.
-- Calculated size, if every bar is practised right, left and with both hands: about 24 kB for the first five pieces (60 bars). The whole
-  repertoire (roughly 390 bars) would take about 160 kB, but the platform allows 100 kB. So before the limit is reached, the pieces
-  not played for longest keep only their last day; that alone brings the whole repertoire to about 65 kB. A bar with one day left is
-  due after 14 days.
+- The platform allows 100 kB at two bytes per character. All 20 pieces (283 bars), practised right, left and with both hands, would
+  exceed that. So above 90 kB the pieces not practised for longest keep only their last two days. A test proves that the whole repertoire fits.
 - `v` is the version. The app reads every older version and turns it into the newest. It never throws away what it does not know.
 
 ### What the app concludes
