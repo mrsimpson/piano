@@ -118,9 +118,8 @@ for (const [view, look] of [
     await expect(page.getByRole("button", { name: "Spielen", exact: true })).toBeInViewport({ ratio: 1 });
 
     await practise(page, "Tasten am Bildschirm", "beide Hände", "Das ganze Stück");
-    const wide = page.viewportSize()!.width > 560;
     // 30 notes of the right hand and 9 of the left
-    await expect(notes).toHaveCount(wide ? 39 : 10);
+    await expect(notes).toHaveCount(39);
     await expect(page.locator('[data-state="now"]')).toHaveCount(2);
     await press(page, "tiefes C", "E");
     await expect(page.locator('[data-state="past"]')).toHaveCount(2);
@@ -297,3 +296,38 @@ test("Practise a Piece: the result comes and goes without moving the notes, and 
   await expect(toast).toBeHidden();
   expect(await places()).toEqual(before);
 });
+
+for (const [place, width, height] of [
+  ["Tasten am Bildschirm", 360, 740],
+  ["Klavier, das Mikrofon", 360, 640],
+  ["Klavier, das Mikrofon", 700, 340],
+  ["Klavier, das Mikrofon", 820, 700],
+  ["Klavier, das Mikrofon", 1180, 720],
+] as const) {
+  test(`Practise a Piece: the current line is whole in view, ${place} at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await pianoInTheRoom(page);
+    await practise(page, place, "beide Hände", "Das ganze Stück");
+    await expect(page.locator('[data-state="now"]')).toHaveCount(2);
+    await page.waitForTimeout(400);
+    const hidden = () =>
+      page.evaluate(() => {
+        const box = (each: string) => document.querySelector(each)!.getBoundingClientRect();
+        const line = document.querySelector('[data-state="now"]')!.closest("[data-line]")!.getBoundingClientRect();
+        const [frame, keys] = [box(".notes"), box(".screen-keys")];
+        return [
+          frame.top - line.top,
+          line.bottom - frame.bottom,
+          frame.bottom - keys.top,
+          keys.bottom - innerHeight,
+          19 - keys.height,
+        ]
+          .map(Math.round)
+          .filter((pixels) => pixels > 0);
+      });
+    for (let i = 0; i < 29; i++) {
+      await expect.poll(hidden, `moment ${i}`).toEqual([]);
+      await page.getByRole("button", { name: "Überspringen" }).click();
+    }
+  });
+}

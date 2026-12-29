@@ -50,6 +50,7 @@ function click(event: MouseEvent, key: number) {
 <style scoped>
 .keys {
   position: relative;
+  container-type: size;
   height: var(--keys-height, 12rem);
   user-select: none;
   touch-action: manipulation;
@@ -94,6 +95,16 @@ function click(event: MouseEvent, key: number) {
 .wrong {
   background: #fee2e2;
   color: #7f1d1d;
+}
+
+@container (height < 3.5rem) {
+  .key {
+    padding: 0;
+  }
+
+  .key span {
+    display: none;
+  }
 }
 
 .key:focus-visible {

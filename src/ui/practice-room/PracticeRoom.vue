@@ -14,6 +14,7 @@ import { colourOf } from "./colours.ts";
 import type { Mark } from "./keyboard.ts";
 import { asText, useFileSaver } from "../file-saver/index.ts";
 import { createPlayLog, type PlayLog } from "./play-log.ts";
+import NotesWindow from "./NotesWindow.vue";
 import SettingsPanel from "./SettingsPanel.vue";
 import type { Instrument, InstrumentProblem } from "./instrument.ts";
 import type { PianoSound } from "./piano-sound.ts";
@@ -453,7 +454,11 @@ onUnmounted(() => {
     </div>
   </section>
 
-  <section v-else class="play" :aria-label="lesson.title[lang]">
+  <section
+    v-else
+    :class="['play', { listens: place === 'piano', adjusts: showsSettings }]"
+    :aria-label="lesson.title[lang]"
+  >
     <header>
       <div>
         <h2>{{ lesson.title[lang] }}</h2>
@@ -503,7 +508,7 @@ onUnmounted(() => {
       <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
       <p ref="prompt" tabindex="-1" :class="['say', { slip: state.slip !== null }]">{{ say }}</p>
     </div>
-    <div class="notes">
+    <NotesWindow class="notes" :current="shown">
       <component
         :is="view"
         :score="piece.score"
@@ -513,7 +518,7 @@ onUnmounted(() => {
         :name-of="keyName"
         :colour-of="colourOf"
       />
-    </div>
+    </NotesWindow>
     <div :class="['buttons', { waiting: isDone }]">
       <button v-if="demo === undefined" type="button" @click="playDemo()">{{ t("demo") }}</button>
       <button v-else type="button" @click="endDemo">{{ t("demoStop") }}</button>
@@ -833,9 +838,10 @@ header p {
   color: var(--page-wrong);
 }
 
+/* the keys give way first, see .listens .dock */
 .notes {
-  padding-top: 0.5rem;
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 8rem;
 }
 
 .play .buttons {
@@ -843,7 +849,7 @@ header p {
 }
 
 .screen-keys {
-  --keys-height: clamp(8rem, 22vh, 14rem);
+  --keys-height: 100%;
 
   background: var(--page-background);
 }
@@ -853,6 +859,13 @@ header p {
   bottom: 0;
   z-index: 3;
   flex: none;
+  height: clamp(8rem, 22vh, 14rem);
+}
+
+/* at a real piano these keys only show where to play, so the notes may take their room */
+.listens .dock {
+  flex-shrink: 1000;
+  min-height: 1.25rem;
 }
 
 /* the toast covers these; they keep their place */
@@ -911,6 +924,38 @@ header p {
 
 .result button {
   flex: none;
+}
+
+/* a phone held sideways: one row for text and buttons, and the toast above the notes */
+@media (height < 30rem) {
+  .prompt {
+    min-height: 3.75rem;
+    padding-right: 21rem;
+  }
+
+  .say {
+    font-size: 1.125rem;
+  }
+
+  .play > .buttons {
+    position: absolute;
+    top: 3.5rem;
+    right: max(1rem, calc(50vw - 32rem));
+  }
+
+  .adjusts > .buttons {
+    display: none;
+  }
+
+  .dock {
+    height: 5rem;
+  }
+
+  .toast {
+    position: fixed;
+    top: 0.25rem;
+    bottom: auto;
+  }
 }
 
 @media (width < 30rem) {

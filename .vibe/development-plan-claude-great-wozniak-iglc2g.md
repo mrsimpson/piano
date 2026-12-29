@@ -244,6 +244,7 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [x] Gespieltes auf Wunsch aufnehmen und als Datei speichern (Rückmeldung vom 2026-12-29)
 - [x] Beidhändiges Hören am echten Klavier bestätigt (Rückmeldung vom 2026-12-29)
 - [x] Ruhiger üben: keine Fingertexte, Ergebnis als Toast mit Restzeit, nichts springt (Rückmeldung vom 2026-12-29)
+- [x] Notenzeilen rutschen mit, die aktuelle ist immer ganz zu sehen; am Klavier schrumpfen die Tasten bis 20 px (Rückmeldung vom 2026-12-29)
 - [ ] Sichern und Laden am iPhone in Safari und vom Home-Bildschirm prüfen
 - [x] `Practice Room` und `App` fügen alles zusammen
 - [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 2:** was sich ändern muss
