@@ -5,11 +5,12 @@ File names and keys are English, texts for learners German.
 
 | What | Question | Place | Changes when |
 |---|---|---|---|
-| Score | Which notes? | `src/data/pieces/<id>.abc`, later also `.musicxml` | someone edits the arrangement |
+| Score | Which notes? | `src/data/pieces/<id>.abc` | someone edits the arrangement |
 | Lesson | What is new, what to watch? | `src/data/pieces/<id>.yaml` | we explain better |
 | Path | In which order? | `src/app.yaml` | we reorder or add pieces |
 | Skills | What does it build on? | `src/data/skills.yaml` | we change the didactics |
 | Steps | How is every piece learned? | `src/data/steps.yaml` | we change the eight steps |
+| Songs | What can I play freely? | `src/data/songs/*.musicxml`, `collections.yaml` | someone adds a song |
 | Progress | What can I do? | the browser only | someone practises |
 
 **A new piece costs two small files and one entry in the path, no code.** Each score has exactly one source file.
@@ -33,19 +34,17 @@ V:L clef=bass
 The import turns it into the score model. Per note: start, length, name (F sharp is not G flat), hand, finger, syllable. Also metre, key
 and tempo. Times are whole ticks, 48 to a quarter note, so triplets and sixteenths stay exact. Slurs, loudness and pedal join the model when a piece needs them.
 
-A key signature with sharps, sharps and naturals before a note, rests, chords and fingers are read. Flats, triplets, ties and grace notes
-are not supported yet; the import names them.
+Key signatures, sharps, flats and naturals before a note, rests, chords and fingers are read. Triplets, ties and grace notes are not supported yet; the import names them.
 
 ## Lesson: only what the notes do not say
 ```yaml
 # src/data/pieces/ode-1.yaml
 source: "Melodie: Ludwig van Beethoven, 9. Sinfonie, 4. Satz (1824). Satz: Piano Buddy, CC BY 4.0"
 sections: [1-2, 3-4, 1-4, 5-6, 7-8, 5-8, 1-8]   # bars practised as one portion, in this order
-teaches: { de: "Neu für dich: …", en: "New for you: …" }
-hands:                                          # where each hand lies at the start
-  R: { de: "Leg den rechten Daumen …", en: "Put your right thumb …" }
-  L: { de: …, en: … }
+teaches: { de: "In diesem Stück lernst du, …", en: "In this piece you learn …" }
 ```
+
+`teaches` is the only text about playing. It says what the learner learns, not what the page already shows: no fingers, no keys.
 
 Planned: `alsoRight` for a rhythm that counts as well, and `steps` where a lesson differs.
 
@@ -61,6 +60,20 @@ navigation: none                  # the app shows its own path
 ```
 
 The id is the address, `app/#ode-1`, and stays for good. A piece can return in a harder score: `kanon-1`, later `kanon-2`.
+
+## Songs for playing freely
+`src/data/songs/collections.yaml` lists the collections with their MusicXML files and gives titles and composers. The import packs them into
+`src/data/songs.json`. A learner's own songs are kept in the same way, with an `id`:
+
+```json
+{ "id": "1", "title": "Zwei Töne", "composer": "", "music": "90 4 4 1 -1 10|.2o.1t,2o..1y," }
+```
+
+`music` begins with tempo, metre (two numbers), bars, signature (sharps, or flats as a negative number) and the black keys written with
+a flat (C = 0, joined by dots). After `|` follow the notes. Each has the ticks since the note before, its length, its key and perhaps its finger,
+separated by dots; the first three in base 36. What is as before is left out. `,` ends a note of the right hand, `;` one of the left.
+
+Files from other programs are simplified where the app cannot show them, and the page says how. Files whose metre changes are refused.
 
 ## Skills and the self-test
 ```yaml
@@ -110,6 +123,8 @@ change later, and progress stays.
 `last` holds per piece the hand and bars to go on with; the piece practised last stands last. When two devices are brought together, this
 device wins piece by piece.
 
+`mode` is the half of the app used last, `learn` or `free`. `songs` holds the learner's own songs, newest first, at most 20,000 characters.
+
 `place` is where the learner plays, `piano` or `screen`; `aids` is what they want to see. `records` says whether to keep a recording of the
 playing; the recording itself is never stored. All are missing until the learner changes them.
 
@@ -127,7 +142,7 @@ Per score, hand (`R`, `L`, `B` for both together) and bar it holds the last thre
 - Days, not times: enough for repeating, and it says less about the person.
 - Bars, not sections: sections can be cut anew at any time. If the notes of a bar change, only that bar starts again.
 - The platform allows 100 kB at two bytes per character. All 20 pieces (283 bars), practised right, left and with both hands, would
-  exceed that. So above 90 kB the pieces not practised for longest keep only their last two days. A test proves that the whole repertoire fits.
+  exceed that. So above 90 kB the pieces not practised for longest keep only their last two days, and only the last one if own songs take the room. A test proves that the whole repertoire fits.
 - `v` is the version. The app reads every older version and turns it into the newest. It never throws away what it does not know.
 
 ### What the app concludes

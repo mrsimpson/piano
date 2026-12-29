@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, expect, test } from "vite-plus/test";
 import { momentsOf, type Score } from "../core/score/index.ts";
 import { importPieces, TARGET } from "./index.ts";
+import { importSongs, SONGS_TARGET } from "./songs.ts";
 import { READERS } from "./notation-readers.ts";
 
 const abc = (right: string, left: string, key = "C") =>
@@ -13,14 +14,14 @@ const abc = (right: string, left: string, key = "C") =>
 
 /** The same cases in every format: a new reader must add its own. */
 const EXAMPLES: Readonly<
-  Record<string, Record<"sound" | "short" | "unequal" | "sharps" | "flat" | "triplet", string>>
+  Record<string, Record<"sound" | "short" | "unequal" | "sharps" | "flats" | "triplet", string>>
 > = {
   ".abc": {
     sound: abc("!1!C D E2 |]", "[C,G,]4 |]"),
     short: abc("C D E |]", "C,4 |]"),
     unequal: abc("C D E F | C4 |]", "C,4 |]"),
     sharps: abc("F =F F ^c | c F2 z |]", "[^G,F,]4 | G,4 |]", "G"),
-    flat: abc("C D E _B |]", "C,4 |]"),
+    flats: abc("B =B _E c |]", "B,,4 |]", "F"),
     triplet: abc("(3CDE F G A |]", "C,4 |]"),
   },
 };
@@ -50,16 +51,26 @@ describe.each(Object.entries(READERS))("Read a Notation: %s", (format, read) => 
     expect(keys("L").toSorted()).toEqual([54, 55, 56]);
   });
 
+  test("flats come from the signature or stand before a note, and the piece keeps their names", () => {
+    const { score, problems } = read(examples.flats);
+    expect(problems).toEqual([]);
+    expect(score).toMatchObject({
+      sharps: -1,
+      notes: [{ key: 70 }, { key: 71 }, { key: 63 }, { key: 72 }, { key: 46 }],
+    });
+    expect(score.flats?.toSorted((a, b) => a - b)).toEqual([3, 10]);
+  });
+
   test("names everything it cannot take over", () => {
     expect(read(examples.short).problems).toEqual(["R, bar 1: lasts 3 quarter notes"]);
     expect(read(examples.unequal).problems).toEqual(["the right hand has 2 bars, the left hand 1"]);
-    expect(read(examples.flat).problems.join()).toMatch("flats");
     expect(read(examples.triplet).problems.join()).toMatch("triplets");
   });
 });
 
-test("the committed pieces are up to date; else run: node src/score-import/index.ts", () => {
+test("the committed pieces and songs are up to date; else run: node src/score-import/index.ts", () => {
   expect(JSON.parse(readFileSync(TARGET, "utf8"))).toEqual(JSON.parse(importPieces()));
+  expect(JSON.parse(readFileSync(SONGS_TARGET, "utf8"))).toEqual(JSON.parse(importSongs()));
 });
 
 test("the Ode has the notes of its table in docs/repertoire.md", () => {
@@ -85,5 +96,19 @@ test("reports every problem with its file and imports nothing", () => {
       "b.abc: the lesson b.yaml is missing",
       "c.mid: unknown format, known are .abc",
     ].join("\n"),
+  );
+});
+
+test("a song that is missing, not listed or not readable stops the import", () => {
+  const folder = mkdtempSync(join(tmpdir(), "songs-"));
+  const song = (file: string) => `{ file: ${file}, title: T, composer: C }`;
+  writeFileSync(
+    join(folder, "collections.yaml"),
+    `- { id: x, title: { de: X, en: X }, songs: [${song("a")}, ${song("b")}] }`,
+  );
+  writeFileSync(join(folder, "b.musicxml"), "<html></html>");
+  writeFileSync(join(folder, "c.musicxml"), "");
+  expect(() => importSongs(folder)).toThrow(
+    ["collections.yaml: a.musicxml is missing", "b.musicxml: broken", "c.musicxml: not in collections.yaml"].join("\n"),
   );
 });

@@ -1,15 +1,17 @@
 // Contract of the block Practice: Judge Playing.
 import { expect, test } from "vite-plus/test";
+import { pieceOf } from "../repertoire/index.ts";
 import { momentsIn, startPractice, stepPractice, type Practice } from "./index.ts";
 
+const { score } = pieceOf("ode-1")!;
 const act = (state: Practice, name: string, value?: object) =>
-  stepPractice(state, { kind: "action", name, ...(value ? { value: value as never } : {}) });
-const begin = (choice: object) => act(act(startPractice("ode-1"), "choose", choice), "begin");
+  stepPractice(score, state, { kind: "action", name, ...(value ? { value: value as never } : {}) });
+const begin = (choice: object) => act(act(startPractice([1, 2]), "choose", choice), "begin");
 
 /** Plays the whole passage; `pause` gives the milliseconds before a moment. */
 function play(state: Practice, pause: (index: number) => number): Practice {
   let at = 0;
-  for (const moment of momentsIn(state)) {
+  for (const moment of momentsIn(score, state)) {
     at += pause(state.index);
     for (const note of moment.notes) state = act(state, "played", { key: note.key, at });
   }
@@ -96,6 +98,6 @@ test("goes straight from a finished round to another passage", () => {
 });
 
 test("ignores a passage outside the piece", () => {
-  const state = startPractice("ode-1");
+  const state = startPractice([1, 2]);
   expect(act(state, "choose", { from: 3, to: 99 })).toBe(state);
 });

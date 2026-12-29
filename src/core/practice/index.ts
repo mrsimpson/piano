@@ -2,8 +2,7 @@
 import type { Input, Json } from "@lernapps/app-templates/interactive";
 import rules from "../../data/learning-rules.json" with { type: "json" };
 import { confirmed } from "../hearing/index.ts";
-import { pieceOf } from "../repertoire/index.ts";
-import { beatTicks, momentsOf, type Hand, type Moment, type Passage } from "../score/index.ts";
+import { beatTicks, momentsOf, type Hand, type Moment, type Passage, type Score } from "../score/index.ts";
 
 /** Right, left or both hands together. */
 export type Part = "R" | "L" | "B";
@@ -17,7 +16,6 @@ export interface BarResult {
 }
 
 export interface Practice {
-  piece: string;
   phase: "choose" | "playing" | "done";
   part: Part;
   from: number;
@@ -49,10 +47,8 @@ export const passageOf = ({ part, from, to }: Pick<Practice, "part" | "from" | "
   to,
 });
 
-export function momentsIn(state: Practice): Moment[] {
-  const piece = pieceOf(state.piece);
-  return piece ? momentsOf(piece.score, passageOf(state)) : [];
-}
+export const momentsIn = (score: Score, chosen: Pick<Practice, "part" | "from" | "to">): Moment[] =>
+  momentsOf(score, passageOf(chosen));
 
 const FRESH = {
   index: 0,
@@ -67,26 +63,29 @@ const FRESH = {
   result: [],
 } as const;
 
-export function startPractice(piece: string): Practice {
-  const [from, to] = pieceOf(piece)?.lesson.sections[0] ?? [1, 1];
-  return { piece, phase: "choose", part: "R", from, to, ...FRESH };
-}
+export const startPractice = ([from, to]: readonly [number, number], part: Part = "R"): Practice => ({
+  phase: "choose",
+  part,
+  from,
+  to,
+  ...FRESH,
+});
 
-export function stepPractice(state: Practice, input: Input): Practice {
+export function stepPractice(score: Score, state: Practice, input: Input): Practice {
   if (input.kind === "key") return input.key === "Escape" && state.phase === "playing" ? stop(state) : state;
   if (input.kind !== "action") return state;
   if (state.phase !== "playing") {
-    if (input.name === "choose") return choose(state, input.value);
+    if (input.name === "choose") return choose(score, state, input.value);
     if (input.name === "begin") {
       // with a value, another passage begins at once, without the detour over the choice
-      const chosen = input.value === undefined ? state : choose(state, input.value);
+      const chosen = input.value === undefined ? state : choose(score, state, input.value);
       return chosen === state && input.value !== undefined ? state : { ...chosen, phase: "playing", ...FRESH };
     }
     return input.name === "stop" && state.phase === "done" ? stop(state) : state;
   }
   if (input.name === "stop") return stop(state);
   if (input.name === "begin") return { ...state, ...FRESH };
-  const moments = momentsIn(state);
+  const moments = momentsIn(score, state);
   const moment = moments[state.index];
   if (!moment) return state;
   if (input.name === "skip") {
@@ -97,7 +96,7 @@ export function stepPractice(state: Practice, input: Input): Practice {
   const missing = moment.notes.map((note) => note.key).filter((key) => !state.heard.includes(key));
   if (input.name === "played" && typeof value["key"] === "number") {
     const key = value["key"];
-    if (missing.includes(key)) return take(state, moments, [key], value["at"]);
+    if (missing.includes(key)) return take(score, state, moments, [key], value["at"]);
     if (state.heard.includes(key)) return state;
     return { ...state, slip: key, misses: [...state.misses, state.index] };
   }
@@ -105,8 +104,8 @@ export function stepPractice(state: Practice, input: Input): Practice {
     const strengths = new Map(value["strengths"] as [number, number][]);
     // keys that already sounded may ring on and be the strongest
     const found = confirmed(strengths, [...missing, ...state.heard]).filter((key) => missing.includes(key));
-    if (found.length > 0) return take(state, moments, found, value["at"]);
-    return playsOn(state, moments, strengths, input) ?? { ...state, slip: "unsure" };
+    if (found.length > 0) return take(score, state, moments, found, value["at"]);
+    return playsOn(score, state, moments, strengths, input) ?? { ...state, slip: "unsure" };
   }
   return state;
 }
@@ -116,6 +115,7 @@ export function stepPractice(state: Practice, input: Input): Practice {
  * next note comes, the missing one is passed. Only once in a row, so that nobody plays a piece with one hand left out.
  */
 function playsOn(
+  score: Score,
   state: Practice,
   moments: readonly Moment[],
   strengths: ReadonlyMap<number, number>,
@@ -130,33 +130,37 @@ function playsOn(
   if (ahead > 0) {
     let now: Practice = { ...state, passed: true };
     for (let i = 0; i < ahead; i++) now = next(now, moments, { pause: null, at: null });
-    return stepPractice(now, input);
+    return stepPractice(score, now, input);
   }
   return confirmed(strengths, state.heard).length > 0 ? { ...state, slip: "unsure", again: true } : undefined;
 }
 
 const stop = (state: Practice): Practice => ({ ...state, phase: "choose", ...FRESH });
 
-function choose(state: Practice, given: Json | undefined): Practice {
+function choose(score: Score, state: Practice, given: Json | undefined): Practice {
   const { part = state.part, from = state.from, to = state.to } = recordOf(given);
-  const bars = pieceOf(state.piece)?.score.bars ?? 0;
   if (part !== "R" && part !== "L" && part !== "B") return state;
-  if (typeof from !== "number" || typeof to !== "number" || from < 1 || to < from || to > bars) return state;
+  if (typeof from !== "number" || typeof to !== "number" || from < 1 || to < from || to > score.bars) return state;
   return { ...state, phase: "choose", ...FRESH, part, from, to };
 }
 
-function take(state: Practice, moments: readonly Moment[], keys: readonly number[], at: number): Practice {
+function take(
+  score: Score,
+  state: Practice,
+  moments: readonly Moment[],
+  keys: readonly number[],
+  at: number,
+): Practice {
   const heard = [...state.heard, ...keys];
   const moment = moments[state.index]!;
   if (moment.notes.some((note) => !heard.includes(note.key))) return { ...state, heard, slip: null };
   const passed = state.passed && moment.notes.length === 1;
-  return next({ ...state, passed }, moments, { pause: pauseBefore(state, moments, at), at });
+  return next({ ...state, passed }, moments, { pause: pauseBefore(score, state, moments, at), at });
 }
 
-function pauseBefore(state: Practice, moments: readonly Moment[], at: number): number | null {
+function pauseBefore(score: Score, state: Practice, moments: readonly Moment[], at: number): number | null {
   const before = moments[state.index - 1];
-  const score = pieceOf(state.piece)?.score;
-  if (state.lastAt === null || !before || !score) return null;
+  if (state.lastAt === null || !before) return null;
   return Math.round(((at - state.lastAt) * beatTicks(score)) / (moments[state.index]!.start - before.start));
 }
 

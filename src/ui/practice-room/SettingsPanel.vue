@@ -3,13 +3,17 @@
 // always shows the notes.
 import { PLACES, type Aids, type Place } from "../../core/progress/index.ts";
 
-const props = defineProps<{
-  aids: Aids;
-  place: Place;
-  records: boolean;
-  hasRecording: boolean;
-  t: (key: string) => string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    aids: Aids;
+    place: Place;
+    /** Missing where nothing can be recorded. */
+    records?: boolean | undefined;
+    hasRecording?: boolean;
+    t: (key: string) => string;
+  }>(),
+  { records: undefined },
+);
 const emit = defineEmits<{ aids: [aids: Aids]; place: [place: Place]; records: [records: boolean]; save: [] }>();
 const NAMES = ["staves", "bars", "colours", "names", "fingers", "nextKey"] as const;
 
@@ -28,14 +32,14 @@ function flip(name: (typeof NAMES)[number]) {
       {{ t(`place-${name}`) }}
     </label>
   </fieldset>
-  <fieldset v-if="place === 'piano' || hasRecording">
+  <fieldset v-if="records !== undefined && (place === 'piano' || hasRecording)">
     <legend>{{ t("recording") }}</legend>
     <label>
       <input type="checkbox" :checked="records" @change="emit('records', !records)" />
       {{ t("records") }}
     </label>
     <button v-if="hasRecording" type="button" @click="emit('save')">{{ t("save") }}</button>
-    <p>{{ t("recordsHint") }}</p>
+    <p v-if="records">{{ t("recordsHint") }}</p>
   </fieldset>
   <fieldset>
     <legend>{{ t("aids") }}</legend>

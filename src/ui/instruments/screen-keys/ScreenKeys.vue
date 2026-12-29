@@ -8,6 +8,7 @@ const emit = defineEmits<KeyboardEvents>();
 
 const MIDDLE_C = 60;
 const isWhite = (key: number) => [0, 2, 4, 5, 7, 9, 11].includes(key % 12);
+const whiteKeys = computed(() => keys.value.filter((each) => each.white).length);
 const keys = computed(() => {
   const all = Array.from({ length: props.to - props.from + 1 }, (_, i) => props.from + i);
   const width = 100 / all.filter(isWhite).length;
@@ -28,7 +29,7 @@ function click(event: MouseEvent, key: number) {
 </script>
 
 <template>
-  <div class="keys" :aria-hidden="picture ? true : undefined">
+  <div class="keys" :style="{ '--whites': whiteKeys }" :aria-hidden="picture ? true : undefined">
     <component
       :is="picture ? 'span' : 'button'"
       v-for="each in keys"
@@ -129,6 +130,10 @@ function click(event: MouseEvent, key: number) {
   border-radius: 50%;
   background: #fff;
   color: #0f172a;
+}
+
+.name {
+  font-size: min(1em, 80cqw / var(--whites));
 }
 
 .dot {

@@ -21,3 +21,6 @@ export function confirmed(strengths: Strengths, asked: readonly number[]): numbe
   if (namesakes.length === 0) return [];
   return asked.filter((key) => sounds(strengths, key) || (namesakes.length === 1 && key === namesakes[0]));
 }
+
+/** The keys the microphone can tell apart, from A2 to C6. */
+export const isAudible = (key: number): boolean => key >= 45 && key <= 84;

@@ -1,12 +1,5 @@
 source: "Melodie: Volksweise. Satz: Piano Buddy, CC BY 4.0"
 sections: [1-2, 3-4, 1-4, 5-8, 9-10, 5-10, 1-10]
 teaches:
-  de: "Die Melodie hat sechs Töne, deine Hand fünf Finger. Der Daumen spielt C und rückt dann auf das D."
-  en: "The tune has six notes, your hand five fingers. Your thumb plays C and then moves on to D."
-hands:
-  R:
-    de: "Leg den rechten Daumen auf das mittlere C. Nach dem ersten Ton rückt die Hand eine Taste nach rechts."
-    en: "Put your right thumb on middle C. After the first note your hand moves one key to the right."
-  L:
-    de: "Leg den linken kleinen Finger auf das C links vom mittleren C. Der Daumen liegt dann auf dem G."
-    en: "Put your left little finger on the C to the left of middle C. Your thumb then lies on G."
+  de: "In diesem Stück lernst du, sechs Töne mit fünf Fingern zu spielen. Dafür rückt die Hand ein Stück weiter."
+  en: "In this piece you learn to play six notes with five fingers. For that your hand moves along a little."

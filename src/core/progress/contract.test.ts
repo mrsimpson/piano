@@ -2,6 +2,7 @@
 import { expect, test } from "vite-plus/test";
 import {
   addRound,
+  addSong,
   daysOf,
   fitted,
   goOnAt,
@@ -9,9 +10,12 @@ import {
   merge,
   NO_PROGRESS,
   readFile,
+  removeSong,
+  renameSong,
   writeFile,
   type Progress,
 } from "./index.ts";
+import { toSong } from "../library/index.ts";
 import { PIECES } from "../repertoire/index.ts";
 
 const bar = (stumbles: number, misses = 0) => [{ bar: 1, stumbles, misses, clean: stumbles + misses === 0 }];
@@ -69,6 +73,29 @@ test("remembers per piece where to go on, and which piece came last", () => {
   expect(lastPiece(merge(progress, theirs))).toBe("ode-1");
 });
 
+const song = (title: string) => toSong({ ...PIECES[0]!.score, title });
+
+test("keeps the learner's own songs, newest first, until they have no more room", () => {
+  let progress = addSong(addSong(NO_PROGRESS, song("A"))!, song("B"))!;
+  expect(progress.songs?.map((each) => each.title)).toEqual(["B", "A"]);
+  const [b, a] = progress.songs!;
+  progress = removeSong(renameSong(progress, a!.id, "Mine"), b!.id);
+  expect(progress.songs).toMatchObject([{ id: a!.id, title: "Mine", music: a!.music }]);
+  expect(addSong(progress, song("T".repeat(20_000)))).toBeUndefined();
+});
+
+test("a file takes own songs along; merging adds only those that are missing", () => {
+  const mine = addSong(NO_PROGRESS, song("A"))!;
+  const theirs = addSong(addSong(NO_PROGRESS, song("A"))!, song("B"))!;
+  expect(readFile(writeFile(theirs, "2026-12-29"))).toMatchObject({ progress: theirs });
+  expect(readFile(writeFile(theirs, "2026-12-29").replace('"music":"', '"music":"x'))).toBe("broken");
+  const merged = merge(mine, theirs);
+  expect(merged.songs?.map((each) => each.title).toSorted()).toEqual(["A", "B"]);
+  expect(new Set(merged.songs?.map((each) => each.id)).size).toBe(2);
+  expect(merge(merged, theirs)).toEqual(merged);
+  expect(merge(NO_PROGRESS, theirs).songs).toEqual(theirs.songs);
+});
+
 test("the whole repertoire fits into the browser; the pieces practised last keep all their days", () => {
   const parts = ["R", "L", "B"] as const;
   let progress = NO_PROGRESS;
@@ -83,4 +110,11 @@ test("the whole repertoire fits into the browser; the pieces practised last keep
   expect(daysOf(kept, PIECES[0]!.id, "R", 1)).toHaveLength(2);
   expect(daysOf(kept, PIECES.at(-1)!.id, "R", 1)).toHaveLength(3);
   expect(fitted(rounds(1, 2, 3))).toEqual(rounds(1, 2, 3));
+
+  const full = addSong(progress, song("T".repeat(18_000)))!;
+  const both = fitted(full);
+  expect(2 * JSON.stringify(both).length).toBeLessThan(95_000);
+  expect(both.songs).toEqual(full.songs);
+  // enough to tell that a bar is settled
+  expect(daysOf(both, PIECES.at(-1)!.id, "R", 1)).toHaveLength(2);
 });

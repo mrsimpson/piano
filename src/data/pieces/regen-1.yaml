@@ -1,12 +1,5 @@
 source: "Musik und Satz: Piano Buddy, CC BY 4.0"
 sections: [1-2, 3-4, 1-4, 5-6, 7-8, 5-8, 1-8]
 teaches:
-  de: "Dieselben fünf Finger liegen an einem neuen Platz. Vom A aus klingen die weißen Tasten traurig: Das ist Moll."
-  en: "The same five fingers lie in a new place. From A the white keys sound sad: this is a minor key."
-hands:
-  R:
-    de: "Leg den rechten Daumen auf das A rechts vom mittleren C. Jeder Finger bekommt eine weiße Taste."
-    en: "Put your right thumb on the A to the right of middle C. Each finger gets one white key."
-  L:
-    de: "Leg den linken Daumen auf das A links vom mittleren C. Links geht es Taste für Taste abwärts."
-    en: "Put your left thumb on the A to the left of middle C. The left hand goes down key by key."
+  de: "In diesem Stück lernst du, wie Moll klingt. Vom A aus klingen die weißen Tasten traurig."
+  en: "In this piece you learn how a minor key sounds. From A the white keys sound sad."

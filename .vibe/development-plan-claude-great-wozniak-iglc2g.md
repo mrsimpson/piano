@@ -268,6 +268,15 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [ ] Linke Hand und Fingersätze am Klavier prüfen (nur ein Mensch kann das); Melodien sind mit freien Notendaten abgeglichen
 - [ ] Hören in „Kanon, ausgebaut“ und „Stadtlichter“ verbessern: simuliert fehlen dort rund 5 % der Töne
 
+**M5b Frei spielen** Ergebnis: Lieder ohne Lektion spielen, auch eigene
+- [x] Mockups; entschieden: Umschalter „Lernen | Frei spielen“, die App öffnet den zuletzt benutzten Bereich (2026-12-29)
+- [x] Lieder aus dem Pianobuddy übernehmen, nicht neu setzen; sie gelten als gemeinfrei (2026-12-29)
+- [x] MusicXML lesen, auch gepackt; b-Vorzeichen, Triolen und Haltebögen zeichnen; eigene Lieder laden, umbenennen, löschen
+- [x] Eigene Lieder liegen knapp gepackt beim Lernstand und wandern in dessen Datei mit
+- [x] Ganzes Lied spielen: Noten folgen, Vorspielen mit Tempo, Hände einzeln, kein Urteil
+- [x] Wenig Text: nichts beschreiben, was man sieht; je Stück nur ein Satz „In diesem Stück lernst du …“ (2026-12-29)
+- [ ] Am echten Klavier und mit eigenen MusicXML-Dateien ausprobieren (nur ein Mensch kann das)
+
 **M6 Erste Version** Ergebnis: veröffentlicht
 - [ ] WCAG 2.1 AA, 360 px, Tablet, Desktop; Texte nach Plattformregeln; `limits` ehrlich
 - [ ] Umzug nach `mrsimpson/pianobuddy` und Eintrag im Katalog (beides erst nach ausdrücklicher Zustimmung)

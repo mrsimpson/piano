@@ -58,7 +58,6 @@ function leave() {
   <details>
     <summary>{{ t("takeAlong") }}</summary>
     <p>{{ t("takeAlongWhere") }}</p>
-    <p>{{ t("takeAlongSafari") }}</p>
     <div class="buttons">
       <button type="button" @click="save">{{ t("saveFile") }}</button>
       <label class="file">

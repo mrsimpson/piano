@@ -1,6 +1,6 @@
 // Adapter: reads ABC notation into notes. Names everything it cannot take over instead of dropping it.
 import abcjs from "abcjs";
-import { QUARTER, type Hand, type Note } from "../core/score/index.ts";
+import { QUARTER, signature, type Hand, type Note } from "../core/score/index.ts";
 import type { NotationReader } from "./notation-reader.ts";
 
 interface Pitch {
@@ -30,10 +30,7 @@ const WHITE = [0, 2, 4, 5, 7, 9, 11];
 const HANDS: readonly Hand[] = ["R", "L"];
 const keyOf = (pitch: number) => 60 + 12 * Math.floor(pitch / 7) + WHITE[((pitch % 7) + 7) % 7]!;
 
-/** In the order in which key signatures add them. */
-const SHARPS = "fcgdaeb";
-const SHIFT: Readonly<Record<string, number>> = { sharp: 1, natural: 0 };
-const nameOf = (pitch: number) => "cdefgab"[((pitch % 7) + 7) % 7]!;
+const SHIFT: Readonly<Record<string, number>> = { sharp: 1, natural: 0, flat: -1 };
 
 export const readAbc: NotationReader = (text) => {
   const [tune] = abcjs.parseOnly(text);
@@ -41,9 +38,11 @@ export const readAbc: NotationReader = (text) => {
   const meta = (tune?.metaText ?? {}) as { title?: string; composer?: string; tempo?: { bpm?: number } };
   const staves = (tune?.lines ?? []).map((line) => (line.staff ?? []) as unknown as Staff[]);
   const meter = staves[0]?.[0]?.meter?.value?.[0];
-  const signature = staves[0]?.[0]?.key?.accidentals ?? [];
-  if (signature.some(({ acc }) => acc !== "sharp")) problems.push("flats are not supported yet");
-  const sharps = signature.length;
+  const sharpsOf = (staff: Staff | undefined) =>
+    (staff?.key?.accidentals ?? []).reduce((sum, { acc }) => sum + (SHIFT[acc] ?? 0), 0);
+  const sharps = sharpsOf(staves[0]?.[0]);
+  const signs = signature(sharps);
+  const flats = new Set<number>();
   const notes: Note[] = [];
   const bars = HANDS.map((hand, index) => {
     let start = 0;
@@ -55,7 +54,7 @@ export const readAbc: NotationReader = (text) => {
     const report = (what: string) => problems.push(`${hand}, bar ${bar}: ${what}`);
     for (const line of staves) {
       const staff = line[index];
-      if ((staff?.key?.accidentals?.length ?? sharps) !== sharps) report("a new key is not supported yet");
+      if (staff?.key?.accidentals && sharpsOf(staff) !== sharps) report("a new key is not supported yet");
       for (const element of staff?.voices?.[0] ?? []) {
         if (element.el_type === "bar") {
           if (start - barStart !== full) report(`lasts ${(start - barStart) / QUARTER} quarter notes`);
@@ -70,11 +69,12 @@ export const readAbc: NotationReader = (text) => {
         const fingers = (element.decoration ?? []).filter((each) => /^[1-5]$/.test(each)).map(Number);
         for (const [i, { pitch, accidental, startTie }] of (element.rest ? [] : (element.pitches ?? [])).entries()) {
           if (accidental) {
-            if (SHIFT[accidental] === undefined) report("flats are not supported yet");
+            if (SHIFT[accidental] === undefined) report(`${accidental} is not supported yet`);
             changed.set(pitch, SHIFT[accidental] ?? 0);
           }
           if (startTie) report("ties are not supported yet");
-          const shift = changed.get(pitch) ?? (SHARPS.indexOf(nameOf(pitch)) < sharps ? 1 : 0);
+          const shift = changed.get(pitch) ?? signs.get(keyOf(pitch) % 12) ?? 0;
+          if (shift < 0) flats.add((keyOf(pitch) + shift) % 12);
           const finger = fingers[i];
           notes.push({ start, length, key: keyOf(pitch) + shift, hand, ...(finger ? { finger } : {}) });
         }
@@ -95,6 +95,7 @@ export const readAbc: NotationReader = (text) => {
       meter: [Number(meter?.num), Number(meter?.den)],
       bars: bars[0] ?? 0,
       sharps,
+      ...(flats.size > 0 ? { flats: [...flats] } : {}),
       notes,
     },
   };

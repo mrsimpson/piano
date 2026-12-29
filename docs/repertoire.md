@@ -8,7 +8,7 @@ Entwurf vom 28. Dezember 2026. Der Lehrplan steckt in den Stücken. Es gibt kein
 - Die nächste Etappe öffnet man selbst: Eine Seite listet, was bisher dran kam, und man bestätigt „Ja, kann ich alles“ (`content-format.md`).
 - Kinder und Erwachsene gehen denselben Weg, aber mit eigenen Stücken. Kein Stück ist einem Alter vorbehalten.
 - Stücke kommen wieder, schwerer gesetzt: Der Kanon steht in Etappe 2 und in Etappe 6.
-- Nur gemeinfreie Werke, nur eigene Sätze.
+- Nur gemeinfreie Werke. Die Sätze im Kurs sind eigene; die Lieder zum freien Spielen stammen aus `mrsimpson/pianobuddy`.
 
 ## Die Etappen
 Alle 20 Stücke stehen in der App. „Eigen“ heißt: für diesen Übungsschritt komponiert.
@@ -37,14 +37,18 @@ Alle 20 Stücke stehen in der App. „Eigen“ heißt: für diesen Übungsschrit
 | | „Stadtlichter“ (eigen) | vier Akkorde, Töne zwischen den Schlägen |
 
 - Tonraum A2 bis C6, denn nur den hört das Mikrofon. Deshalb liegen manche Bässe eine Oktave höher als im Original.
-- Tonart meist C-Dur oder a-Moll. Der Import kennt Kreuze, aber noch keine B-Vorzeichen, Triolen und Haltebögen.
+- Tonart meist C-Dur oder a-Moll. Der ABC-Import kennt Kreuze und B-Vorzeichen, aber noch keine Triolen und Haltebögen.
 - Melodien abgeglichen am 29. Dezember 2026 mit freien Notendaten: Mutopia (Largo, Greensleeves, Menuett, Für Elise, Kanon, Gymnopédie),
   Wikipedia (Weihnachtsmann, Bruder Jakob), Essener Volksliedsammlung (Entchen) und dem Korpus von `music21` (Präludium).
 - Die linke Hand und die Fingersätze sind eigene. Niemand hat sie bisher am Klavier geprüft.
 
 Alle genannten Komponisten starben vor mehr als 70 Jahren. Zu jedem Satz nennen wir trotzdem die Quelle der Melodie.
 
-Neuere Musik ist geschützt. Dafür stehen eigene Stücke mit Boogie- und Popmustern im Repertoire, bekannte Titel nicht. Später könnten Lernende eigene Dateien laden; das bleibt dann auf ihrem Gerät.
+Neuere Musik ist geschützt. Dafür stehen eigene Stücke mit Boogie- und Popmustern im Repertoire, bekannte Titel nicht. Lernende können eigene Noten als MusicXML laden; sie bleiben auf ihrem Gerät.
+
+## Lieder zum freien Spielen
+Neben dem Kurs stehen Lieder, die man ohne Lektion spielt: fünf Kinderlieder und vier Weihnachtslieder, dazu alle Stücke des Kurses.
+Hier urteilt die App nicht. Die Dateien liegen in `src/data/songs/`, die Liste in `collections.yaml`. Einige haben nur eine Stimme für rechts.
 
 ## Das erste Stück: „Ode an die Freude“
 4/4-Takt, C-Dur, rechte Hand auf C bis G. Ein Strich `–` hält den Ton einen Schlag weiter.
@@ -60,7 +64,7 @@ Neuere Musik ist geschützt. Dafür stehen eigene Stücke mit Boogie- und Popmus
 - Der Ablauf ist der aus `lied-haenschen-klein.md`: hören, Hand hinlegen, Echo, zusammensetzen, im Takt, linke Hand, Noten, verändern.
 
 ## Die Ansicht ist frei wählbar
-Balken und Farben sind Hilfen, keine Pflicht. Am Anfang fragt die App einmal: „Wie möchtest du spielen?“
+Balken und Farben sind Hilfen, keine Pflicht. Am Anfang fragt die App einmal: „Noten oder Balken?“
 
 | Ansicht | Balken | Farbe | Tonnamen | Gedacht für |
 |---|---|---|---|---|

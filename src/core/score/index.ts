@@ -24,8 +24,10 @@ export interface Score {
   /** Beats per bar, and the note that counts as one beat: 4 is a quarter note. */
   meter: readonly [beats: number, unit: number];
   bars: number;
-  /** Sharps at the start of each line: 1 is F sharp, 2 adds C sharp. Flats are not supported yet. */
+  /** Signs at the start of each line: 1 is F sharp, 2 adds C sharp; -1 is B flat, -2 adds E flat. */
   sharps: number;
+  /** The black keys this piece writes with a flat, as numbers from C = 0; the others have a sharp. */
+  flats?: readonly number[];
   /** Sorted by start, then by key. */
   notes: readonly Note[];
 }
@@ -51,8 +53,21 @@ export const barOf = (score: Meter, start: number): number => Math.floor(start /
 
 /** In the order in which key signatures add them: F, C, G, D, A, E, B. */
 const SHARPS = [5, 0, 7, 2, 9, 4, 11];
-/** The white keys that the signature raises, as numbers from C = 0. */
-export const raisedBy = (sharps: number): readonly number[] => SHARPS.slice(0, sharps);
+/** The white keys that the signature raises (1) or lowers (-1), as numbers from C = 0. */
+export const signature = (sharps: number): ReadonlyMap<number, 1 | -1> =>
+  sharps < 0
+    ? new Map(SHARPS.slice(sharps).map((white) => [white, -1]))
+    : new Map(SHARPS.slice(0, sharps).map((white) => [white, 1]));
+
+const isBlack = (key: number) => [1, 3, 6, 8, 10].includes(key % 12);
+/** The white key a piece writes a key with, and the sign before it. */
+export function spell({ flats = [] }: Pick<Score, "flats">, key: number): { white: number; sign: 1 | 0 | -1 } {
+  if (!isBlack(key)) return { white: key, sign: 0 };
+  return flats.includes(key % 12) ? { white: key + 1, sign: -1 } : { white: key - 1, sign: 1 };
+}
+
+/** How long something lasts at the tempo of the piece, or at another one. */
+export const secondsOf = (ticks: number, { tempo }: Pick<Score, "tempo">): number => (ticks / QUARTER) * (60 / tempo);
 
 /** White keys from the lowest C of a MIDI keyboard on: neighbours on the staff differ by 1. */
 export const staffStep = (key: number): number =>
