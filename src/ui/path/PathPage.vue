@@ -68,6 +68,7 @@ const pieces = computed(() => PIECES.map((piece) => ({ piece, next: suggest(prop
       <a href="#akustik-test" class="plain">{{ t("title") }}</a>
       <span class="muted">{{ t("testHint") }}</span>
     </p>
+    <p class="muted">{{ t("playHint") }}</p>
   </section>
 </template>
 

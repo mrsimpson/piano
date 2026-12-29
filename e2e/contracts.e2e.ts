@@ -7,12 +7,15 @@ async function chooseBars(page: Page, bars: string) {
   await page.getByLabel("Welche Takte?").selectOption(await option.innerText());
 }
 
-/** Opens the Ode at a passage and plays it on the instrument named by the button. */
-async function practise(page: Page, instrument: string, hands = "rechte Hand", bars = "Takte 1 bis 2") {
+/** Opens the Ode at a passage and plays it where the settings say. */
+async function practise(page: Page, place: string, hands = "rechte Hand", bars = "Takte 1 bis 2") {
   await page.goto("app/#ode-1");
   await page.getByLabel(hands).check();
   await chooseBars(page, bars);
-  await page.getByRole("button", { name: instrument }).click();
+  await page.getByRole("button", { name: "Einstellungen" }).click();
+  await page.getByLabel(place).check();
+  await page.getByRole("button", { name: "Einstellungen" }).click();
+  await page.getByRole("button", { name: "Spielen", exact: true }).click();
 }
 const press = async (page: Page, ...keys: string[]) => {
   for (const key of keys) await page.getByRole("button", { name: key, exact: true }).first().click();
@@ -25,7 +28,7 @@ const levelOfBars1And2 = async (page: Page) => {
 
 test.describe("Hear Played Notes", () => {
   test("Screen Keys report each key once, by touch and by computer keyboard", async ({ page }) => {
-    await practise(page, "Am Bildschirm");
+    await practise(page, "Tasten am Bildschirm");
     await press(page, "D");
     await expect(page.getByText("Das war D. Gesucht: E").first()).toBeVisible();
     await press(page, "E");
@@ -62,7 +65,7 @@ test.describe("Hear Played Notes", () => {
     });
     const strike = (...keys: number[]) =>
       page.evaluate((all) => (window as unknown as { strike(keys: number[]): void }).strike(all), keys);
-    await practise(page, "Am Klavier", "beide Hände");
+    await practise(page, "Klavier, das Mikrofon", "beide Hände");
     await expect(page.getByText("Fang an: links C, rechts E").first()).toBeVisible();
     await strike(50, 62);
     await expect(page.getByText("Noch nicht gehört: links C, rechts E").first()).toBeVisible();
@@ -80,9 +83,9 @@ test.describe("Hear Played Notes", () => {
         value: () => Promise.reject(new DOMException("", "NotAllowedError")),
       });
     });
-    await practise(page, "Am Klavier");
+    await practise(page, "Klavier, das Mikrofon");
     await expect(page.getByRole("alert")).toBeVisible();
-    await page.getByRole("button", { name: "Am Bildschirm" }).click();
+    await page.getByRole("button", { name: "Am Bildschirm spielen" }).click();
     await expect(page.getByText("Fang an: E").first()).toBeVisible();
   });
 });
@@ -107,9 +110,9 @@ for (const [view, look] of [
     await expect(notes).toHaveCount(39);
     await expect(page.locator('[data-state="next"]')).toHaveCount(39);
     await page.evaluate(() => scrollTo(0, 0));
-    await expect(page.getByRole("button", { name: "Am Klavier spielen" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Spielen", exact: true })).toBeInViewport({ ratio: 1 });
 
-    await practise(page, "Am Bildschirm", "beide Hände", "Das ganze Stück");
+    await practise(page, "Tasten am Bildschirm", "beide Hände", "Das ganze Stück");
     const wide = page.viewportSize()!.width > 560;
     // 30 notes of the right hand and 9 of the left
     await expect(notes).toHaveCount(wide ? 39 : 10);
@@ -126,7 +129,7 @@ for (const [view, look] of [
 }
 
 test("Remember Progress: a round is still there after a reload", async ({ page }) => {
-  await practise(page, "Am Bildschirm");
+  await practise(page, "Tasten am Bildschirm");
   await press(page, ...BARS_1_AND_2);
   await expect(page.getByText("Durchgespielt").or(page.getByText("Ohne Hänger")).first()).toBeVisible();
   await page.reload();
@@ -142,7 +145,7 @@ test("Remember Progress: without storage the app says so and goes on", async ({ 
   await page.goto("app/#weg");
   await page.getByLabel("Nur Noten").check();
   await expect(page.getByRole("alert")).toContainText("speichert den Lernstand nicht");
-  await practise(page, "Am Bildschirm");
+  await practise(page, "Tasten am Bildschirm");
   await expect(page.getByText("Fang an: E").first()).toBeVisible();
 });
 
@@ -150,7 +153,7 @@ test("Take Progress Along: a file moves progress to another device after the lea
   page,
   browser,
 }) => {
-  await practise(page, "Am Bildschirm");
+  await practise(page, "Tasten am Bildschirm");
   await press(page, ...BARS_1_AND_2);
   await expect(page.getByRole("button", { name: "Noch einmal" })).toBeVisible();
   await page.goto("app/#weg");
@@ -179,9 +182,29 @@ test("Take Progress Along: a file moves progress to another device after the lea
 });
 
 test("Sound Notes in Time: the app plays a passage and hands back", async ({ page }) => {
-  await practise(page, "Am Bildschirm");
+  await practise(page, "Tasten am Bildschirm");
   await page.getByRole("button", { name: "Vorspielen" }).click();
   await expect(page.locator('[data-state="now"]')).toHaveAttribute("data-moment", "2");
   await page.getByRole("button", { name: "Anhalten" }).click();
   await expect(page.locator('[data-state="now"]')).toHaveAttribute("data-moment", "0");
+});
+
+test("Learn Pieces: a piece shows its source on request; imprint and privacy are on the app's start page", async ({
+  page,
+}) => {
+  await page.goto("app/#weg");
+  await expect(page.getByRole("link", { name: "Datenschutz" })).toBeVisible();
+  await expect(page.getByText("Der Klang bleibt auf deinem Gerät")).toBeVisible();
+  await page.getByRole("link", { name: "Zum Stück" }).click();
+  await expect(page.getByRole("button", { name: "Spielen", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Datenschutz" })).toBeHidden();
+  await expect(page.getByText("CC BY 4.0")).toBeHidden();
+  await page.getByRole("button", { name: "Über dieses Stück" }).click();
+  await expect(page.getByText("CC BY 4.0")).toBeVisible();
+  await page.getByRole("link", { name: "Zurück zum Weg" }).click();
+  await expect(page.getByRole("link", { name: "Impressum" })).toBeVisible();
+  await page.getByRole("link", { name: "Akustik-Test" }).click();
+  await expect(page.getByRole("link", { name: "Impressum" })).toBeHidden();
+  await page.getByRole("link", { name: "Zurück zum Weg" }).click();
+  await expect(page.getByRole("link", { name: "Impressum" })).toBeVisible();
 });

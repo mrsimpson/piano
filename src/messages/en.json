@@ -79,10 +79,8 @@
   "due": "repeat",
   "fingerNumbers": "1 is the thumb, 5 the little finger.",
   "beQuietShort": "Be quiet for two seconds. The app is getting to know the room.",
-  "playPiano": "Play on the piano",
   "playScreen": "Play on the screen",
   "playHint": "At the piano, the microphone listens. The sound stays on your device.",
-  "viewButton": "View",
   "finish": "Finish",
   "aids": "What would you like to see?",
   "aid-staves": "Staves",
@@ -161,5 +159,11 @@
   "key-10": "A sharp",
   "wrongOctave": "{key} is right, but in another place. Look for: {notes}",
   "previousBars": "Previous bars",
-  "nextBars": "Next bars"
+  "nextBars": "Next bars",
+  "about": "About this piece",
+  "settings": "Settings",
+  "place": "What do you play on?",
+  "place-piano": "Piano, the microphone listens",
+  "place-screen": "Keys on the screen",
+  "play": "Play"
 }

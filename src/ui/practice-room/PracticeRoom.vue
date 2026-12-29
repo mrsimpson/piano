@@ -5,13 +5,13 @@ import { computed, nextTick, onUnmounted, ref, shallowRef, watch, type Component
 import { announce } from "@lernapps/tooling/a11y";
 import type { Input, Json } from "@lernapps/app-templates/interactive";
 import { handsOf, momentsIn, type Part, type Practice } from "../../core/practice/index.ts";
-import type { Aids, Progress } from "../../core/progress/index.ts";
+import type { Aids, Place, Progress } from "../../core/progress/index.ts";
 import { pieceOf } from "../../core/repertoire/index.ts";
 import { assess, hardest } from "../../core/review/index.ts";
 import { beatTicks, notesOf, type Note } from "../../core/score/index.ts";
 import { colourOf } from "./colours.ts";
 import type { Mark } from "./keyboard.ts";
-import AidsPanel from "./AidsPanel.vue";
+import SettingsPanel from "./SettingsPanel.vue";
 import type { Instrument, InstrumentProblem } from "./instrument.ts";
 import type { PianoSound } from "./piano-sound.ts";
 
@@ -22,6 +22,7 @@ const props = defineProps<{
   progress: Progress;
   today: number;
   aids: Aids;
+  place: Place;
   /** Shows notes, with the props of score-view.ts. */
   view: Component;
   /** A keyboard on the screen, with the props of keyboard.ts. */
@@ -29,7 +30,7 @@ const props = defineProps<{
   sound: PianoSound;
   createInstrument: () => Instrument;
 }>();
-const emit = defineEmits<{ input: [input: Input]; aids: [aids: Aids] }>();
+const emit = defineEmits<{ input: [input: Input]; aids: [aids: Aids]; place: [place: Place] }>();
 const send = (name: string, value?: Json) => emit("input", { kind: "action", name, ...(value ? { value } : {}) });
 
 const SILENCE_MS = 2000;
@@ -43,7 +44,8 @@ const moments = computed(() => momentsIn(props.state));
 const instrument = shallowRef<Instrument>();
 const problem = ref<InstrumentProblem>();
 const opening = ref(false);
-const showsAids = ref(false);
+const showsSettings = ref(false);
+const showsSource = ref(false);
 const prompt = ref<HTMLElement>();
 const choice = ref<HTMLElement>();
 /** The moment the app is playing itself, while it does. */
@@ -148,29 +150,45 @@ const outlook = computed(() =>
 function hush() {
   instrument.value?.close();
   instrument.value = undefined;
+  opening.value = false;
 }
 
-async function begin(listens: boolean) {
+async function begin() {
   endDemo();
   problem.value = undefined;
-  if (listens && !instrument.value) {
-    opening.value = true;
-    const next = props.createInstrument();
-    problem.value = await next.open();
-    if (problem.value) {
-      opening.value = false;
-      return;
-    }
-    instrument.value = next;
-    await next.hearSilence(SILENCE_MS);
-    opening.value = false;
-    if (instrument.value !== next) return;
-    next.onSounded(({ at, strengths }) => {
-      if (props.state.phase === "playing" && performance.now() > deafUntil) send("sounded", { at, strengths });
-    });
-  }
-  if (!listens) hush();
+  if (props.place === "screen") hush();
+  else if (!instrument.value && !(await listen())) return;
   send("begin");
+}
+
+function playOnScreen() {
+  emit("place", "screen");
+  void nextTick(begin);
+}
+
+/** Opens the instrument and lets it hear the quiet room. False if it cannot, or if the learner left meanwhile. */
+async function listen(): Promise<boolean> {
+  hush();
+  const next = props.createInstrument();
+  instrument.value = next;
+  opening.value = true;
+  const found = await next.open();
+  if (instrument.value !== next) {
+    next.close();
+    return false;
+  }
+  if (found) {
+    hush();
+    problem.value = found;
+    return false;
+  }
+  await next.hearSilence(SILENCE_MS);
+  if (instrument.value !== next) return false;
+  opening.value = false;
+  next.onSounded(({ at, strengths }) => {
+    if (props.state.phase === "playing" && performance.now() > deafUntil) send("sounded", { at, strengths });
+  });
+  return true;
 }
 
 const deafen = (ms: number) => (deafUntil = Math.max(deafUntil, performance.now() + ms));
@@ -219,9 +237,8 @@ function pick(index: number) {
 const move = (step: number) => pick(sectionIndex.value + step);
 
 function practiseWorst() {
-  const listens = instrument.value !== undefined;
   choose({ from: worst.value!, to: worst.value! });
-  void nextTick(() => begin(listens));
+  void nextTick(begin);
 }
 function stop() {
   endDemo();
@@ -239,6 +256,14 @@ watch(
     (phase === "choose" ? choice : prompt).value?.focus();
   },
 );
+watch(
+  () => props.place,
+  () => {
+    problem.value = undefined;
+    if (props.state.phase === "playing") void begin();
+    else hush();
+  },
+);
 watch([say, () => props.state.phase], () => {
   if (props.state.phase === "playing" && demo.value === undefined) announce(say.value);
 });
@@ -251,7 +276,16 @@ onUnmounted(() => {
 <template>
   <section v-if="state.phase === 'choose'" class="choose" :aria-label="lesson.title[lang]">
     <a href="#weg">{{ t("backToPath") }}</a>
-    <h2 ref="choice" tabindex="-1">{{ lesson.title[lang] }}</h2>
+    <div class="title">
+      <h2 ref="choice" tabindex="-1">{{ lesson.title[lang] }}</h2>
+      <button type="button" :aria-label="t('about')" :aria-expanded="showsSource" @click="showsSource = !showsSource">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 11v6M12 7v0.5" />
+        </svg>
+      </button>
+    </div>
+    <p v-if="showsSource" class="muted source">{{ lesson.source }}</p>
     <p class="muted">{{ piece.score.composer }}</p>
     <p>{{ lesson.teaches[lang] }}</p>
 
@@ -282,9 +316,28 @@ onUnmounted(() => {
     </div>
     <div class="preview">
       <p>{{ barsName(state.from, state.to) }}, {{ partName(state.part) }}</p>
-      <button type="button" :aria-expanded="showsAids" @click="showsAids = !showsAids">{{ t("viewButton") }}</button>
+      <button
+        type="button"
+        class="settings"
+        :aria-label="t('settings')"
+        :aria-expanded="showsSettings"
+        @click="showsSettings = !showsSettings"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+          <circle cx="16" cy="7" r="3" />
+          <circle cx="8" cy="17" r="3" />
+        </svg>
+      </button>
     </div>
-    <AidsPanel v-if="showsAids" :aids="aids" :t="t" @change="emit('aids', $event)" />
+    <SettingsPanel
+      v-if="showsSettings"
+      :aids="aids"
+      :place="place"
+      :t="t"
+      @aids="emit('aids', $event)"
+      @place="emit('place', $event)"
+    />
     <component
       :is="view"
       :score="piece.score"
@@ -295,14 +348,14 @@ onUnmounted(() => {
       :colour-of="colourOf"
     />
 
-    <p class="muted">{{ t("playHint") }}</p>
-    <p class="muted source">{{ lesson.source }}</p>
     <div class="start">
       <p v-if="opening" role="status">{{ t("beQuietShort") }}</p>
-      <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
+      <template v-if="problem">
+        <p role="alert" class="problem">{{ t(problem) }}</p>
+        <button type="button" @click="playOnScreen">{{ t("playScreen") }}</button>
+      </template>
       <div class="buttons">
-        <button type="button" class="main" :disabled="opening" @click="begin(true)">{{ t("playPiano") }}</button>
-        <button type="button" :disabled="opening" @click="begin(false)">{{ t("playScreen") }}</button>
+        <button type="button" class="main" :disabled="opening" @click="begin">{{ t("play") }}</button>
       </div>
     </div>
   </section>
@@ -313,10 +366,29 @@ onUnmounted(() => {
         <h2>{{ lesson.title[lang] }}</h2>
         <p class="muted">{{ barsName(state.from, state.to) }}, {{ partName(state.part) }}</p>
       </div>
-      <button type="button" :aria-expanded="showsAids" @click="showsAids = !showsAids">{{ t("viewButton") }}</button>
+      <button
+        type="button"
+        class="settings"
+        :aria-label="t('settings')"
+        :aria-expanded="showsSettings"
+        @click="showsSettings = !showsSettings"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+          <circle cx="16" cy="7" r="3" />
+          <circle cx="8" cy="17" r="3" />
+        </svg>
+      </button>
       <button type="button" @click="stop">{{ t("finish") }}</button>
     </header>
-    <AidsPanel v-if="showsAids" :aids="aids" :t="t" @change="emit('aids', $event)" />
+    <SettingsPanel
+      v-if="showsSettings"
+      :aids="aids"
+      :place="place"
+      :t="t"
+      @aids="emit('aids', $event)"
+      @place="emit('place', $event)"
+    />
 
     <template v-if="state.phase === 'playing'">
       <div class="prompt">
@@ -334,7 +406,9 @@ onUnmounted(() => {
           :colour-of="colourOf"
         />
       </div>
-      <p v-if="instrument" class="muted">{{ t("listening") }}</p>
+      <p v-if="opening" role="status">{{ t("beQuietShort") }}</p>
+      <p v-else-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
+      <p v-else-if="instrument" class="muted">{{ t("listening") }}</p>
       <div class="buttons">
         <button v-if="demo === undefined" type="button" @click="playDemo()">{{ t("demo") }}</button>
         <button v-else type="button" @click="endDemo">{{ t("demoStop") }}</button>
@@ -387,6 +461,44 @@ h2:focus,
 
 .muted {
   color: var(--page-muted);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+}
+
+.title button {
+  width: 2.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.play .settings,
+.settings {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+}
+
+.settings svg {
+  display: block;
+  width: 1.5rem;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.title svg {
+  display: block;
+  width: 1.375rem;
+  margin: auto;
+  fill: none;
+  stroke: var(--page-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .source {
@@ -605,11 +717,6 @@ header p {
 @media (width < 30rem) {
   .sections select {
     padding-inline: 0.4rem;
-  }
-
-  .start button {
-    padding-inline: 0.4rem;
-    font-size: 0.875rem;
   }
 
   .play button:not(.key) {

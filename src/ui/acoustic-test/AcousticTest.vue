@@ -126,6 +126,9 @@ onUnmounted(() => ear.value?.close());
 <template>
   <section class="test" :aria-label="t('title')">
     <template v-if="state.phase === 'intro'">
+      <p>
+        <a href="#weg">{{ t("backToPath") }}</a>
+      </p>
       <p>{{ t("intro") }}</p>
       <ul>
         <li>{{ t("introPlace") }}</li>

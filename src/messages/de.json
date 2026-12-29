@@ -79,10 +79,8 @@
   "due": "wiederholen",
   "fingerNumbers": "1 ist der Daumen, 5 der kleine Finger.",
   "beQuietShort": "Sei zwei Sekunden still. Die App lernt den Raum kennen.",
-  "playPiano": "Am Klavier spielen",
   "playScreen": "Am Bildschirm spielen",
   "playHint": "Am Klavier hört das Mikrofon zu. Der Klang bleibt auf deinem Gerät.",
-  "viewButton": "Ansicht",
   "finish": "Beenden",
   "aids": "Was möchtest du sehen?",
   "aid-staves": "Noten",
@@ -161,5 +159,11 @@
   "key-10": "Ais",
   "wrongOctave": "Das {key} stimmt, nur an anderer Stelle. Gesucht: {notes}",
   "previousBars": "Vorige Takte",
-  "nextBars": "Nächste Takte"
+  "nextBars": "Nächste Takte",
+  "about": "Über dieses Stück",
+  "settings": "Einstellungen",
+  "place": "Worauf spielst du?",
+  "place-piano": "Klavier, das Mikrofon hört zu",
+  "place-screen": "Tasten am Bildschirm",
+  "play": "Spielen"
 }

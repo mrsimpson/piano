@@ -4,7 +4,15 @@ import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { translator } from "@lernapps/tooling/i18n";
 import type { Input } from "@lernapps/app-templates/interactive";
 import type { State } from "../core/index.ts";
-import { addRound, dayOf, DEFAULT_AIDS, NO_PROGRESS, type Aids, type Progress } from "../core/progress/index.ts";
+import {
+  addRound,
+  dayOf,
+  DEFAULT_AIDS,
+  NO_PROGRESS,
+  type Aids,
+  type Place,
+  type Progress,
+} from "../core/progress/index.ts";
 import { suggest } from "../core/learning-path/index.ts";
 import { pieceOf } from "../core/repertoire/index.ts";
 import de from "../messages/de.json";
@@ -48,6 +56,9 @@ function keep(next: Progress) {
 }
 const setAids = (next: Aids) => keep({ ...progress.value, aids: next });
 
+const place = computed(() => progress.value.place ?? "piano");
+const setPlace = (next: Place) => keep({ ...progress.value, place: next });
+
 /** Opens a piece at the passage that helps most now. */
 function chooseNext() {
   if (props.state.view !== "practice" || props.state.phase !== "choose") return;
@@ -69,6 +80,7 @@ watch(result, (bars) => {
 <template>
   <AcousticTest
     v-if="state.view === 'acoustic-test'"
+    class="without-footer"
     :state="state"
     :lang="lang"
     :create-ear="() => createMicrophone(devices)"
@@ -76,18 +88,21 @@ watch(result, (bars) => {
   />
   <PracticeRoom
     v-else-if="state.view === 'practice'"
+    class="without-footer"
     :state="state"
     :lang="lang"
     :t="t"
     :progress="progress"
     :today="today"
     :aids="aids"
+    :place="place"
     :view="viewFor(aids)"
     :keyboard="ScreenKeys"
     :sound="sound"
     :create-instrument="() => createListeningPiano(devices)"
     @input="emit('input', $event)"
     @aids="setAids"
+    @place="setPlace"
   />
   <PathPage
     v-else
@@ -100,3 +115,10 @@ watch(result, (bars) => {
     @progress="keep"
   />
 </template>
+
+<style>
+/* The page's footer, with imprint and privacy notice, belongs to the start page of the app: one link away. */
+body:has(.without-footer) .page-footer {
+  display: none;
+}
+</style>
