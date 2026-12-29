@@ -239,6 +239,7 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [x] Startknöpfe fest am unteren Rand der Auswahl (Rückmeldung vom 2026-12-29)
 - [x] Quelle hinter (i) am Titel; Mikrofon-Hinweis und Fußzeile nur auf der Startseite der App (Rückmeldung vom 2026-12-29)
 - [x] Klavier oder Bildschirm in den Einstellungen wählen, nur noch ein Startknopf (Rückmeldung vom 2026-12-29)
+- [x] Nach einer Runde von allein weiter: ohne Hänger zur nächsten Stelle, sonst noch einmal; schwerster Takt nur als Nebenweg (Rückmeldung vom 2026-12-29)
 - [ ] Sichern und Laden am iPhone in Safari und vom Home-Bildschirm prüfen
 - [x] `Practice Room` und `App` fügen alles zusammen
 - [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 2:** was sich ändern muss

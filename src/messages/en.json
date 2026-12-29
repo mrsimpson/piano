@@ -115,13 +115,10 @@
   "doneSkipped": "Played to the end. You can catch up on the skipped notes next time.",
   "doneStumbled": "Played to the end. You hesitated most in bar {bar}.",
   "doneMissed": "Played to the end. You missed most in bar {bar}.",
-  "outlook-new": "Play the passage again.",
-  "outlook-started": "Twice in a row without a stumble, and it works.",
   "outlook-works": "This works. Play it again on another day, and it is settled.",
   "outlook-settled": "This is settled. The app will suggest a repetition later.",
-  "practiseBar": "Practise bar {bar}",
+  "practiseBar": "Practise only bar {bar}",
   "onceMore": "Once more",
-  "otherPassage": "Choose another passage",
   "suggest-next": "This comes next",
   "suggest-due": "Time for a repetition",
   "suggest-enjoy": "You can do this. Play it for pleasure.",
@@ -165,5 +162,10 @@
   "place": "What do you play on?",
   "place-piano": "Piano, the microphone listens",
   "place-screen": "Keys on the screen",
-  "play": "Play"
+  "play": "Play",
+  "goesOnNext": "Coming up: {passage}.",
+  "goesOnAgain": "Once more in a moment.",
+  "playOn": "Or just start playing.",
+  "goOnWith": "Go on: {passage}",
+  "stay": "Pause"
 }

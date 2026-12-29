@@ -71,7 +71,11 @@ export function stepPractice(state: Practice, input: Input): Practice {
   if (input.kind !== "action") return state;
   if (state.phase !== "playing") {
     if (input.name === "choose") return choose(state, input.value);
-    if (input.name === "begin") return { ...state, phase: "playing", ...FRESH };
+    if (input.name === "begin") {
+      // with a value, another passage begins at once, without the detour over the choice
+      const chosen = input.value === undefined ? state : choose(state, input.value);
+      return chosen === state && input.value !== undefined ? state : { ...chosen, phase: "playing", ...FRESH };
+    }
     return input.name === "stop" && state.phase === "done" ? stop(state) : state;
   }
   if (input.name === "stop") return stop(state);

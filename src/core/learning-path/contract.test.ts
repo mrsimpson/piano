@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 import { addRound, NO_PROGRESS, type Progress } from "../progress/index.ts";
 import type { Part } from "../practice/index.ts";
 import { pieceOf } from "../repertoire/index.ts";
-import { suggest } from "./index.ts";
+import { passageAfter, suggest } from "./index.ts";
 
 const ode = pieceOf("ode-1")!;
 const TODAY = 10;
@@ -35,4 +35,14 @@ test("what is due comes first; when all works, the whole piece for pleasure", ()
   expect(suggest(right, ode, TODAY + 9)).toEqual({ part: "R", from: 1, to: 2, reason: "due" });
   const all = (["R", "L", "B"] as const).reduce((progress, part) => works(progress, part, 1, 8), NO_PROGRESS);
   expect(suggest(all, ode, TODAY)).toEqual({ part: "B", from: 1, to: 8, reason: "enjoy" });
+});
+
+test("after a passage comes the next one, then the next hand, and nothing after the whole piece", () => {
+  expect(passageAfter(ode, { part: "R", from: 1, to: 2 })).toEqual({ part: "R", from: 3, to: 4 });
+  expect(passageAfter(ode, { part: "R", from: 1, to: 8 })).toEqual({ part: "L", from: 1, to: 2 });
+  expect(passageAfter(ode, { part: "B", from: 1, to: 8 })).toBeUndefined();
+});
+
+test("a bar practised on its own leads back to the shortest passage around it", () => {
+  expect(passageAfter(ode, { part: "L", from: 3, to: 3 })).toEqual({ part: "L", from: 3, to: 4 });
 });

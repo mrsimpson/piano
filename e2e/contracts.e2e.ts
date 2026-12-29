@@ -26,6 +26,37 @@ const levelOfBars1And2 = async (page: Page) => {
   return page.getByRole("option", { name: "Takte 1 bis 2" }).innerText();
 };
 
+/** A piano of ten overtones stands in for the room. Returns how to strike its keys. */
+async function pianoInTheRoom(page: Page) {
+  await page.addInitScript(() => {
+    let context: AudioContext;
+    let room: MediaStreamAudioDestinationNode;
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: async () => {
+        context = new AudioContext();
+        room = context.createMediaStreamDestination();
+        return room.stream;
+      },
+    });
+    Object.assign(window, {
+      strike: (keys: number[]) => {
+        for (const key of keys) {
+          for (let k = 1; k <= 10; k++) {
+            const tone = new OscillatorNode(context, { frequency: 440 * 2 ** ((key - 69) / 12) * k });
+            const gain = new GainNode(context, { gain: 0.05 / k });
+            gain.gain.setTargetAtTime(0, context.currentTime + 0.01, 1 / (1 + k / 2));
+            tone.connect(gain).connect(room);
+            tone.start();
+            tone.stop(context.currentTime + 2);
+          }
+        }
+      },
+    });
+  });
+  return (...keys: number[]) =>
+    page.evaluate((all) => (window as unknown as { strike(keys: number[]): void }).strike(all), keys);
+}
+
 test.describe("Hear Played Notes", () => {
   test("Screen Keys report each key once, by touch and by computer keyboard", async ({ page }) => {
     await practise(page, "Tasten am Bildschirm");
@@ -37,34 +68,7 @@ test.describe("Hear Played Notes", () => {
   });
 
   test("Microphone reports the notes of a piano, and never names a wrong key", async ({ page }) => {
-    // a piano of ten overtones stands in for the room
-    await page.addInitScript(() => {
-      let context: AudioContext;
-      let room: MediaStreamAudioDestinationNode;
-      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
-        value: async () => {
-          context = new AudioContext();
-          room = context.createMediaStreamDestination();
-          return room.stream;
-        },
-      });
-      Object.assign(window, {
-        strike: (keys: number[]) => {
-          for (const key of keys) {
-            for (let k = 1; k <= 10; k++) {
-              const tone = new OscillatorNode(context, { frequency: 440 * 2 ** ((key - 69) / 12) * k });
-              const gain = new GainNode(context, { gain: 0.05 / k });
-              gain.gain.setTargetAtTime(0, context.currentTime + 0.01, 1 / (1 + k / 2));
-              tone.connect(gain).connect(room);
-              tone.start();
-              tone.stop(context.currentTime + 2);
-            }
-          }
-        },
-      });
-    });
-    const strike = (...keys: number[]) =>
-      page.evaluate((all) => (window as unknown as { strike(keys: number[]): void }).strike(all), keys);
+    const strike = await pianoInTheRoom(page);
     await practise(page, "Klavier, das Mikrofon", "beide Hände");
     await expect(page.getByText("Fang an: links C, rechts E").first()).toBeVisible();
     await strike(50, 62);
@@ -207,4 +211,40 @@ test("Learn Pieces: a piece shows its source on request; imprint and privacy are
   await expect(page.getByRole("link", { name: "Impressum" })).toBeHidden();
   await page.getByRole("link", { name: "Zurück zum Weg" }).click();
   await expect(page.getByRole("link", { name: "Impressum" })).toBeVisible();
+});
+
+test("Practise a Piece: a clean round leads on to the next passage without a touch", async ({ page }) => {
+  await practise(page, "Tasten am Bildschirm", "linke Hand");
+  await press(page, "tiefes C", "tiefes G");
+  await expect(page.getByText("Ohne Hänger").first()).toBeVisible();
+  await expect(page.getByText("Takte 3 bis 4, linke Hand")).toBeVisible();
+  await expect(page.getByText("Fang an: C").first()).toBeVisible();
+});
+
+test("Practise a Piece: after a slip the same passage comes again, unless the learner pauses", async ({ page }) => {
+  await practise(page, "Tasten am Bildschirm", "linke Hand");
+  await press(page, "tiefes D", "tiefes C", "tiefes G");
+  await expect(page.getByText("Gleich noch einmal").first()).toBeVisible();
+  await expect(page.getByText("Fang an: C").first()).toBeVisible();
+  await expect(page.getByText("Takte 1 bis 2, linke Hand")).toBeVisible();
+  await press(page, "tiefes D", "tiefes C", "tiefes G");
+  await page.getByRole("button", { name: "Anhalten" }).click();
+  await page.waitForTimeout(3500);
+  await expect(page.getByRole("button", { name: "Noch einmal" })).toBeVisible();
+});
+
+test("Practise a Piece: at the piano, who plays on starts the next passage at once", async ({ page }) => {
+  const strike = await pianoInTheRoom(page);
+  await practise(page, "Klavier, das Mikrofon", "linke Hand");
+  await expect(page.getByText("Fang an: C").first()).toBeVisible();
+  await strike(48);
+  await expect(page.getByText("Weiter: G").first()).toBeVisible();
+  await page.waitForTimeout(800);
+  await strike(55);
+  await expect(page.getByText("Oder spiel einfach los")).toBeVisible();
+  await page.waitForTimeout(1000);
+  await strike(48);
+  // sooner than the pause would end by itself, and the note that started the passage counts
+  await expect(page.getByText("Weiter: G").first()).toBeVisible({ timeout: 1200 });
+  await expect(page.getByText("Takte 3 bis 4, linke Hand")).toBeVisible();
 });
