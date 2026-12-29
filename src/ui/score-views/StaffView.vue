@@ -16,7 +16,7 @@ let stopWatching = () => {};
 const hands = computed(() =>
   (["R", "L"] as const).filter((hand) => props.moments.some(({ notes }) => notes.some((note) => note.hand === hand))),
 );
-const page = computed(() => pageOf(props.moments, props.current, width.value));
+const page = computed(() => pageOf(props.moments, width.value));
 
 const SCALE = 1.25;
 
@@ -50,6 +50,7 @@ function draw() {
       return [{ moment: props.moments.findIndex((each) => each.start === note.start), voice, element }];
     });
   });
+  for (const line of box.value.querySelectorAll<SVGElement>(".abcjs-staff-wrapper")) line.dataset["line"] = "";
   if (props.aids.bars) underline();
   mark();
 }

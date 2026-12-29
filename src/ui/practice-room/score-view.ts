@@ -2,7 +2,8 @@
 // props. For each note of the bars they show, they draw one element with these attributes:
 //   data-moment  the index of its moment
 //   data-state   "past", "now" or "next"
-// They always show the bar of the current moment; without one, they show the whole passage.
+// They show the whole passage, line below line. Each line, with both hands, is one element with the attribute data-line,
+// so that the Practice Room can slide the current one into view.
 import type { Aids } from "../../core/progress/index.ts";
 import type { Moment, Score } from "../../core/score/index.ts";
 

@@ -22,7 +22,7 @@ const TOP = 20;
 
 const lines = computed(() => {
   const all = props.moments;
-  const page = pageOf(all, props.current, width.value);
+  const page = pageOf(all, width.value);
   if (!page) return [];
   const notes = all.flatMap((moment, index) => moment.notes.map((note) => ({ note, index, bar: moment.bar })));
   // each hand has its own band, so that the space between the hands does not matter
@@ -67,7 +67,7 @@ const lines = computed(() => {
 
 <template>
   <div ref="box" aria-hidden="true">
-    <svg v-for="line in lines" :key="line.first" :width="width" :height="line.height" class="line">
+    <svg v-for="line in lines" :key="line.first" data-line :width="width" :height="line.height" class="line">
       <line v-for="x in line.rules" :key="x" :x1="x" :x2="x" y1="4" :y2="line.height - 4" class="rule" />
       <g v-for="shape in line.shapes" :key="shape.id" :data-moment="shape.moment" :data-state="shape.state">
         <rect :x="shape.x" :y="shape.y" :width="shape.width" :height="BAR" rx="4" :fill="shape.fill" />

@@ -1194,8 +1194,8 @@ path: src/ui/practice-room/keyboard.ts
 
 #### Show a Passage
 
-Asks a view to show the bars of the current moment with the chosen aids, and to mark each note as past, now or next.
-Before playing there is no current moment: then it shows all bars of the passage and marks none.
+Asks a view to show all bars of the passage, line below line, with the chosen aids, and to mark each note as past, now or
+next. Before playing nothing is marked. It names each line, so that the room can slide the current one to the top.
 
 ```arc42
 :::interface
