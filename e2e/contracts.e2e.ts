@@ -320,11 +320,14 @@ for (const [place, width, height] of [
           line.bottom - frame.bottom,
           frame.bottom - keys.top,
           keys.bottom - innerHeight,
-          19 - keys.height,
+          23 - keys.height,
         ]
           .map(Math.round)
           .filter((pixels) => pixels > 0);
       });
+    // however low the keys are, their names stay readable below the black ones
+    const name = page.locator(".screen-keys").getByText("G", { exact: true }).first();
+    await expect(name).toBeInViewport({ ratio: 1 });
     for (let i = 0; i < 29; i++) {
       await expect.poll(hidden, `moment ${i}`).toEqual([]);
       await page.getByRole("button", { name: "Überspringen" }).click();

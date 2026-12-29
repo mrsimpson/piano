@@ -99,10 +99,18 @@ function click(event: MouseEvent, key: number) {
 
 @container (height < 3.5rem) {
   .key {
-    padding: 0;
+    padding: 0 0 1px;
+    font-size: 0.75rem;
+    line-height: 1;
   }
 
-  .key span {
+  /* leaves room for the names below */
+  .black {
+    height: 38%;
+  }
+
+  .finger,
+  .dot {
     display: none;
   }
 }

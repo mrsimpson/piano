@@ -865,7 +865,7 @@ header p {
 /* at a real piano these keys only show where to play, so the notes may take their room */
 .listens .dock {
   flex-shrink: 1000;
-  min-height: 1.25rem;
+  min-height: 1.5rem;
 }
 
 /* the toast covers these; they keep their place */
