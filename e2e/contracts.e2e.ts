@@ -25,7 +25,7 @@ const levelOfBars1And2 = async (page: Page) => {
 
 test.describe("Hear Played Notes", () => {
   test("Screen Keys report each key once, by touch and by computer keyboard", async ({ page }) => {
-    await practise(page, "Auf dem Bildschirm");
+    await practise(page, "Am Bildschirm");
     await press(page, "D");
     await expect(page.getByText("Das war D. Gesucht: E").first()).toBeVisible();
     await press(page, "E");
@@ -82,7 +82,7 @@ test.describe("Hear Played Notes", () => {
     });
     await practise(page, "Am Klavier");
     await expect(page.getByRole("alert")).toBeVisible();
-    await page.getByRole("button", { name: "Auf dem Bildschirm" }).click();
+    await page.getByRole("button", { name: "Am Bildschirm" }).click();
     await expect(page.getByText("Fang an: E").first()).toBeVisible();
   });
 });
@@ -106,8 +106,10 @@ for (const [view, look] of [
     await chooseBars(page, "Das ganze Stück");
     await expect(notes).toHaveCount(39);
     await expect(page.locator('[data-state="next"]')).toHaveCount(39);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(page.getByRole("button", { name: "Am Klavier spielen" })).toBeInViewport({ ratio: 1 });
 
-    await practise(page, "Auf dem Bildschirm", "beide Hände", "Das ganze Stück");
+    await practise(page, "Am Bildschirm", "beide Hände", "Das ganze Stück");
     const wide = page.viewportSize()!.width > 560;
     // 30 notes of the right hand and 9 of the left
     await expect(notes).toHaveCount(wide ? 39 : 10);
@@ -124,7 +126,7 @@ for (const [view, look] of [
 }
 
 test("Remember Progress: a round is still there after a reload", async ({ page }) => {
-  await practise(page, "Auf dem Bildschirm");
+  await practise(page, "Am Bildschirm");
   await press(page, ...BARS_1_AND_2);
   await expect(page.getByText("Durchgespielt").or(page.getByText("Ohne Hänger")).first()).toBeVisible();
   await page.reload();
@@ -140,7 +142,7 @@ test("Remember Progress: without storage the app says so and goes on", async ({ 
   await page.goto("app/#weg");
   await page.getByLabel("Nur Noten").check();
   await expect(page.getByRole("alert")).toContainText("speichert den Lernstand nicht");
-  await practise(page, "Auf dem Bildschirm");
+  await practise(page, "Am Bildschirm");
   await expect(page.getByText("Fang an: E").first()).toBeVisible();
 });
 
@@ -148,7 +150,7 @@ test("Take Progress Along: a file moves progress to another device after the lea
   page,
   browser,
 }) => {
-  await practise(page, "Auf dem Bildschirm");
+  await practise(page, "Am Bildschirm");
   await press(page, ...BARS_1_AND_2);
   await expect(page.getByRole("button", { name: "Noch einmal" })).toBeVisible();
   await page.goto("app/#weg");
@@ -177,7 +179,7 @@ test("Take Progress Along: a file moves progress to another device after the lea
 });
 
 test("Sound Notes in Time: the app plays a passage and hands back", async ({ page }) => {
-  await practise(page, "Auf dem Bildschirm");
+  await practise(page, "Am Bildschirm");
   await page.getByRole("button", { name: "Vorspielen" }).click();
   await expect(page.locator('[data-state="now"]')).toHaveAttribute("data-moment", "2");
   await page.getByRole("button", { name: "Anhalten" }).click();
