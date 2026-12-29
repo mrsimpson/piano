@@ -27,6 +27,10 @@ export interface Practice {
   heard: readonly number[];
   /** The last try was not right: the wrong key, or "unsure" if the instrument cannot name it. */
   slip: number | "unsure" | null;
+  /** While one hand was not heard, the sounding note came again: a new try, or the learner plays on. */
+  again: boolean;
+  /** The last notes together were passed although one was not heard. */
+  passed: boolean;
   /** When the last moment was complete, in milliseconds of the instrument's clock. */
   lastAt: number | null;
   /** Per finished moment: the pause before it in milliseconds per beat; null for the first and for skipped ones. */
@@ -54,6 +58,8 @@ const FRESH = {
   index: 0,
   heard: [],
   slip: null,
+  again: false,
+  passed: false,
   lastAt: null,
   pauses: [],
   misses: [],
@@ -99,9 +105,34 @@ export function stepPractice(state: Practice, input: Input): Practice {
     const strengths = new Map(value["strengths"] as [number, number][]);
     // keys that already sounded may ring on and be the strongest
     const found = confirmed(strengths, [...missing, ...state.heard]).filter((key) => missing.includes(key));
-    return found.length > 0 ? take(state, moments, found, value["at"]) : { ...state, slip: "unsure" };
+    if (found.length > 0) return take(state, moments, found, value["at"]);
+    return playsOn(state, moments, strengths, input) ?? { ...state, slip: "unsure" };
   }
   return state;
+}
+
+/**
+ * An instrument may miss one of several notes. A learner who then plays on is not held up: if one hand was heard and now the
+ * next note comes, the missing one is passed. Only once in a row, so that nobody plays a piece with one hand left out.
+ */
+function playsOn(
+  state: Practice,
+  moments: readonly Moment[],
+  strengths: ReadonlyMap<number, number>,
+  input: Input,
+): Practice | undefined {
+  if (state.heard.length === 0 || state.passed) return undefined;
+  const isNow = (index: number) => {
+    const keys = moments[index]?.notes.map((note) => note.key) ?? [];
+    return confirmed(strengths, keys).some((key) => !state.heard.includes(key));
+  };
+  const ahead = isNow(state.index + 1) ? 1 : state.again && isNow(state.index + 2) ? 2 : 0;
+  if (ahead > 0) {
+    let now: Practice = { ...state, passed: true };
+    for (let i = 0; i < ahead; i++) now = next(now, moments, { pause: null, at: null });
+    return stepPractice(now, input);
+  }
+  return confirmed(strengths, state.heard).length > 0 ? { ...state, slip: "unsure", again: true } : undefined;
 }
 
 const stop = (state: Practice): Practice => ({ ...state, phase: "choose", ...FRESH });
@@ -118,7 +149,8 @@ function take(state: Practice, moments: readonly Moment[], keys: readonly number
   const heard = [...state.heard, ...keys];
   const moment = moments[state.index]!;
   if (moment.notes.some((note) => !heard.includes(note.key))) return { ...state, heard, slip: null };
-  return next(state, moments, { pause: pauseBefore(state, moments, at), at });
+  const passed = state.passed && moment.notes.length === 1;
+  return next({ ...state, passed }, moments, { pause: pauseBefore(state, moments, at), at });
 }
 
 function pauseBefore(state: Practice, moments: readonly Moment[], at: number): number | null {
@@ -138,6 +170,7 @@ function next(
     index: state.index + 1,
     heard: [],
     slip: null,
+    again: false,
     lastAt: at,
     pauses: [...state.pauses, pause],
     skipped,

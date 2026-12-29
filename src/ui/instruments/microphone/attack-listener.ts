@@ -6,9 +6,10 @@ const WINDOW = 4096;
 const HOP_SECONDS = 0.01;
 /** The hammer's noise right after the attack is left out. */
 const SETTLE_SECONDS = 0.03;
-/** Fingers that land a little later belong to the same attack. */
-const REST_SECONDS = 0.3;
-const RISE = 1.3;
+/** Fingers that land a little later belong to the same attack. Later than this, the window above would miss them. */
+const REST_SECONDS = 0.14;
+/** A ringing note only gets quieter. A soft second hand adds little to a loud first one. */
+const RISE = 1.12;
 /** Over the median of the quiet room: a short noise while the room is measured does not raise it. */
 const ABOVE_NOISE = 4;
 const LEAST_LEVEL = 0.0005;
@@ -23,7 +24,8 @@ export class AttackListener {
   #hop: number;
   #levels: number[] = [];
   #noise = LEAST_LEVEL;
-  #attack: number | undefined;
+  /** Noticed, but not answered yet. A second hand may follow before the first answer. */
+  readonly #attacks: number[] = [];
   #restUntil = 0;
   #find: ReturnType<typeof noteFinder>;
 
@@ -87,22 +89,25 @@ export class AttackListener {
     const level = Math.sqrt(energy / this.#hop);
     const recent = Math.max(...this.#levels.slice(-6), 0);
     this.#levels.push(level);
-    if (this.#attack !== undefined || from < this.#restUntil || from < WINDOW) return;
-    if (level > RISE * recent && level > ABOVE_NOISE * this.#noise) this.#attack = from;
+    if (from < this.#restUntil || from < WINDOW) return;
+    if (level > RISE * recent && level > ABOVE_NOISE * this.#noise) {
+      this.#attacks.push(from);
+      this.#restUntil = from + REST_SECONDS * this.sampleRate;
+    }
   }
 
   #answer(): Heard | undefined {
-    if (this.#attack === undefined) return undefined;
-    const from = this.#attack + Math.round(SETTLE_SECONDS * this.sampleRate);
+    const attack = this.#attacks[0];
+    if (attack === undefined) return undefined;
+    const from = attack + Math.round(SETTLE_SECONDS * this.sampleRate);
     if (this.#length < from + WINDOW) return undefined;
     const began = performance.now();
-    const beforeEnd = this.#attack - this.#hop;
+    this.#attacks.shift();
+    const beforeEnd = attack - this.#hop;
     const before = new Float32Array(WINDOW);
     before.set(this.#slice(Math.max(0, beforeEnd - WINDOW), beforeEnd));
     const strengths = [...this.#find(before, this.#slice(from, from + WINDOW))];
-    const ms = (1000 * (this.#length - this.#attack)) / this.sampleRate + performance.now() - began;
-    this.#restUntil = this.#attack + REST_SECONDS * this.sampleRate;
-    this.#attack = undefined;
+    const ms = (1000 * (this.#length - attack)) / this.sampleRate + performance.now() - began;
     return { strengths, ms: Math.round(ms) };
   }
 }

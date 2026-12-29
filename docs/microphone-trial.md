@@ -114,6 +114,28 @@ listener and the practice logic. Right hand and left hand: every note confirmed.
 while the lower C sounds on, the new C partly cancels out and only its octave is heard. **Change:** the strongest note now counts for the asked
 key with the same name. So the app accepts a right note in a wrong octave.
 
+### Both hands, played like a human
+
+2026-12-29. A learner reported that with both hands the bass and the melody above it were often not recognised. The computer's Ode
+had been too perfect: both hands together and equally loud. So the Ode was mixed again in 17 ways: hands up to 0.25 s apart, bass or
+melody softer, low notes weakened as by a phone, an echoing room, and all of that together. Four rounds each, 2652 notes.
+
+| | Before | After |
+| --- | --- | --- |
+| Notes not confirmed at the first try | 100 | 3 |
+| Rounds that got stuck if the learner played on | 32 of 68 | 1 of 68 |
+| Left hand left out: bass wrongly confirmed | 12 of 36 moments | 12 of 36 moments |
+| Real recording: moments confirmed, false alarms | 26 of 28, 0 of 300 | 26 of 28, 0 of 300 |
+
+Three causes, three **changes**:
+
+- A second hand 0.14 to 0.3 s after the first was ignored. Now it counts as an attack of its own, and a smaller rise is enough.
+- A soft low note was dropped because its fundamental was too weak. Now the second and third partial together also prove it.
+- One missed note stopped everything after it. Now the app goes on if the learner does, but only once in a row.
+
+The wrongly confirmed bass is the known weakness with octaves: low C under middle C. The numbers were chosen with these mixtures, so a real
+piano will do worse.
+
 ## If it fails
 The operator decides. Options: hear only the melody hand while the other plays silently along; ask for a MIDI keyboard for two hands;
 or offer the microphone as a rough check without judging single notes.
