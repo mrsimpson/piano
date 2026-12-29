@@ -11,8 +11,6 @@ const props = defineProps<{
   t: (key: string, values?: Record<string, string | number>) => string;
   progress: Progress;
   today: number;
-  /** The browser refused to keep progress. */
-  forgets: boolean;
 }>();
 const emit = defineEmits<{ aids: [aids: Aids]; progress: [progress: Progress] }>();
 
@@ -65,13 +63,11 @@ function entryOf(piece: Piece) {
       <p>{{ first ? t("goOnHere") : t("startHere") }}</p>
       <h2>{{ current.title }}</h2>
       <p>{{ current.passage }}</p>
-      <a :href="`#${current.id}`">{{ t("goOn") }}</a>
+      <a :href="`#${current.id}`">{{ t(first ? "goOn" : "goThere") }}</a>
     </article>
-    <p v-if="forgets" role="alert">{{ t("forgets") }}</p>
 
-    <h2>{{ t("stagesTitle") }}</h2>
     <section v-for="stage in stages" :key="stage.id" :aria-labelledby="stage.id">
-      <h3 :id="stage.id">{{ stage.title }}</h3>
+      <h2 :id="stage.id">{{ stage.title }}</h2>
       <ul>
         <li v-for="each in stage.entries" :key="each.id">
           <a :href="`#${each.id}`">
@@ -91,7 +87,6 @@ function entryOf(piece: Piece) {
 
     <details :open="progress.aids === undefined">
       <summary>{{ t("howToPlay") }}</summary>
-      <p>{{ t("howToPlayHint") }}</p>
       <label v-for="(given, name) in LOOKS" :key="name" :class="{ chosen: look === name }">
         <input
           type="radio"
@@ -99,18 +94,11 @@ function entryOf(piece: Piece) {
           :checked="look === name"
           @change="emit('aids', { ...DEFAULT_AIDS, ...given })"
         />
-        <span>
-          <strong>{{ t(`look-${name}`) }}</strong>
-          <span class="muted">{{ t(`look-${name}-hint`) }}</span>
-        </span>
+        {{ t(`look-${name}`) }}
       </label>
     </details>
     <TakeAlong :progress="progress" :t="t" :lang="lang" @change="emit('progress', $event)" />
-    <p>
-      <a href="#akustik-test" class="plain">{{ t("title") }}</a>
-      <span class="muted">{{ t("testHint") }}</span>
-    </p>
-    <p class="muted">{{ t("playHint") }}</p>
+    <a href="#akustik-test" class="plain">{{ t("testLink") }}</a>
   </section>
 </template>
 
@@ -146,9 +134,9 @@ function entryOf(piece: Piece) {
   text-decoration: none;
 }
 
-h3 {
+section > h2 {
   margin: 1.25rem 0 0.25rem;
-  font-size: 1rem;
+  font-size: 1.125rem;
 }
 
 ul {
@@ -216,11 +204,6 @@ label.chosen {
   box-shadow: inset 0 0 0 1px var(--page-accent);
 }
 
-label strong,
-label .muted {
-  display: block;
-}
-
 .muted {
   color: var(--page-muted);
 }
@@ -229,7 +212,6 @@ label .muted {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  margin-right: 0.5rem;
   font-weight: 600;
 }
 </style>

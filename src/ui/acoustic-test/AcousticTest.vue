@@ -58,7 +58,7 @@ const instruction = computed(() => {
 
 const hint = computed(() => {
   if (moment.value?.part === "hold") return t("hintHold");
-  return t((moment.value?.keys.length ?? 0) > 1 ? "hintTogether" : "hintSingle");
+  return (moment.value?.keys.length ?? 0) > 1 ? t("hintTogether") : "";
 });
 
 async function begin() {
@@ -135,7 +135,6 @@ onUnmounted(() => ear.value?.close());
       <ul>
         <li>{{ t("introPlace") }}</li>
         <li>{{ t("introMiddle") }}</li>
-        <li>{{ t("introPicture") }}</li>
         <li>{{ t("introNames") }}</li>
         <li>{{ t("introPrivate") }}</li>
       </ul>

@@ -4,7 +4,7 @@
 archetype: interactive
 phase: code
 prePushFailures: 0
-failedChecks: { checks-pass: 9 }
+failedChecks: { checks-pass: 10 }
 ---
 
 # Plan: piano, first version

@@ -713,8 +713,8 @@ protocol: TypeScript module exports
 
 ### Tutor
 
-Answers the runtime: the address decides whether the learner sees the path, practises a piece or takes the acoustic
-test.
+Answers the runtime: the address decides whether the learner sees the path, practises a piece, chooses a song to play freely
+or takes the acoustic test. A chosen song comes as an input, since own songs have no address.
 
 ```arc42
 :::building-block
@@ -723,7 +723,7 @@ title: Tutor
 technology: TypeScript
 parent: bb-interactive-core
 path: src/core/index.ts
-requires: if-evaluate-run, if-judge-playing, if-provide-lessons
+requires: if-evaluate-run, if-judge-playing, if-provide-lessons, if-offer-songs, if-follow-learner
 :::
 ```
 
@@ -773,7 +773,8 @@ path: src/core/acoustic-test/index.ts
 
 ### Hearing
 
-Decides from the strengths of a sound which of the asked keys were played. Holds the only threshold.
+Decides from the strengths of a sound which of the asked keys were played. Holds the only threshold, and
+the range of keys the microphone can tell apart.
 
 ```arc42
 :::building-block
@@ -802,7 +803,7 @@ path: src/core/hearing/index.ts
 
 ### Score
 
-Owns the model of music that the other blocks share: notes, metre and sharps. Knows no file format, device or drawing library.
+Owns the model of music that the other blocks share: notes, metre, sharps and flats, and which name a black key has in a piece. Knows no file format, device or drawing library.
 
 ```arc42
 :::building-block
@@ -876,7 +877,7 @@ path: src/core/repertoire/index.ts
 ### Practice
 
 Leads through a passage. Waits until every note of a moment was played, in any order, and says per bar where the learner
-hesitated or missed. A stumble is a pause much longer than the learner's usual one in the same round.
+hesitated or missed. Is given the score, so it serves any piece. A stumble is a pause much longer than the learner's usual one in the same round.
 
 ```arc42
 :::building-block
@@ -885,7 +886,7 @@ title: Practice
 technology: TypeScript
 parent: bb-interactive-core
 path: src/core/practice
-requires: if-find-notes, if-provide-lessons, if-confirm-keys, if-interactive-data
+requires: if-find-notes, if-confirm-keys, if-interactive-data
 :::
 ```
 
@@ -907,7 +908,7 @@ path: src/core/practice/index.ts
 ### Progress
 
 Owns the observations the app keeps, per bar, hand and day, the passage last practised of each
-piece, and their file. Keeps them small enough for the browser. Never stores a verdict, so that the rules in
+piece, the learner's own songs, the half of the app used last, and their file. Keeps them small enough for the browser. Never stores a verdict, so that the rules in
 Review can change.
 
 ```arc42
@@ -917,7 +918,7 @@ title: Progress
 technology: TypeScript
 parent: bb-interactive-core
 path: src/core/progress
-requires: if-judge-playing, if-interactive-data
+requires: if-judge-playing, if-interactive-data, if-offer-songs
 :::
 ```
 
@@ -1011,6 +1012,97 @@ path: src/core/learning-path/index.ts
 :::
 ```
 
+### MusicXML
+
+Reads the notes of other programs into the shared model. It has its own small XML reader, because the import runs without a
+browser. What the app cannot show it simplifies and names: ornaments, long notes under others, further parts, uncommon rhythms.
+
+```arc42
+:::building-block
+id: bb-music-xml
+title: MusicXML
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/music-xml
+requires: if-build-score
+:::
+```
+
+#### Read MusicXML
+
+Returns the score and what was simplified, or why the text cannot be read. Writes repeats out, joins ties and finds the two
+hands.
+
+```arc42
+:::interface
+id: if-read-music-xml
+title: Read MusicXML
+provider: bb-music-xml
+protocol: TypeScript import
+path: src/core/music-xml/index.ts
+:::
+```
+
+### Library
+
+Offers the songs for playing freely: the learner's own, those that come with the app, and the pieces of the path. Keeps a song
+as short text, because the browser keeps little.
+
+```arc42
+:::building-block
+id: bb-library
+title: Library
+technology: TypeScript, JSON
+parent: bb-interactive-core
+path: src/core/library
+requires: if-provide-lessons, if-build-score, if-interactive-data
+:::
+```
+
+#### Offer Songs
+
+Returns the collections with their songs, and turns a song into its score and back. A damaged song gives none.
+
+```arc42
+:::interface
+id: if-offer-songs
+title: Offer Songs
+provider: bb-library
+protocol: TypeScript import
+path: src/core/library/index.ts
+:::
+```
+
+### Free Play
+
+Follows the learner through a whole song without holding them up: after a note left out it goes on at the next one, and a note
+the microphone cannot hear does not count. Judges and keeps nothing.
+
+```arc42
+:::building-block
+id: bb-free-play
+title: Free Play
+technology: TypeScript
+parent: bb-interactive-core
+path: src/core/free-play
+requires: if-judge-playing, if-confirm-keys, if-find-notes
+:::
+```
+
+#### Follow the Learner
+
+Takes a played key, the strengths of a sound or a tap on a note, and returns where the song is now.
+
+```arc42
+:::interface
+id: if-follow-learner
+title: Follow the Learner
+provider: bb-free-play
+protocol: TypeScript import
+path: src/core/free-play/index.ts
+:::
+```
+
 ```arc42
 :::diagram
 id: building-blocks-app-core
@@ -1031,6 +1123,9 @@ flowchart TB
         bb-progress["Progress"]
         bb-review["Review"]
         bb-learning-path["Learning Path"]
+        bb-music-xml["MusicXML"]
+        bb-library["Library"]
+        bb-free-play["Free Play"]
     end
     bb-tutor -->|"if-evaluate-run"| bb-acoustic-test-logic
     bb-tutor -->|"if-judge-playing"| bb-practice
@@ -1038,7 +1133,6 @@ flowchart TB
     bb-acoustic-test-logic -->|"if-confirm-keys"| bb-hearing
     bb-repertoire -->|"if-find-notes"| bb-score
     bb-practice -->|"if-find-notes"| bb-score
-    bb-practice -->|"if-provide-lessons"| bb-repertoire
     bb-practice -->|"if-confirm-keys"| bb-hearing
     bb-progress -->|"if-judge-playing"| bb-practice
     bb-review -->|"if-record-rounds"| bb-progress
@@ -1049,6 +1143,15 @@ flowchart TB
     bb-learning-path -->|"if-record-rounds"| bb-progress
     bb-learning-path -->|"if-provide-lessons"| bb-repertoire
     bb-learning-path -->|"if-judge-playing"| bb-practice
+    bb-tutor -->|"if-offer-songs"| bb-library
+    bb-tutor -->|"if-follow-learner"| bb-free-play
+    bb-music-xml -->|"if-build-score"| bb-score
+    bb-library -->|"if-provide-lessons"| bb-repertoire
+    bb-library -->|"if-build-score"| bb-score
+    bb-free-play -->|"if-judge-playing"| bb-practice
+    bb-free-play -->|"if-confirm-keys"| bb-hearing
+    bb-free-play -->|"if-find-notes"| bb-score
+    bb-progress -->|"if-offer-songs"| bb-library
 ```
 
 <!-- app: end core -->
@@ -1094,7 +1197,8 @@ keeps this model and the imports in the code the same. What comes later is in th
 ### App
 
 Puts the parts together: creates instrument, keyboard, view, sound and store and hands them over. Keeps the progress of
-a finished round, and per piece the hand and bars chosen last.
+a finished round, and per piece the hand and bars chosen last. Opens in the half of the app used last, and makes an open song
+a step in the browser's history.
 
 ```arc42
 :::building-block
@@ -1103,7 +1207,7 @@ title: App
 technology: Vue
 parent: bb-interactive-ui
 path: src/ui/App.vue
-requires: if-host-logic, if-record-rounds, if-suggest-passage, if-provide-lessons, if-messages, if-show-test, if-show-path, if-practise-piece, if-create-microphone, if-press-keys, if-choose-view, if-start-sound, if-remember-progress
+requires: if-host-logic, if-record-rounds, if-suggest-passage, if-provide-lessons, if-messages, if-show-test, if-show-path, if-practise-piece, if-create-microphone, if-press-keys, if-choose-view, if-start-sound, if-remember-progress, if-offer-songs, if-switch-modes, if-show-songs, if-read-note-files, if-play-freely, if-preview-notes
 :::
 ```
 
@@ -1140,7 +1244,7 @@ path: src/ui/path/PathPage.vue
 ### Practice Room
 
 Runs the practice of a piece: choosing a passage, playing it, and what came out. After a round it goes on by itself: to the
-passage that Learning Path names if it went well, else to the same one. On request it records the playing. Defines what it needs from instrument,
+passage that Learning Path names if it went well, else to the same one. On request it records the playing. A second room plays whole songs freely. Defines what it needs from instrument,
 keyboard, view and sound.
 
 ```arc42
@@ -1150,7 +1254,7 @@ title: Practice Room
 technology: Vue
 parent: bb-interactive-ui
 path: src/ui/practice-room
-requires: if-judge-playing, if-record-rounds, if-provide-lessons, if-assess-progress, if-find-notes, if-a11y, if-suggest-passage, if-save-file
+requires: if-judge-playing, if-record-rounds, if-provide-lessons, if-assess-progress, if-find-notes, if-a11y, if-suggest-passage, if-save-file, if-follow-learner
 :::
 ```
 
@@ -1165,6 +1269,34 @@ title: Practise a Piece
 provider: bb-practice-room
 protocol: Vue
 path: src/ui/practice-room/PracticeRoom.vue
+:::
+```
+
+#### Play Freely
+
+Plays a whole song with the same instrument, keyboard, view and sound; or the app plays it, at the chosen tempo.
+
+```arc42
+:::interface
+id: if-play-freely
+title: Play Freely
+provider: bb-practice-room
+protocol: Vue
+path: src/ui/practice-room/FreeRoom.vue
+:::
+```
+
+#### Preview Notes
+
+Shows the first bars of a score.
+
+```arc42
+:::interface
+id: if-preview-notes
+title: Preview Notes
+provider: bb-practice-room
+protocol: Vue
+path: src/ui/practice-room/NotesPreview.vue
 :::
 ```
 
@@ -1331,7 +1463,7 @@ path: src/ui/instruments/screen-keys/ScreenKeys.vue
 ### Score Views
 
 Adapters: the Staff View draws staves with abcjs, the Bar View draws bars whose length is their duration.
-Bars with many short notes get more room.
+Bars with many short notes get more room. Notes longer than one sign or bar are tied.
 
 ```arc42
 :::building-block
@@ -1444,6 +1576,108 @@ path: src/ui/file-saver/index.ts
 :::
 ```
 
+### Mode Switch
+
+Switches between learning and playing freely.
+
+```arc42
+:::building-block
+id: bb-mode-switch
+title: Mode Switch
+technology: Vue
+parent: bb-interactive-ui
+path: src/ui/mode-switch
+requires: if-record-rounds
+:::
+```
+
+#### Switch Modes
+
+Shows both halves of the app and which one is open.
+
+```arc42
+:::interface
+id: if-switch-modes
+title: Switch Modes
+provider: bb-mode-switch
+protocol: Vue
+path: src/ui/mode-switch/ModeSwitch.vue
+:::
+```
+
+### Library Page
+
+Lists the songs by collection. Loads the learner's own notes, shows their first bars before it keeps them, and lets the
+learner rename or delete them.
+
+```arc42
+:::building-block
+id: bb-library-page
+title: Library Page
+technology: Vue
+parent: bb-interactive-ui
+path: src/ui/library
+requires: if-offer-songs, if-read-music-xml, if-record-rounds, if-find-notes, if-a11y
+:::
+```
+
+#### Show the Songs
+
+Shows the songs and reports the one to play, and the progress with changed own songs.
+
+```arc42
+:::interface
+id: if-show-songs
+title: Show the Songs
+provider: bb-library-page
+protocol: Vue
+path: src/ui/library/LibraryPage.vue
+:::
+```
+
+#### Load Notes
+
+Asks an adapter to read a file the learner chose, or to say why it cannot.
+
+```arc42
+:::interface
+id: if-load-notes
+title: Load Notes
+provider: bb-library-page
+protocol: TypeScript
+path: src/ui/library/read-notes.ts
+:::
+```
+
+### Note Files
+
+Adapter: opens MusicXML files, plain or packed. Unpacks with the means of the browser; nothing leaves the device.
+
+```arc42
+:::building-block
+id: bb-note-files
+title: Note Files
+technology: TypeScript
+parent: bb-interactive-ui
+path: src/ui/note-files
+requires: if-load-notes, if-read-music-xml
+:::
+```
+
+#### Read Note Files
+
+The reader as a function.
+
+```arc42
+:::interface
+id: if-read-note-files
+title: Read Note Files
+provider: bb-note-files
+protocol: TypeScript import
+path: src/ui/note-files/index.ts
+:::
+```
+
 ```arc42
 :::diagram
 id: building-blocks-app-ui
@@ -1465,6 +1699,9 @@ flowchart TB
         bb-sound["Sound"]
         bb-progress-store["Progress Store"]
         bb-file-saver["File Saver"]
+        bb-mode-switch["Mode Switch"]
+        bb-library-page["Library Page"]
+        bb-note-files["Note Files"]
     end
     bb-app -->|"if-show-test"| bb-acoustic-test-view
     bb-app -->|"if-show-path"| bb-path-page
@@ -1482,6 +1719,12 @@ flowchart TB
     bb-path-page -->|"if-save-file"| bb-file-saver
     bb-practice-room -->|"if-save-file"| bb-file-saver
     bb-acoustic-test-view -->|"if-save-file"| bb-file-saver
+    bb-app -->|"if-play-freely"| bb-practice-room
+    bb-app -->|"if-preview-notes"| bb-practice-room
+    bb-app -->|"if-switch-modes"| bb-mode-switch
+    bb-app -->|"if-show-songs"| bb-library-page
+    bb-app -->|"if-read-note-files"| bb-note-files
+    bb-note-files -->|"if-load-notes"| bb-library-page
 ```
 
 <!-- app: end ui -->
@@ -1580,7 +1823,7 @@ protocol: YAML, JSON Schema
 
 Turns the files of a piece in `src/data/pieces/` into checked data before the build. Takes its title, stage and place in
 the order from the path in `src/app.yaml`. Never runs in the browser. Knows each
-notation through an adapter.
+notation through an adapter. Packs the songs in `src/data/songs/` for the library as well.
 
 ```arc42
 :::ignore H022 a tool for whoever adds a piece; learners never meet it
@@ -1590,13 +1833,13 @@ id: bb-score-import
 title: Score Import
 technology: TypeScript, Node, abcjs
 path: src/score-import
-requires: if-build-score, if-provide-lessons
+requires: if-build-score, if-provide-lessons, if-confirm-keys, if-offer-songs, if-read-music-xml
 :::
 ```
 
 ### Import Pieces
 
-Checks and imports all pieces. Reports each problem in one line with its file, and then writes nothing.
+Checks and imports all pieces and songs. Reports each problem in one line with its file, and then writes nothing.
 
 ```arc42
 :::interface
@@ -1635,6 +1878,7 @@ flowchart TB
         bb-progress["Progress"]
         bb-score["Score"]
         bb-repertoire["Repertoire"]
+        bb-music-xml["MusicXML"]
     end
     bb-score-import["Score Import"]
     bb-app -->|"if-host-logic"| bb-tutor
@@ -1644,6 +1888,7 @@ flowchart TB
     bb-progress-store -->|"if-take-progress-along"| bb-progress
     bb-score-import -->|"if-build-score"| bb-score
     bb-score-import -->|"if-provide-lessons"| bb-repertoire
+    bb-score-import -->|"if-read-music-xml"| bb-music-xml
 ```
 
 <!-- app: end -->

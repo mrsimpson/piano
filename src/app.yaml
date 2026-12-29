@@ -11,19 +11,15 @@ description:
     every note. For everyone from about ten years who does not play the piano yet, adults included.
 howto:
   de: |
-    - Such dir ein Stück aus. Ganz am Anfang passt die „Ode an die Freude“.
-    - Du spielst erst rechts, dann links, dann mit beiden Händen. Die App merkt sich je Stück, wo du warst.
-    - Wähl eine kurze Stelle und lass dir Zeit. Die App geht erst weiter, wenn der richtige Ton kommt.
+    - **Lernen:** Die Stücke bauen aufeinander auf. Die App geht erst weiter, wenn der richtige Ton kommt.
+    - **Frei spielen:** Such dir ein Lied aus oder lade eigene Noten als MusicXML. Die Noten folgen dir.
     - Am besten spielst du auf einem Klavier. Das Mikrofon hört zu, der Klang bleibt auf deinem Gerät. Ohne Klavier
-      tippst du auf die Tasten am Bildschirm. Das wählst du beim Stück in den Einstellungen.
-    - Am Ende einer Runde siehst du, wo du gezögert hast.
+      tippst du auf die Tasten am Bildschirm; das wählst du in den Einstellungen.
   en: |
-    - Choose a piece. The "Ode to Joy" suits you if you are just starting.
-    - You play with your right hand, then with your left, then with both. The app remembers where you were in each piece.
-    - Choose a short passage and take your time. The app only moves on when the right note comes.
+    - **Learn:** Each piece builds on the ones before. The app only moves on when the right note comes.
+    - **Play freely:** Choose a song or load your own notes as MusicXML. The notes follow you.
     - It is best to play on a piano. The microphone listens, and the sound stays on your device. Without a piano you
-      tap the keys on the screen. You choose this in the settings of the piece.
-    - At the end of a round you see where you hesitated.
+      tap the keys on the screen; you choose this in the settings.
 competencies:
   - de: Ich kann das mittlere C auf dem Klavier finden.
     en: I can find middle C on the piano.
@@ -62,11 +58,18 @@ groups:
 routes:
   - id: weg
     title:
-      de: Dein Weg
-      en: Your path
+      de: Lernen
+      en: Learn
     description:
       de: Was als Nächstes dran ist
       en: What comes next
+  - id: frei
+    title:
+      de: Frei spielen
+      en: Play freely
+    description:
+      de: Lieder zum Spielen, auch eigene
+      en: Songs to play, your own too
   - id: ode-1
     group: stage-1
     title:

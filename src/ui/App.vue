@@ -3,6 +3,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { translator } from "@lernapps/tooling/i18n";
 import type { Input } from "@lernapps/app-templates/interactive";
+import type { Song } from "../core/library/index.ts";
 import type { State } from "../core/index.ts";
 import {
   addRound,
@@ -12,6 +13,7 @@ import {
   goOnAt,
   NO_PROGRESS,
   type Aids,
+  type Mode,
   type Place,
   type Progress,
 } from "../core/progress/index.ts";
@@ -20,9 +22,14 @@ import { pieceOf } from "../core/repertoire/index.ts";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import AcousticTest from "./acoustic-test/AcousticTest.vue";
+import LibraryPage from "./library/LibraryPage.vue";
+import ModeSwitch from "./mode-switch/ModeSwitch.vue";
+import { readNoteFile } from "./note-files/index.ts";
 import PathPage from "./path/PathPage.vue";
 import { createListeningPiano, createMicrophone } from "./instruments/microphone/index.ts";
 import ScreenKeys from "./instruments/screen-keys/ScreenKeys.vue";
+import FreeRoom from "./practice-room/FreeRoom.vue";
+import NotesPreview from "./practice-room/NotesPreview.vue";
 import PracticeRoom from "./practice-room/PracticeRoom.vue";
 import { createProgressStore } from "./progress-store/index.ts";
 import { viewFor } from "./score-views/index.ts";
@@ -49,8 +56,42 @@ onMounted(() => {
   progress.value = store.load();
   today.value = dayOf(new Date());
   chooseNext();
+  goBack = () => history.back();
+  noteSong = () => history.pushState(null, "");
+  addEventListener("popstate", leaveSong);
+  const { mode } = progress.value;
+  if (OVERVIEWS[props.state.view] && mode && mode !== OVERVIEWS[props.state.view]) location.replace(ROUTES[mode]);
+  else rememberMode();
 });
-onUnmounted(() => sound.close());
+onUnmounted(() => {
+  removeEventListener("popstate", leaveSong);
+  sound.close();
+});
+
+/** The app opens in the half used last, whatever page the learner put on the home screen. */
+const OVERVIEWS: Readonly<Partial<Record<State["view"], Mode>>> = { path: "learn", library: "free" };
+const ROUTES = { learn: "#weg", free: "#frei" } as const;
+function rememberMode() {
+  const mode = OVERVIEWS[props.state.view];
+  if (mode && mode !== progress.value.mode) keep({ ...progress.value, mode });
+}
+watch(() => props.state.view, rememberMode);
+
+/** An open song is a step in the browser's history, so that its back button leads to the list. */
+let goBack = () => {};
+let noteSong = () => {};
+const shelf = ref<string>();
+function openSong({ title, composer, music }: Song) {
+  noteSong();
+  emit("input", { kind: "action", name: "open", value: { title, composer, music } });
+}
+function leaveSong() {
+  if (props.state.view === "free-play") emit("input", { kind: "action", name: "close" });
+}
+function playFreely(input: Input) {
+  if (input.kind === "action" && input.name === "close") goBack();
+  else emit("input", input);
+}
 
 function keep(next: Progress) {
   progress.value = fitted(next);
@@ -118,16 +159,41 @@ watch(result, (bars) => {
     @place="setPlace"
     @records="setRecords"
   />
-  <PathPage
-    v-else
-    :lang="lang"
+  <FreeRoom
+    v-else-if="state.view === 'free-play'"
+    class="without-footer"
+    :state="state"
     :t="t"
-    :progress="progress"
-    :today="today"
-    :forgets="forgets"
+    :aids="aids"
+    :place="place"
+    :view="viewFor(aids)"
+    :keyboard="ScreenKeys"
+    :sound="sound"
+    :create-instrument="(options) => createListeningPiano(devices, options)"
+    @input="playFreely"
     @aids="setAids"
-    @progress="keep"
+    @place="setPlace"
   />
+  <template v-else>
+    <ModeSwitch :mode="state.view === 'library' ? 'free' : 'learn'" :t="t" />
+    <p v-if="forgets" role="alert">{{ t("forgets") }}</p>
+    <LibraryPage
+      v-if="state.view === 'library'"
+      :lang="lang"
+      :t="t"
+      :progress="progress"
+      :shelf="shelf"
+      :read-notes="readNoteFile"
+      @open="openSong"
+      @progress="keep"
+      @shelf="shelf = $event"
+    >
+      <template #notes="{ score }">
+        <NotesPreview :score="score" :aids="aids" :view="viewFor(aids)" :t="t" />
+      </template>
+    </LibraryPage>
+    <PathPage v-else :lang="lang" :t="t" :progress="progress" :today="today" @aids="setAids" @progress="keep" />
+  </template>
 </template>
 
 <style>

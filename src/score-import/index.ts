@@ -1,21 +1,20 @@
-// Checks the pieces in src/data/pieces and writes them to src/data/repertoire.json. Run it after changing a piece:
+// Checks the pieces in src/data/pieces and the songs in src/data/songs, and writes them to src/data/repertoire.json and
+// src/data/songs.json. Run it after changing one of them:
 //   node src/score-import/index.ts
 /// <reference types="node" />
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { parse } from "yaml";
+import { isAudible } from "../core/hearing/index.ts";
 import { barOf, buildScore, notesOf } from "../core/score/index.ts";
 import type { Lesson, Piece, Text } from "../core/repertoire/index.ts";
+import { importSongs, SONGS_TARGET } from "./songs.ts";
 import { READERS } from "./notation-readers.ts";
 
 const DATA = join(import.meta.dirname, "../data");
 /** The path: order, titles and stages of the pieces. */
 const PATH = join(DATA, "../app.yaml");
 export const TARGET = join(DATA, "repertoire.json");
-
-/** The range the microphone can tell apart, from A2 to C6. */
-const LOWEST = 45;
-const HIGHEST = 84;
 
 /** All pieces, or an error with one line per problem. */
 export function importPieces(folder = join(DATA, "pieces")): string {
@@ -51,8 +50,7 @@ export function importPieces(folder = join(DATA, "pieces")): string {
     if (!raw.source) problems.push(`${id}.yaml: the source is missing`);
     if (found.length > 0) continue;
     for (const { key, hand, start } of score.notes) {
-      if (key < LOWEST || key > HIGHEST)
-        problems.push(`${file}: ${hand}, bar ${barOf(score, start)}: beyond the keys the app hears`);
+      if (!isAudible(key)) problems.push(`${file}: ${hand}, bar ${barOf(score, start)}: beyond the keys the app hears`);
     }
     for (const [from, to] of sections) {
       const silent = (["R", "L"] as const).filter((hand) => notesOf(score, { hands: [hand], from, to }).length === 0);
@@ -85,4 +83,7 @@ export function importPieces(folder = join(DATA, "pieces")): string {
   return `${JSON.stringify(pieces, null, 2)}\n`;
 }
 
-if (process.argv[1] === import.meta.filename) writeFileSync(TARGET, importPieces());
+if (process.argv[1] === import.meta.filename) {
+  writeFileSync(TARGET, importPieces());
+  writeFileSync(SONGS_TARGET, importSongs());
+}

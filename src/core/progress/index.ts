@@ -1,6 +1,7 @@
 // What the app keeps: observations with their day, never a verdict. Format: docs/content-format.md.
 import { pack, unpack, type FileProblem } from "./file.ts";
 import rules from "../../data/learning-rules.json" with { type: "json" };
+import { toScore, type OwnSong, type Song } from "../library/index.ts";
 import type { BarResult, Part } from "../practice/index.ts";
 
 /** One day of practice of a bar. `tempo` is 0 while the app waits for the learner. */
@@ -26,6 +27,10 @@ export interface Aids {
 export const PLACES = ["piano", "screen"] as const;
 export type Place = (typeof PLACES)[number];
 
+/** The two halves of the app: the path of pieces, and playing freely. */
+export const MODES = ["learn", "free"] as const;
+export type Mode = (typeof MODES)[number];
+
 type Bars = Readonly<Record<string, readonly Day[]>>;
 
 export interface Last {
@@ -42,6 +47,10 @@ export interface Progress {
   place?: Place;
   /** Whether to keep a recording that the learner can save. Missing until the learner changed it: no. */
   records?: boolean;
+  /** Where the app opens. Missing until the learner played freely: the path. */
+  mode?: Mode;
+  /** The songs the learner loaded, in the order they came. */
+  songs?: readonly OwnSong[];
   /** Per piece the passage to go on with. The piece practised last stands last. */
   last?: Readonly<Record<string, Last>>;
   scores: Readonly<Record<string, Readonly<Partial<Record<Part, Bars>>>>>;
@@ -92,12 +101,35 @@ export function goOnAt(progress: Progress, piece: string, { part, from, to }: La
 /** The piece practised last. */
 export const lastPiece = (progress: Progress): string | undefined => Object.keys(progress.last ?? {}).at(-1);
 
+/** The learner's own songs may take this many characters, so that there is always room to learn. */
+const MOST_FOR_SONGS = 20_000;
+
+/** Adds a song at the front, or returns nothing if there is no room for it. */
+export function addSong(progress: Progress, song: Song): Progress | undefined {
+  const songs = progress.songs ?? [];
+  const id = String(1 + Math.max(0, ...songs.map((each) => Number(each.id) || 0)));
+  const all = [{ ...song, id }, ...songs];
+  return JSON.stringify(all).length <= MOST_FOR_SONGS ? { ...progress, songs: all } : undefined;
+}
+export const renameSong = (progress: Progress, id: string, title: string): Progress => ({
+  ...progress,
+  songs: (progress.songs ?? []).map((song) => (song.id === id ? { ...song, title } : song)),
+});
+export const removeSong = (progress: Progress, id: string): Progress => ({
+  ...progress,
+  songs: (progress.songs ?? []).filter((song) => song.id !== id),
+});
+
 /** Brings two devices together. Settings of `mine` win. */
 export function merge(mine: Progress, theirs: Progress): Progress {
   let merged: Progress = { ...theirs, ...mine };
   if (theirs.last) {
     merged = { ...merged, last: theirs.last };
     for (const [piece, last] of Object.entries(mine.last ?? {})) merged = goOnAt(merged, piece, last);
+  }
+  for (const { id: _, ...song } of (mine.songs && theirs.songs?.toReversed()) || []) {
+    const isKnown = merged.songs?.some((each) => each.title === song.title && each.music === song.music);
+    if (!isKnown) merged = addSong(merged, song) ?? merged;
   }
   for (const [piece, parts] of Object.entries(theirs.scores)) {
     for (const [part, theirBars] of Object.entries(parts) as [Part, Bars][]) {
@@ -112,16 +144,18 @@ export function merge(mine: Progress, theirs: Progress): Progress {
 /** The platform keeps 100 kB, at two bytes per character. */
 const MOST_CHARACTERS = 45_000;
 
-/** Makes progress fit into the browser: the pieces not practised for longest keep only their last two days per bar. */
+/** Makes progress fit into the browser: the pieces not practised for longest keep only their last two days per bar, at last one. */
 export function fitted(progress: Progress): Progress {
   const recent = Object.keys(progress.last ?? {});
   const oldestFirst = Object.keys(progress.scores).toSorted((a, b) => recent.indexOf(a) - recent.indexOf(b));
   let smaller = progress;
-  for (const piece of oldestFirst) {
-    if (JSON.stringify(smaller).length <= MOST_CHARACTERS) break;
-    for (const [part, bars] of Object.entries(smaller.scores[piece] ?? {}) as [Part, Bars][]) {
-      const fewer = Object.entries(bars).map(([bar, days]) => [bar, days.slice(-2)]);
-      smaller = withBars(smaller, piece, part, Object.fromEntries(fewer) as Bars);
+  for (const kept of [2, 1]) {
+    for (const piece of oldestFirst) {
+      if (JSON.stringify(smaller).length <= MOST_CHARACTERS) return smaller;
+      for (const [part, bars] of Object.entries(smaller.scores[piece] ?? {}) as [Part, Bars][]) {
+        const fewer = Object.entries(bars).map(([bar, days]) => [bar, days.slice(-kept)]);
+        smaller = withBars(smaller, piece, part, Object.fromEntries(fewer) as Bars);
+      }
     }
   }
   return smaller;
@@ -149,6 +183,10 @@ const isLast = (value: unknown): boolean =>
   isRecord(value) &&
   ["R", "L", "B"].includes(value["part"] as string) &&
   [value["from"], value["to"]].every((bar) => Number.isInteger(bar) && (bar as number) >= 1);
+const isSong = (value: unknown): boolean =>
+  isRecord(value) &&
+  [value["id"], value["title"], value["composer"], value["music"]].every((each) => typeof each === "string") &&
+  toScore(value as unknown as Song) !== undefined;
 const isAids = (value: unknown): boolean =>
   isRecord(value) && Object.keys(DEFAULT_AIDS).every((name) => typeof value[name] === "boolean");
 
@@ -171,6 +209,8 @@ export function isProgress(value: unknown): value is Progress {
   if (value["last"] !== undefined && !(isRecord(value["last"]) && Object.values(value["last"]).every(isLast)))
     return false;
   if (value["records"] !== undefined && typeof value["records"] !== "boolean") return false;
+  if (value["songs"] !== undefined && !(Array.isArray(value["songs"]) && value["songs"].every(isSong))) return false;
+  if (value["mode"] !== undefined && !MODES.some((mode) => mode === value["mode"])) return false;
   if (value["place"] !== undefined && !PLACES.some((place) => place === value["place"])) return false;
   return Object.values(value["scores"]).every(
     (parts) =>

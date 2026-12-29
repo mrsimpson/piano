@@ -190,13 +190,15 @@ hosts: bb-shell, bb-interactive-core, bb-interactive-ui, bb-interactive-data, bb
 All of the app runs in the learner's browser. The microphone's sound stays in its memory; progress stays in the browser's
 storage. Either leaves the browser only when the learner saves it as a file.
 
+The learner's own songs are read and kept here too; no file is uploaded.
+
 ```arc42
 :::deployment-node
 id: dn-piano-buddy-page
 title: Piano Buddy in the browser
 type: container
 parent: dn-interactive-app-page
-hosts: bb-tutor, bb-acoustic-test-logic, bb-hearing, bb-score, bb-repertoire, bb-practice, bb-progress, bb-review, bb-learning-path, bb-app, bb-path-page, bb-practice-room, bb-acoustic-test-view, bb-microphone, bb-screen-keys, bb-score-views, bb-sound, bb-progress-store, bb-file-saver
+hosts: bb-tutor, bb-acoustic-test-logic, bb-hearing, bb-score, bb-repertoire, bb-practice, bb-progress, bb-review, bb-learning-path, bb-music-xml, bb-library, bb-free-play, bb-app, bb-path-page, bb-practice-room, bb-acoustic-test-view, bb-microphone, bb-screen-keys, bb-score-views, bb-sound, bb-progress-store, bb-file-saver, bb-mode-switch, bb-library-page, bb-note-files
 :::
 ```
 

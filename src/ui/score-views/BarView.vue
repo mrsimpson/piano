@@ -22,7 +22,7 @@ const TOP = 20;
 
 const lines = computed(() => {
   const all = props.moments;
-  const page = pageOf(all, width.value);
+  const page = pageOf(props.score, all, width.value);
   if (!page) return [];
   const notes = all.flatMap((moment, index) => moment.notes.map((note) => ({ note, index, bar: moment.bar })));
   // each hand has its own band, so that the space between the hands does not matter

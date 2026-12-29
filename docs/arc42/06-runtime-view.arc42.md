@@ -182,6 +182,21 @@ involves: bb-path-page, bb-app, bb-tutor, bb-repertoire, bb-score, bb-screen-key
 :::
 ```
 
+## Playing a song freely
+
+The Library Page shows the songs that the Library offers. The learner taps one, or loads a file: Note Files unpacks it, MusicXML
+reads it, and the page shows its first bars before Progress keeps it. The App hands the song to the Tutor, which starts Free Play
+with the whole piece. The room follows each key or sound, or plays the song itself. The browser's back button leads to the list.
+
+```arc42
+:::runtime-scenario
+id: scenario-play-freely
+title: Playing a song freely
+trigger: The learner switches to "Play freely" and taps a song or loads notes
+involves: bb-app, bb-mode-switch, bb-library-page, bb-note-files, bb-music-xml, bb-library, bb-tutor, bb-free-play, bb-practice, bb-practice-room, bb-progress, bb-progress-store
+:::
+```
+
 ## Saving a recording of the playing
 
 The learner turns on recording in the settings. The Practice Room opens the microphone anew and asks it to keep the last three

@@ -488,8 +488,8 @@ addresses: qg-checkable
 
 ## Footer only on the start page of the app
 
-Inside a piece every line counts, so the footer with imprint and privacy notice shows only on the path. From a piece or the
-acoustic test it is one link away. Without JavaScript it always shows.
+Inside a piece every line counts, so the footer with imprint and privacy notice shows only on the two overviews, the
+path and the songs. From a piece, a song or the acoustic test it is one link away. Without JavaScript it always shows.
 
 ```arc42
 :::decision
@@ -498,6 +498,23 @@ title: Footer only on the start page of the app
 status: accepted
 date: 2026-12-29
 addresses: qg-understandable
+:::
+```
+
+## Own songs are kept as short text with the progress
+
+A learner's own notes stay on the device. The platform allows an app 100 kB of small storage and no database, and a MusicXML file
+is often larger than that. So the app keeps only the notes, about four characters each, together with the progress. Own songs may
+fill less than half of the room: that is about 4000 notes. The file for taking progress along then holds the songs too. The price:
+what the app does not show, such as words or loudness, is lost.
+
+```arc42
+:::decision
+id: dec-own-songs-as-text
+title: Own songs are kept as short text with the progress
+status: accepted
+date: 2026-12-29
+addresses: qg-privacy
 :::
 ```
 

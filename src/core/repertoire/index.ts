@@ -11,9 +11,8 @@ export interface Lesson {
   title: Text;
   /** What the piece is about, in a few words. */
   summary: Text;
+  /** The one sentence or two about what the learner learns here. What can be seen needs no words. */
   teaches: Text;
-  /** Where each hand lies. */
-  hands: Readonly<Record<"R" | "L", Text>>;
 }
 
 export interface Piece {

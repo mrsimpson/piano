@@ -4,7 +4,7 @@ import abcjs from "abcjs";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import type { ScoreViewProps } from "../practice-room/score-view.ts";
 import { pageOf, stateOf } from "./page.ts";
-import { chordsOf, toAbc } from "./score-to-abc.ts";
+import { drawnOf, toAbc } from "./score-to-abc.ts";
 
 const props = defineProps<ScoreViewProps>();
 const box = ref<HTMLElement>();
@@ -16,7 +16,7 @@ let stopWatching = () => {};
 const hands = computed(() =>
   (["R", "L"] as const).filter((hand) => props.moments.some(({ notes }) => notes.some((note) => note.hand === hand))),
 );
-const page = computed(() => pageOf(props.moments, width.value));
+const page = computed(() => pageOf(props.score, props.moments, width.value));
 
 const SCALE = 1.25;
 const LEAST_SCALE = 0.7;
@@ -58,10 +58,9 @@ function draw() {
   for (let scale = SCALE; excess > 1 && scale > LEAST_SCALE;) excess = render(1, (scale *= Math.min(0.95, 1 / excess)));
   drawn = hands.value.flatMap((hand, voice) => {
     const elements = box.value!.querySelectorAll<SVGGraphicsElement>(`.abcjs-note.abcjs-v${voice}`);
-    return chordsOf(props.score, hand, from, to).flatMap((chord, i) => {
+    return drawnOf(props.score, hand, from, to).flatMap((note, i) => {
       const element = elements[i];
       if (!element) return [];
-      const note = chord[0]!;
       if (props.aids.colours) element.style.color = props.colourOf(note.key);
       return [{ moment: props.moments.findIndex((each) => each.start === note.start), voice, element }];
     });

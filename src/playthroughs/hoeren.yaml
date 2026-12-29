@@ -5,7 +5,7 @@ seed: 1
 steps:
   - inputs: [{ kind: action, name: start }]
     state: { phase: playing, index: 0 }
-    announce: "Sei drei Sekunden still. So lernt die App den Raum kennen und hört danach nur auf dein Klavier."
+    announce: "Sei drei Sekunden still."
   - inputs: [{ kind: action, name: silent }]
     state: { index: 1 }
     announce: "Drücke: mittleres C"
