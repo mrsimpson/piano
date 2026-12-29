@@ -115,13 +115,10 @@
   "doneSkipped": "Durchgespielt. Übersprungene Töne holst du beim nächsten Mal nach.",
   "doneStumbled": "Durchgespielt. In Takt {bar} hast du am meisten gezögert.",
   "doneMissed": "Durchgespielt. In Takt {bar} lagst du am häufigsten daneben.",
-  "outlook-new": "Spiel die Stelle noch einmal.",
-  "outlook-started": "Zweimal hintereinander ohne Hänger, dann klappt es.",
   "outlook-works": "Das klappt. Spiel es an einem anderen Tag noch einmal, dann sitzt es.",
   "outlook-settled": "Das sitzt. Die App schlägt dir später eine Wiederholung vor.",
-  "practiseBar": "Takt {bar} üben",
+  "practiseBar": "Nur Takt {bar} üben",
   "onceMore": "Noch einmal",
-  "otherPassage": "Andere Stelle wählen",
   "suggest-next": "Hier geht es weiter",
   "suggest-due": "Zeit für eine Wiederholung",
   "suggest-enjoy": "Das kannst du. Spiel es zum Vergnügen.",
@@ -165,5 +162,10 @@
   "place": "Worauf spielst du?",
   "place-piano": "Klavier, das Mikrofon hört zu",
   "place-screen": "Tasten am Bildschirm",
-  "play": "Spielen"
+  "play": "Spielen",
+  "goesOnNext": "Gleich geht es weiter: {passage}.",
+  "goesOnAgain": "Gleich noch einmal.",
+  "playOn": "Oder spiel einfach los.",
+  "goOnWith": "Weiter: {passage}",
+  "stay": "Anhalten"
 }

@@ -7,6 +7,7 @@ import type { Input, Json } from "@lernapps/app-templates/interactive";
 import { handsOf, momentsIn, type Part, type Practice } from "../../core/practice/index.ts";
 import type { Aids, Place, Progress } from "../../core/progress/index.ts";
 import { pieceOf } from "../../core/repertoire/index.ts";
+import { passageAfter, type Passage } from "../../core/learning-path/index.ts";
 import { assess, hardest } from "../../core/review/index.ts";
 import { beatTicks, notesOf, type Note } from "../../core/score/index.ts";
 import { colourOf } from "./colours.ts";
@@ -36,6 +37,10 @@ const send = (name: string, value?: Json) => emit("input", { kind: "action", nam
 const SILENCE_MS = 2000;
 /** What the app itself sounds must not count as played. */
 const DEAF_MS = 700;
+/** After a round: time to read how it went before the app goes on. */
+const GO_ON_MS = 3000;
+/** Fingers that land late on the last notes do not start the next round. */
+const SETTLE_MS = 600;
 const PARTS: readonly Part[] = ["R", "L", "B"];
 
 const piece = computed(() => pieceOf(props.state.piece)!);
@@ -143,9 +148,43 @@ const verdict = computed(() => {
   const bar = state.result.find((each) => each.bar === worst.value)!;
   return t(bar.stumbles > 0 ? "doneStumbled" : "doneMissed", { bar: bar.bar });
 });
-const outlook = computed(() =>
-  props.t(`outlook-${passageLevel(props.state.part, [props.state.from, props.state.to]).level}`),
-);
+/** Said only after a round without a stumble: how far the passage is now. */
+const outlook = computed(() => {
+  const { part, from, to } = props.state;
+  const { level } = passageLevel(part, [from, to]);
+  return isClean.value && (level === "works" || level === "settled") ? props.t(`outlook-${level}`) : "";
+});
+const isClean = computed(() => props.state.result.every((bar) => bar.clean));
+const following = computed(() => passageAfter(piece.value, props.state));
+/** What comes by itself after a round: the next passage if it went well, else the same again. */
+const upcoming = computed(() => {
+  const { part, from, to } = props.state;
+  return isClean.value ? following.value : { part, from, to };
+});
+const upcomingMoments = computed(() => momentsIn({ ...props.state, ...upcoming.value }));
+const passageName = ({ part, from, to }: Passage) =>
+  part === props.state.part ? barsName(from, to) : `${barsName(from, to)}, ${partName(part)}`;
+const plan = computed(() => {
+  if (!goesOn.value || !upcoming.value) return "";
+  return isClean.value ? props.t("goesOnNext", { passage: passageName(upcoming.value) }) : props.t("goesOnAgain");
+});
+/** Whether the app goes on by itself; the learner can stop it. */
+const goesOn = ref(false);
+let goOnTimer: ReturnType<typeof setTimeout> | undefined;
+let doneAt = 0;
+
+function waitToGoOn() {
+  doneAt = performance.now();
+  goesOn.value = upcoming.value !== undefined;
+  if (goesOn.value) goOnTimer = setTimeout(goOn, GO_ON_MS);
+}
+function stay() {
+  clearTimeout(goOnTimer);
+  goesOn.value = false;
+}
+function goOn() {
+  if (upcoming.value) void begin(upcoming.value);
+}
 
 function hush() {
   instrument.value?.close();
@@ -153,17 +192,18 @@ function hush() {
   opening.value = false;
 }
 
-async function begin() {
+async function begin(passage?: Passage) {
   endDemo();
+  stay();
   problem.value = undefined;
   if (props.place === "screen") hush();
   else if (!instrument.value && !(await listen())) return;
-  send("begin");
+  send("begin", passage && { ...passage });
 }
 
 function playOnScreen() {
   emit("place", "screen");
-  void nextTick(begin);
+  void nextTick(() => begin());
 }
 
 /** Opens the instrument and lets it hear the quiet room. False if it cannot, or if the learner left meanwhile. */
@@ -186,7 +226,12 @@ async function listen(): Promise<boolean> {
   if (instrument.value !== next) return false;
   opening.value = false;
   next.onSounded(({ at, strengths }) => {
-    if (props.state.phase === "playing" && performance.now() > deafUntil) send("sounded", { at, strengths });
+    if (performance.now() < deafUntil) return;
+    // who plays on during the pause need not wait for its end
+    if (goesOn.value && performance.now() - doneAt > SETTLE_MS) goOn();
+    void nextTick(() => {
+      if (props.state.phase === "playing") send("sounded", { at, strengths });
+    });
   });
   return true;
 }
@@ -236,10 +281,6 @@ function pick(index: number) {
 }
 const move = (step: number) => pick(sectionIndex.value + step);
 
-function practiseWorst() {
-  choose({ from: worst.value!, to: worst.value! });
-  void nextTick(begin);
-}
 function stop() {
   endDemo();
   hush();
@@ -251,7 +292,10 @@ watch(
   async (phase) => {
     if (phase !== "playing") endDemo();
     if (phase === "choose") hush();
-    if (phase === "done") announce(`${verdict.value} ${outlook.value}`);
+    if (phase === "done") {
+      waitToGoOn();
+      announce([verdict.value, outlook.value, plan.value].filter(Boolean).join(" "));
+    } else stay();
     await nextTick();
     (phase === "choose" ? choice : prompt).value?.focus();
   },
@@ -260,6 +304,7 @@ watch(
   () => props.place,
   () => {
     problem.value = undefined;
+    stay();
     if (props.state.phase === "playing") void begin();
     else hush();
   },
@@ -268,6 +313,7 @@ watch([say, () => props.state.phase], () => {
   if (props.state.phase === "playing" && demo.value === undefined) announce(say.value);
 });
 onUnmounted(() => {
+  stay();
   endDemo();
   hush();
 });
@@ -355,7 +401,7 @@ onUnmounted(() => {
         <button type="button" @click="playOnScreen">{{ t("playScreen") }}</button>
       </template>
       <div class="buttons">
-        <button type="button" class="main" :disabled="opening" @click="begin">{{ t("play") }}</button>
+        <button type="button" class="main" :disabled="opening" @click="begin()">{{ t("play") }}</button>
       </div>
     </div>
   </section>
@@ -431,16 +477,37 @@ onUnmounted(() => {
 
     <div v-else class="done">
       <p ref="prompt" tabindex="-1" class="say">{{ verdict }}</p>
-      <p>{{ outlook }}</p>
+      <p v-if="outlook">{{ outlook }}</p>
+      <p v-if="plan" class="muted">{{ plan }} {{ instrument ? t("playOn") : "" }}</p>
+      <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
       <div class="buttons">
-        <button v-if="worst !== undefined && state.from !== state.to" type="button" class="main" @click="practiseWorst">
-          {{ t("practiseBar", { bar: worst }) }}
+        <button v-if="isClean && following" type="button" class="main" @click="begin(following)">
+          {{ t("goOnWith", { passage: passageName(following) }) }}
         </button>
-        <button type="button" :class="{ main: worst === undefined || state.from === state.to }" @click="send('begin')">
-          {{ t("onceMore") }}
+        <button type="button" :class="{ main: !isClean || !following }" @click="begin()">{{ t("onceMore") }}</button>
+        <button v-if="!isClean && following" type="button" @click="begin(following)">
+          {{ t("goOnWith", { passage: passageName(following) }) }}
         </button>
-        <button type="button" @click="stop">{{ t("otherPassage") }}</button>
+        <button v-if="goesOn" type="button" @click="stay">{{ t("stay") }}</button>
       </div>
+      <button
+        v-if="worst !== undefined && state.from !== state.to"
+        type="button"
+        class="quiet"
+        @click="begin({ part: state.part, from: worst, to: worst })"
+      >
+        {{ t("practiseBar", { bar: worst }) }}
+      </button>
+      <component
+        :is="view"
+        v-if="upcoming"
+        :score="piece.score"
+        :moments="upcomingMoments"
+        :current="0"
+        :aids="aids"
+        :name-of="keyName"
+        :colour-of="colourOf"
+      />
     </div>
   </section>
 </template>
@@ -638,6 +705,12 @@ button {
   background: transparent;
   color: inherit;
   font: inherit;
+}
+
+.quiet {
+  padding-inline: 0;
+  border: 0;
+  text-decoration: underline;
 }
 
 .main {

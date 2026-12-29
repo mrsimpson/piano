@@ -68,6 +68,18 @@ test("a sound counts if it holds the note, else the app is unsure", () => {
   ).toMatchObject({ index: 0, slip: "unsure", misses: [] });
 });
 
+test("goes straight from a finished round to another passage", () => {
+  const done = act(begin({ part: "L", from: 1, to: 1 }), "skip");
+  expect(act(done, "begin")).toMatchObject({ phase: "playing", from: 1, to: 1, index: 0, result: [] });
+  expect(act(done, "begin", { part: "B", from: 3, to: 4 })).toMatchObject({
+    phase: "playing",
+    part: "B",
+    from: 3,
+    to: 4,
+  });
+  expect(act(done, "begin", { from: 3, to: 99 })).toBe(done);
+});
+
 test("ignores a passage outside the piece", () => {
   const state = startPractice("ode-1");
   expect(act(state, "choose", { from: 3, to: 99 })).toBe(state);

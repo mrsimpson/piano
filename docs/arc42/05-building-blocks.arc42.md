@@ -997,7 +997,7 @@ requires: if-assess-progress, if-record-rounds, if-provide-lessons, if-judge-pla
 
 #### Suggest a Passage
 
-For progress, a piece and a day, returns hand and bars to practise, and why.
+For progress, a piece and a day, returns hand and bars to practise, and why. Also names the passage that follows one played well.
 
 ```arc42
 :::interface
@@ -1134,7 +1134,8 @@ path: src/ui/path/PathPage.vue
 
 ### Practice Room
 
-Runs the practice of a piece: choosing a passage, playing it, and what came out. Defines what it needs from instrument,
+Runs the practice of a piece: choosing a passage, playing it, and what came out. After a round it goes on by itself: to the
+passage that Learning Path names if it went well, else to the same one. Defines what it needs from instrument,
 keyboard, view and sound.
 
 ```arc42
@@ -1144,7 +1145,7 @@ title: Practice Room
 technology: Vue
 parent: bb-interactive-ui
 path: src/ui/practice-room
-requires: if-judge-playing, if-record-rounds, if-provide-lessons, if-assess-progress, if-find-notes, if-a11y
+requires: if-judge-playing, if-record-rounds, if-provide-lessons, if-assess-progress, if-find-notes, if-a11y, if-suggest-passage
 :::
 ```
 
