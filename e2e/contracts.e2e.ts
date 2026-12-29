@@ -334,3 +334,47 @@ for (const [place, width, height] of [
     }
   });
 }
+
+test("Learn Pieces: every piece opens where the learner left it, with its own hand and bars", async ({ page }) => {
+  await page.goto("app/#weg");
+  await expect(page.getByRole("heading", { name: "Neue Rhythmen" })).toBeVisible();
+  await page.getByRole("link", { name: "Für Elise" }).click();
+  await page.getByLabel("linke Hand").check();
+  await chooseBars(page, "Takte 4 bis 5");
+  await page.getByRole("link", { name: "Zurück zum Weg" }).click();
+  await page.getByRole("link", { name: "Ode an die Freude Fünf" }).click();
+  await expect(page.getByLabel("rechte Hand")).toBeChecked();
+  await page.getByLabel("beide Hände").check();
+  await page.reload();
+  await expect(page.getByLabel("beide Hände")).toBeChecked();
+  await page.goto("app/#weg");
+  await expect(page.getByText("Hier warst du zuletzt")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Zum Stück" })).toHaveAttribute("href", "#ode-1");
+  await page.getByRole("link", { name: /Für Elise.*Takte 4 bis 5, linke Hand/ }).click();
+  await expect(page.getByLabel("linke Hand")).toBeChecked();
+  await expect(page.getByLabel("Welche Takte?").locator("option:checked")).toContainText("Takte 4 bis 5");
+});
+
+test("Show a Passage: every piece is drawn whole, note for note, without an error", async ({ page }) => {
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  for (const { id, score } of JSON.parse(await readFile("src/data/repertoire.json", "utf8")) as Drawn[]) {
+    await page.goto(`app/#${id}`);
+    await page.getByLabel("beide Hände").check();
+    const whole = await page.getByRole("option", { name: "Das ganze Stück" }).innerText();
+    await page.getByLabel("Welche Takte?").selectOption(whole);
+    // notes that one hand starts together are drawn as one
+    const chords = new Set(score.notes.map((note) => `${note.hand}${note.start}`)).size;
+    await expect(page.locator("[data-moment]"), id).toHaveCount(chords);
+    const excess = await page.locator(".staves").evaluate((box) => {
+      const ends = [...box.querySelectorAll("[data-line]")].map((line) => line.getBoundingClientRect().right);
+      return Math.max(...ends) - box.getBoundingClientRect().right;
+    });
+    expect(excess, `${id} fits its box`).toBeLessThanOrEqual(3);
+  }
+  expect(errors).toEqual([]);
+});
+interface Drawn {
+  id: string;
+  score: { notes: { hand: string; start: number }[] };
+}

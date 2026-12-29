@@ -802,7 +802,7 @@ path: src/core/hearing/index.ts
 
 ### Score
 
-Owns the model of music that the other blocks share. Knows no file format, device or drawing library.
+Owns the model of music that the other blocks share: notes, metre and sharps. Knows no file format, device or drawing library.
 
 ```arc42
 :::building-block
@@ -846,7 +846,7 @@ path: src/core/score/index.ts
 
 ### Repertoire
 
-Holds the checked pieces: score and lesson.
+Holds the checked pieces in the order of the path: score, lesson and stage.
 
 ```arc42
 :::building-block
@@ -906,7 +906,8 @@ path: src/core/practice/index.ts
 
 ### Progress
 
-Owns the observations the app keeps, per bar, hand and day, and their file. Never stores a verdict, so that the rules in
+Owns the observations the app keeps, per bar, hand and day, the passage last practised of each
+piece, and their file. Keeps them small enough for the browser. Never stores a verdict, so that the rules in
 Review can change.
 
 ```arc42
@@ -953,7 +954,7 @@ path: src/core/progress/index.ts
 ### Review
 
 Concludes from the observations what works, what is due again and where it is hardest. The only block with these rules;
-their numbers are data.
+their numbers are data. Looks up in which bars a hand has something to play.
 
 ```arc42
 :::building-block
@@ -962,13 +963,13 @@ title: Review
 technology: TypeScript
 parent: bb-interactive-core
 path: src/core/review
-requires: if-record-rounds, if-judge-playing, if-interactive-data
+requires: if-record-rounds, if-judge-playing, if-interactive-data, if-provide-lessons, if-find-notes
 :::
 ```
 
 #### Assess Progress
 
-For observations and a day, returns how far a passage is and whether it is due. Names the hardest bar of a round.
+For observations and a day, returns how far a passage is and whether it is due. Bars where the hand rests do not count. Names the hardest bar of a round.
 
 ```arc42
 :::interface
@@ -982,7 +983,8 @@ path: src/core/review/index.ts
 
 ### Learning Path
 
-Decides what to practise next: first what is due, then the first passage that does not work yet.
+Knows where to go on with a piece: at the passage the learner left it with. For a new one it decides: first what is due,
+then the first passage that does not work yet.
 
 ```arc42
 :::building-block
@@ -997,7 +999,7 @@ requires: if-assess-progress, if-record-rounds, if-provide-lessons, if-judge-pla
 
 #### Suggest a Passage
 
-For progress, a piece and a day, returns hand and bars to practise, and why. Also names the passage that follows one played well.
+For progress, a piece and a day, returns hand and bars to practise, and why. Says how much of a piece works. Also names the passage that follows one played well.
 
 ```arc42
 :::interface
@@ -1041,6 +1043,8 @@ flowchart TB
     bb-progress -->|"if-judge-playing"| bb-practice
     bb-review -->|"if-record-rounds"| bb-progress
     bb-review -->|"if-judge-playing"| bb-practice
+    bb-review -->|"if-provide-lessons"| bb-repertoire
+    bb-review -->|"if-find-notes"| bb-score
     bb-learning-path -->|"if-assess-progress"| bb-review
     bb-learning-path -->|"if-record-rounds"| bb-progress
     bb-learning-path -->|"if-provide-lessons"| bb-repertoire
@@ -1090,7 +1094,7 @@ keeps this model and the imports in the code the same. What comes later is in th
 ### App
 
 Puts the parts together: creates instrument, keyboard, view, sound and store and hands them over. Keeps the progress of
-a finished round.
+a finished round, and per piece the hand and bars chosen last.
 
 ```arc42
 :::building-block
@@ -1121,7 +1125,7 @@ requires: if-record-rounds, if-take-progress-along, if-provide-lessons, if-sugge
 
 #### Show the Path
 
-Shows given progress and reports chosen aids and merged progress.
+Shows the piece to go on with and all pieces by stage. Shows given progress and reports chosen aids and merged progress.
 
 ```arc42
 :::interface
@@ -1327,6 +1331,7 @@ path: src/ui/instruments/screen-keys/ScreenKeys.vue
 ### Score Views
 
 Adapters: the Staff View draws staves with abcjs, the Bar View draws bars whose length is their duration.
+Bars with many short notes get more room.
 
 ```arc42
 :::building-block
@@ -1573,7 +1578,8 @@ protocol: YAML, JSON Schema
 
 ## Score Import
 
-Turns the files of a piece in `src/data/pieces/` into checked data before the build. Never runs in the browser. Knows each
+Turns the files of a piece in `src/data/pieces/` into checked data before the build. Takes its title, stage and place in
+the order from the path in `src/app.yaml`. Never runs in the browser. Knows each
 notation through an adapter.
 
 ```arc42

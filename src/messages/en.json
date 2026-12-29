@@ -109,11 +109,7 @@
   "outlook-settled": "This is settled. The app will suggest a repetition later.",
   "practiseBar": "Practise only bar {bar}",
   "onceMore": "Once more",
-  "suggest-next": "This comes next",
-  "suggest-due": "Time for a repetition",
-  "suggest-enjoy": "You can do this. Play it for pleasure.",
   "goOn": "Go to the piece",
-  "morePieces": "More pieces will follow.",
   "forgets": "Your browser does not keep your progress. Save it as a file below.",
   "howToPlay": "How would you like to play?",
   "howToPlayHint": "Every view leads to the same song. You can switch at any time.",
@@ -158,5 +154,10 @@
   "recording": "Recording",
   "records": "Record my playing",
   "recordsHint": "Helps when the app does not recognise notes. It keeps the last three minutes on your device until you leave the piece or start again. The file holds everything the microphone hears, voices too. It also names your browser and device.",
-  "listeningRecords": "The microphone listens and records."
+  "listeningRecords": "The microphone listens and records.",
+  "level-of": "{works} of {all} exercises work",
+  "stagesTitle": "All pieces",
+  "goOnHere": "You were here last",
+  "startHere": "Start here",
+  "dueHint": "Time for a repetition"
 }

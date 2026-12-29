@@ -11,27 +11,40 @@ Entwurf vom 28. Dezember 2026. Der Lehrplan steckt in den Stücken. Es gibt kein
 - Nur gemeinfreie Werke, nur eigene Sätze.
 
 ## Die Etappen
-| Etappe | Stück | Neu | Eher für |
-|---|---|---|---|
-| 1 Fünf Töne, eine Lage | **„Ode an die Freude“, Hauptteil** (Beethoven) | fünf Töne, kurz und lang | Jugendliche, Erwachsene |
-| | **„Hänschen klein“** (Volksweise) | fünf Töne, kurz und lang | Kinder |
-| 2 Die Hand wird weiter | „Alle meine Entchen“ (Volksweise) | sechster Ton | Kinder |
-| | „Morgen kommt der Weihnachtsmann“ (Volksweise) | Sprung über fünf Töne | alle |
-| | Kanon, Kern (Pachelbel) | links springt die Hand | Jugendliche, Erwachsene |
-| 3 Neue Rhythmen | „Ode an die Freude“, ganz | Punktierung, Achtel | alle |
-| | Largo „Aus der Neuen Welt“ (Dvořák) | ruhiger Atem, größerer Umfang | Jugendliche, Erwachsene |
-| | „Greensleeves“ (überliefert) | Dreiertakt, Moll, erste schwarze Taste | Jugendliche, Erwachsene |
-| 4 Hände werden selbstständig | „Bruder Jakob“ als Kanon zwischen den Händen | links spielt dieselbe Melodie später | alle |
-| | Menuett G-Dur (Petzold, früher Bach zugeschrieben) | zwei eigene Stimmen | alle |
-| 5 Die Hand wandert | „Für Elise“, Anfang (Beethoven) | schwarze Tasten, Lagenwechsel, Hände lösen sich ab | alle |
-| 6 Flüssig spielen | Kanon, ausgebaut (Pachelbel) | gebrochene Akkorde, eigene Einfälle | alle |
-| | Präludium C-Dur (Bach) | gleichmäßiger Fluss, Akkorde als Muster | alle |
-| | Gymnopédie Nr. 1 (Satie) | weite Sprünge links, freier Klang | Jugendliche, Erwachsene |
+Alle 20 Stücke stehen in der App. „Eigen“ heißt: für diesen Übungsschritt komponiert.
+
+| Etappe | Stück | Neu |
+|---|---|---|
+| 1 Fünf Töne | „Ode an die Freude“, Hauptteil (Beethoven) | fünf Töne unter fünf Fingern |
+| | „Hänschen klein“ (Volksweise) | kurze und lange Töne |
+| | „Frage und Antwort“ (eigen) | die Hände wechseln sich ab |
+| 2 Die Hand wird weiter | „Alle meine Entchen“ (Volksweise) | sechster Ton, der Daumen rückt |
+| | „Morgen kommt der Weihnachtsmann“ (Volksweise) | Sprung vom C zum G |
+| | „Regen am Fenster“ (eigen) | neue Lage, Moll |
+| | Kanon, Kern (Pachelbel) | links springt die Hand |
+| 3 Neue Rhythmen | „Ode an die Freude“, ganz | Punktierung, Achtel |
+| | Largo „Aus der Neuen Welt“ (Dvořák) | ruhiger Atem, größerer Umfang |
+| | „Greensleeves“ (überliefert) | Dreiertakt, Auftakt, erste schwarze Tasten |
+| | „Kleiner Walzer“ (eigen) | links Ton und Zweiklang |
+| 4 Die Hände werden selbstständig | „Bruder Jakob“ (Volksweise) | Kanon zwischen den Händen |
+| | Menuett G-Dur (Petzold), erster Teil | zwei eigene Stimmen, Vorzeichen |
+| | „Boogie um vier“ (eigen) | links laufende Viertel, Blues-Schema |
+| 5 Die Hand wandert | „Für Elise“, Anfang (Beethoven) | Hände lösen sich ab |
+| | „Echo im Tal“ (eigen) | Sprung um eine Oktave |
+| 6 Flüssig spielen | Kanon, ausgebaut (Pachelbel) | gebrochene Akkorde, schnelle Läufe |
+| | Präludium C-Dur (Bach), gekürzt | gleichmäßiger Fluss |
+| | Gymnopédie Nr. 1 (Satie), erster Abschnitt | Bass und Akkord, viel Ruhe |
+| | „Stadtlichter“ (eigen) | vier Akkorde, Töne zwischen den Schlägen |
+
+- Tonraum A2 bis C6, denn nur den hört das Mikrofon. Deshalb liegen manche Bässe eine Oktave höher als im Original.
+- Tonart meist C-Dur oder a-Moll. Der Import kennt Kreuze, aber noch keine B-Vorzeichen, Triolen und Haltebögen.
+- Melodien abgeglichen am 29. Dezember 2026 mit freien Notendaten: Mutopia (Largo, Greensleeves, Menuett, Für Elise, Kanon, Gymnopédie),
+  Wikipedia (Weihnachtsmann, Bruder Jakob), Essener Volksliedsammlung (Entchen) und dem Korpus von `music21` (Präludium).
+- Die linke Hand und die Fingersätze sind eigene. Niemand hat sie bisher am Klavier geprüft.
 
 Alle genannten Komponisten starben vor mehr als 70 Jahren. Zu jedem Satz nennen wir trotzdem die Quelle der Melodie.
 
-Lücke: Es fehlt neuere Musik, denn sie ist geschützt. Blues, Boogie und Popmuster können wir selbst schreiben, bekannte
-Titel nicht. Später könnten Lernende eigene Dateien laden; das bleibt dann auf ihrem Gerät.
+Neuere Musik ist geschützt. Dafür stehen eigene Stücke mit Boogie- und Popmustern im Repertoire, bekannte Titel nicht. Später könnten Lernende eigene Dateien laden; das bleibt dann auf ihrem Gerät.
 
 ## Das erste Stück: „Ode an die Freude“
 4/4-Takt, C-Dur, rechte Hand auf C bis G. Ein Strich `–` hält den Ton einen Schlag weiter.
@@ -63,5 +76,5 @@ Balken und Farben sind Hilfen, keine Pflicht. Am Anfang fragt die App einmal: �
 
 ## Noch zu prüfen
 - Die Stufung beruht auf den Stücken, nicht auf Versuchen mit Lernenden.
-- Reichen zwei bis drei Stücke je Etappe? Etappe 4 und 5 sind dünn, vor allem für Kinder.
+- Reichen zwei bis vier Stücke je Etappe? Etappe 5 ist dünn, vor allem für Kinder.
 - Eignen sich „Für Elise“ und das Präludium für die Tasten auf dem Bildschirm? Vermutlich nicht mit beiden Händen.

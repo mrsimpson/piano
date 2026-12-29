@@ -164,7 +164,7 @@ involves: bb-app, bb-tutor, bb-acoustic-test-view, bb-microphone, bb-acoustic-te
 
 ## Practising a passage
 
-The App opens the piece at the passage Learning Path suggests. The Practice Room starts the microphone, listens to the quiet
+The App opens the piece where the learner left it, as Learning Path says; a new piece opens at its first passage. The Practice Room starts the microphone, listens to the quiet
 room for two seconds and shows the first notes. The microphone reports each attack; Practice confirms the asked notes and
 goes on, or stays and says so. After the last note, Practice names per bar where the learner hesitated. The App adds the
 round to the progress and stores it. The result lies over the page for

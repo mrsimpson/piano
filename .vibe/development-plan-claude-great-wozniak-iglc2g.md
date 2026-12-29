@@ -262,13 +262,17 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 
 **M5 Der Weg** Ergebnis: Man lernt mehrere Stücke und schaltet eine Etappe frei
 - [ ] `Learning Path`, Selbsttest-Seite, Vorschlag für das nächste Stück
-- [ ] Sätze: `haenschen-1`, `entchen-1`, `weihnachtsmann-1`, `kanon-1`, je mit Quelle der Melodie
+- [x] Weg mit sechs Etappen und 20 Stücken: 14 aus dem Repertoire, 6 eigene
+- [x] Je Stück Hand und Takte merken (`last`); der Weg zeigt das letzte Stück zuerst
+- [x] Import: Kreuze und Auflösungszeichen, Reihenfolge aus `src/app.yaml`, Tonraum A2 bis C6
+- [ ] Linke Hand und Fingersätze am Klavier prüfen (nur ein Mensch kann das); Melodien sind mit freien Notendaten abgeglichen
+- [ ] Hören in „Kanon, ausgebaut“ und „Stadtlichter“ verbessern: simuliert fehlen dort rund 5 % der Töne
 
 **M6 Erste Version** Ergebnis: veröffentlicht
 - [ ] WCAG 2.1 AA, 360 px, Tablet, Desktop; Texte nach Plattformregeln; `limits` ehrlich
 - [ ] Umzug nach `mrsimpson/pianobuddy` und Eintrag im Katalog (beides erst nach ausdrücklicher Zustimmung)
 
-Danach Etappe für Etappe: 3 bis 6 aus `docs/repertoire.md`.
+Etappen 3 bis 6 kamen auf Wunsch schon in M5 dazu.
 
 ### Completed
 *None yet*

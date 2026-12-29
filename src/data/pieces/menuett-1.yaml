@@ -1,0 +1,12 @@
+source: "Melodie: Christian Petzold, Menuett G-Dur (um 1725), früher Bach zugeschrieben, erster Teil. Satz: Piano Buddy, CC BY 4.0, links vereinfacht"
+sections: [1-2, 3-4, 1-4, 5-6, 7-8, 5-8, 1-8, 9-12, 13-16, 9-16, 1-16]
+teaches:
+  de: "Beide Hände haben ihre eigene Melodie. Das Kreuz am Anfang der Zeile heißt: Aus jedem F wird ein Fis."
+  en: "Each hand has its own tune. The sharp at the start of the line means: every F becomes F sharp."
+hands:
+  R:
+    de: "Leg den rechten Daumen auf das G über dem mittleren C. Der kleine Finger liegt auf dem D."
+    en: "Put your right thumb on the G above middle C. Your little finger lies on D."
+  L:
+    de: "Leg den linken Daumen auf das H direkt links vom mittleren C. Der dritte Finger liegt auf dem G."
+    en: "Put your left thumb on the B just left of middle C. Your third finger lies on G."

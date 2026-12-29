@@ -9,7 +9,7 @@ import type { Aids, Place, Progress } from "../../core/progress/index.ts";
 import { pieceOf } from "../../core/repertoire/index.ts";
 import { passageAfter, type Passage } from "../../core/learning-path/index.ts";
 import { assess, hardest } from "../../core/review/index.ts";
-import { beatTicks, notesOf, type Note } from "../../core/score/index.ts";
+import { beatTicks, firstPosition, notesOf, type Note } from "../../core/score/index.ts";
 import { colourOf } from "./colours.ts";
 import type { Mark } from "./keyboard.ts";
 import { asText, useFileSaver } from "../file-saver/index.ts";
@@ -130,21 +130,29 @@ const notesInPiece = computed(() =>
 );
 const range = computed(() => {
   const keys = notesInPiece.value.map((note) => note.key);
-  // from C to C, so that the pattern of black keys shows where you are; for two hands no wider than needed
-  const from = Math.floor(Math.min(...keys) / 12) * 12;
+  // from C to C, so that the pattern of black keys shows where you are; a wide range no wider than needed
+  const lowest = Math.min(...keys);
   const highest = Math.max(...keys);
+  const c = Math.floor(lowest / 12) * 12;
+  const from = highest - c > 24 ? lowest : c;
   return { from, to: highest - from > 12 ? highest : from + 12 };
 });
 const nextMarks = computed(() => {
   if (!props.aids.nextKey && demo.value === undefined) return new Map<number, Mark>();
   return new Map(missing.value.map((note) => [note.key, markOf(note)]));
 });
+/** Where to lay the hands for the chosen bars. */
 const handMarks = computed(() => {
-  return new Map(notesInPiece.value.map((note) => [note.key, { ...markOf(note), text: String(note.finger ?? "") }]));
+  const { part, from, to } = props.state;
+  const keys = handsOf(part).flatMap((hand) => [
+    ...firstPosition(notesOf(piece.value.score, { hands: [hand], from, to })),
+  ]);
+  return new Map(keys.map(([key, finger]) => [key, { ...colourMark(key), text: String(finger ?? "") }]));
 });
+const colourMark = (key: number): Mark => (props.aids.colours ? { colour: colourOf(key) } : {});
 function markOf(note: Note): Mark {
   return {
-    ...(props.aids.colours ? { colour: colourOf(note.key) } : {}),
+    ...colourMark(note.key),
     ...(props.aids.fingers && note.finger ? { text: String(note.finger) } : {}),
   };
 }
@@ -386,7 +394,7 @@ onUnmounted(() => {
         {{ partName(part) }}
       </label>
     </fieldset>
-    <p>{{ lesson.hands[state.part][lang] }}</p>
+    <p v-for="hand in handsOf(state.part).toReversed()" :key="hand">{{ lesson.hands[hand][lang] }}</p>
     <component :is="keyboard" picture names :from="range.from" :to="range.to" :marks="handMarks" :name-of="keyName" />
     <p class="muted">{{ t("fingerNumbers") }}</p>
 

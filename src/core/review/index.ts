@@ -1,8 +1,10 @@
 // Concludes from dated observations what works, what is due again and where it is hardest. The only place with these
 // rules; their numbers are in src/data/learning-rules.json.
 import rules from "../../data/learning-rules.json" with { type: "json" };
-import type { BarResult, Part } from "../practice/index.ts";
+import { passageOf, type BarResult, type Part } from "../practice/index.ts";
 import { daysOf, type Day, type Progress } from "../progress/index.ts";
+import { pieceOf } from "../repertoire/index.ts";
+import { momentsOf } from "../score/index.ts";
 
 /** How far a bar or passage is, from not played to played well on different days. */
 export const LEVELS = ["new", "started", "works", "settled"] as const;
@@ -34,9 +36,10 @@ export function assess(
   [from, to]: readonly [from: number, to: number],
   today: number,
 ): Assessment {
-  const bars = Array.from({ length: to - from + 1 }, (_, i) =>
-    assessDays(daysOf(progress, piece, part, from + i), today),
-  );
+  // where the hand rests there is nothing to learn
+  const score = pieceOf(piece)?.score;
+  const played = score && new Set(momentsOf(score, passageOf({ part, from, to })).map((moment) => moment.bar));
+  const bars = [...(played ?? [])].map((bar) => assessDays(daysOf(progress, piece, part, bar), today));
   const weakest = Math.min(...bars.map((bar) => LEVELS.indexOf(bar.level)));
   return { level: LEVELS[weakest]!, due: bars.some((bar) => bar.due) };
 }

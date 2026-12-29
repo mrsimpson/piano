@@ -1,6 +1,18 @@
 // Contract of the block Progress: Record a Round, Take Progress Along.
 import { expect, test } from "vite-plus/test";
-import { addRound, daysOf, merge, NO_PROGRESS, readFile, writeFile, type Progress } from "./index.ts";
+import {
+  addRound,
+  daysOf,
+  fitted,
+  goOnAt,
+  lastPiece,
+  merge,
+  NO_PROGRESS,
+  readFile,
+  writeFile,
+  type Progress,
+} from "./index.ts";
+import { PIECES } from "../repertoire/index.ts";
 
 const bar = (stumbles: number, misses = 0) => [{ bar: 1, stumbles, misses, clean: stumbles + misses === 0 }];
 const rounds = (...days: number[]) =>
@@ -39,4 +51,36 @@ test("merging loses no day, prefers the day with more rounds and can be repeated
     [3, 2],
   ]);
   expect(merge(merged, theirs)).toEqual(merged);
+});
+
+test("remembers per piece where to go on, and which piece came last", () => {
+  const [left, both] = [
+    { part: "L", from: 3, to: 4 },
+    { part: "B", from: 1, to: 8 },
+  ] as const;
+  const progress = goOnAt(goOnAt(goOnAt(NO_PROGRESS, "ode-1", both), "kanon-1", both), "ode-1", left);
+  expect(progress.last).toEqual({ "ode-1": left, "kanon-1": both });
+  expect(lastPiece(progress)).toBe("ode-1");
+  expect(readFile(writeFile(progress, "2026-12-29"))).toMatchObject({ progress });
+  expect(readFile(writeFile(progress, "2026-12-29").replace('"L"', '"X"'))).toBe("broken");
+  // two devices: every piece stays, mine win and stay the last
+  const theirs = goOnAt(goOnAt(NO_PROGRESS, "ode-1", both), "elise-1", both);
+  expect(merge(progress, theirs).last).toEqual({ "ode-1": left, "kanon-1": both, "elise-1": both });
+  expect(lastPiece(merge(progress, theirs))).toBe("ode-1");
+});
+
+test("the whole repertoire fits into the browser; the pieces practised last keep all their days", () => {
+  const parts = ["R", "L", "B"] as const;
+  let progress = NO_PROGRESS;
+  for (const { id, score } of PIECES) {
+    const bars = Array.from({ length: score.bars }, (_, i) => ({ bar: i + 1, stumbles: 11, misses: 11, clean: true }));
+    for (const day of [20815, 20816, 20817])
+      for (const part of parts) progress = addRound(progress, id, part, bars, day);
+    progress = goOnAt(progress, id, { part: "B", from: 1, to: score.bars });
+  }
+  const kept = fitted(progress);
+  expect(2 * JSON.stringify(kept).length).toBeLessThan(95_000);
+  expect(daysOf(kept, PIECES[0]!.id, "R", 1)).toHaveLength(2);
+  expect(daysOf(kept, PIECES.at(-1)!.id, "R", 1)).toHaveLength(3);
+  expect(fitted(rounds(1, 2, 3))).toEqual(rounds(1, 2, 3));
 });

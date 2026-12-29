@@ -1,9 +1,9 @@
 // Contract of the block Learning Path: Suggest a Passage.
 import { expect, test } from "vite-plus/test";
-import { addRound, NO_PROGRESS, type Progress } from "../progress/index.ts";
+import { addRound, goOnAt, NO_PROGRESS, type Progress } from "../progress/index.ts";
 import type { Part } from "../practice/index.ts";
 import { pieceOf } from "../repertoire/index.ts";
-import { passageAfter, suggest } from "./index.ts";
+import { passageAfter, resume, share, suggest } from "./index.ts";
 
 const ode = pieceOf("ode-1")!;
 const TODAY = 10;
@@ -45,4 +45,17 @@ test("after a passage comes the next one, then the next hand, and nothing after 
 
 test("a bar practised on its own leads back to the shortest passage around it", () => {
   expect(passageAfter(ode, { part: "L", from: 3, to: 3 })).toEqual({ part: "L", from: 3, to: 4 });
+});
+
+test("goes on with a piece where the learner left it, a new piece starts at the beginning", () => {
+  expect(resume(NO_PROGRESS, ode, TODAY)).toEqual({ part: "R", from: 1, to: 2, reason: "next" });
+  const left = goOnAt(works(NO_PROGRESS, "R", 1, 2), ode.id, { part: "B", from: 5, to: 6 });
+  expect(resume(left, ode, TODAY + 9)).toEqual({ part: "B", from: 5, to: 6, reason: "resume" });
+  const gone = goOnAt(NO_PROGRESS, ode.id, { part: "B", from: 7, to: 20 });
+  expect(resume(gone, ode, TODAY)).toMatchObject({ part: "R", from: 1 });
+});
+
+test("counts how much of a piece works", () => {
+  expect(share(NO_PROGRESS, ode, TODAY)).toEqual({ works: 0, all: 21 });
+  expect(share(works(NO_PROGRESS, "L", 1, 4), ode, TODAY)).toEqual({ works: 3, all: 21 });
 });

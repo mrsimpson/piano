@@ -13,7 +13,7 @@ export interface Passage {
 }
 
 export interface Suggestion extends Passage {
-  reason: "next" | "due" | "enjoy";
+  reason: "next" | "due" | "enjoy" | "resume";
 }
 
 /** What to practise now: first what is due, then the first passage that does not work yet: right, left, both hands. */
@@ -30,6 +30,25 @@ export function suggest(progress: Progress, { id, lesson }: Piece, today: number
   const open = all.find((each) => LEVELS.indexOf(each.level) < LEVELS.indexOf("works"));
   const chosen = due ?? open ?? all.at(-1)!;
   return { part: chosen.part, from: chosen.from, to: chosen.to, reason: due ? "due" : open ? "next" : "enjoy" };
+}
+
+/**
+ * Where the learner goes on with a piece: at the passage they left it with, or at the first suggestion. A passage the
+ * piece no longer has counts as none.
+ */
+export function resume(progress: Progress, piece: Piece, today: number): Suggestion {
+  const last = progress.last?.[piece.id];
+  if (!last || last.from > last.to || last.to > piece.score.bars) return suggest(progress, piece, today);
+  return { ...last, reason: "resume" };
+}
+
+/** How many of the piece's passages work: all portions of the lesson with each hand and both. */
+export function share(progress: Progress, { id, lesson }: Piece, today: number): { works: number; all: number } {
+  const levels = PARTS.flatMap((part) =>
+    lesson.sections.map((section) => assess(progress, id, part, section, today).level),
+  );
+  const works = levels.filter((level) => LEVELS.indexOf(level) >= LEVELS.indexOf("works")).length;
+  return { works, all: levels.length };
 }
 
 /**

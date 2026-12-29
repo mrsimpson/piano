@@ -1,5 +1,5 @@
 // Writes a passage of the app's own model in the notation the drawing library reads.
-import { barTicks, notesOf, QUARTER, type Hand, type Note, type Score } from "../../core/score/index.ts";
+import { barTicks, notesOf, raisedBy, QUARTER, type Hand, type Note, type Score } from "../../core/score/index.ts";
 
 export interface AbcOptions {
   hands: readonly Hand[];
@@ -11,14 +11,24 @@ export interface AbcOptions {
   nameOf?: ((key: number) => string) | undefined;
 }
 
-const LETTERS = ["C", "^C", "D", "^D", "E", "F", "^F", "G", "^G", "A", "^A", "B"];
+const LETTERS = ["C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B"];
+const isSharp = (key: number) => [1, 3, 6, 8, 10].includes(key % 12);
 
-function pitch(key: number): string {
-  const name = LETTERS[key % 12]!;
-  const octave = Math.floor(key / 12) - 5;
-  if (octave > 0) return name.toLowerCase() + "'".repeat(octave - 1);
-  return name + ",".repeat(-octave);
+/** Writes sharps and naturals only where the signature and the bar so far do not say them. */
+function speller(sharps: number) {
+  const raised = raisedBy(sharps);
+  const inBar = new Map<number, boolean>();
+  return (key: number): string => {
+    const white = isSharp(key) ? key - 1 : key;
+    const sign = isSharp(key) === (inBar.get(white) ?? raised.includes(white % 12)) ? "" : isSharp(key) ? "^" : "=";
+    inBar.set(white, isSharp(key));
+    const name = LETTERS[key % 12]!;
+    const octave = Math.floor(key / 12) - 5;
+    return sign + (octave > 0 ? name.toLowerCase() + "'".repeat(octave - 1) : name + ",".repeat(-octave));
+  };
 }
+/** C, G, D and so on: one sharp more each. */
+const KEYS = ["C", "G", "D", "A", "E", "B", "F#", "C#"];
 
 function length(ticks: number): string {
   let [a, b] = [ticks, QUARTER];
@@ -38,27 +48,31 @@ export function chordsOf(score: Score, hand: Hand, from: number, to: number): No
 
 export function toAbc(score: Score, { hands, from, to, barsPerLine, fingers, nameOf }: AbcOptions): string {
   const bar = barTicks(score);
+  // short notes share a beam within a beat; in 3/8 all of a bar do
+  const beam = score.meter[1] === 8 ? bar : QUARTER;
   const voice = (hand: Hand, number: number) => {
     let at = (number - 1) * bar;
     let music = "";
+    const pitch = speller(score.sharps);
     const names: string[] = [];
     for (const chord of chordsOf(score, hand, number, number)) {
       const { start, length: ticks } = chord[0]!;
-      if (start > at) music += `z${length(start - at)} `;
+      if (start > at) music += ` z${length(start - at)} `;
       const marks = fingers ? chord.map((note) => (note.finger ? `!${note.finger}!` : "")).join("") : "";
       const keys = chord.map((note) => pitch(note.key)).join("");
-      music += `${marks}${chord.length > 1 ? `[${keys}]` : keys}${length(ticks)} `;
+      music += `${marks}${chord.length > 1 ? `[${keys}]` : keys}${length(ticks)}`;
+      if (ticks >= QUARTER || (start + ticks) % beam === 0) music += " ";
       if (nameOf) names.push(chord.map((note) => nameOf(note.key)).join("~"));
       at = start + ticks;
     }
-    if (at < number * bar) music += `z${length(number * bar - at)} `;
+    if (at < number * bar) music += ` z${length(number * bar - at)} `;
     return { music, names: names.join(" ") };
   };
   const lines = [
     "X:1",
     `M:${score.meter.join("/")}`,
     "L:1/4",
-    "K:C",
+    `K:${KEYS[score.sharps]}`,
     ...(hands.length > 1 ? ["%%score {R L}"] : []),
     ...hands.map((hand) => `V:${hand} clef=${hand === "R" ? "treble" : "bass"}`),
   ];
