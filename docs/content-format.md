@@ -99,10 +99,13 @@ The app keeps what it observed, not what it concluded. A verdict such as "learne
 change later, and progress stays.
 
 ```json
-{ "v": 1, "aids": { "bars": false, "colours": false, "noteNames": true, "fingers": true },
+{ "v": 1, "place": "piano",
+  "aids": { "staves": true, "bars": false, "colours": false, "names": true, "fingers": false, "nextKey": true },
   "openUntil": "stage-2", "confirmed": ["five-finger-position"],
   "scores": { "ode-1": { "R": { "1": [[20815, 4, 2, 1, 0, 0], [20817, 2, 2, 0, 0, 60]] } } } }
 ```
+
+`place` is where the learner plays, `piano` or `screen`; `aids` is what they want to see. Both are missing until the learner changes them.
 
 Per score, hand (`R`, `L`, `B` for both together) and bar it holds the last three days of practice, newest last. One day is one list:
 
