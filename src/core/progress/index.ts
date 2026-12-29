@@ -34,6 +34,8 @@ export interface Progress {
   aids?: Aids;
   /** Missing until the learner changed it: a piano. */
   place?: Place;
+  /** Whether to keep a recording that the learner can save. Missing until the learner changed it: no. */
+  records?: boolean;
   scores: Readonly<Record<string, Readonly<Partial<Record<Part, Bars>>>>>;
 }
 
@@ -123,6 +125,7 @@ export function readFile(text: string): { exported: string; progress: Progress }
 export function isProgress(value: unknown): value is Progress {
   if (!isRecord(value) || value["v"] !== 1 || !isRecord(value["scores"])) return false;
   if (value["aids"] !== undefined && !isAids(value["aids"])) return false;
+  if (value["records"] !== undefined && typeof value["records"] !== "boolean") return false;
   if (value["place"] !== undefined && !PLACES.some((place) => place === value["place"])) return false;
   return Object.values(value["scores"]).every(
     (parts) =>

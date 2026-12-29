@@ -182,6 +182,21 @@ involves: bb-path-page, bb-app, bb-tutor, bb-repertoire, bb-score, bb-screen-key
 :::
 ```
 
+## Saving a recording of the playing
+
+The learner turns on recording in the settings. The Practice Room opens the microphone anew and asks it to keep the last three
+minutes. For every attack it notes the strengths and what Practice made of them. On request the File Saver hands out sound and
+notes as one file. Turning recording off or leaving the piece drops both. Nothing is stored or sent.
+
+```arc42
+:::runtime-scenario
+id: scenario-save-recording
+title: Saving a recording of the playing
+trigger: The app does not recognise notes, and the learner wants to show how it sounded
+involves: bb-practice-room, bb-microphone, bb-practice, bb-file-saver
+:::
+```
+
 ## Adding a piece
 
 The import reads the notation, lists what it could not take over and builds the score, which refuses what cannot be played.

@@ -1105,7 +1105,8 @@ requires: if-host-logic, if-record-rounds, if-suggest-passage, if-provide-lesson
 
 ### Path Page
 
-Shows what to practise now, lets the learner choose how to see the notes, and saves and loads progress as a file.
+Shows what to practise now, lets the learner choose how to see the notes, and loads progress from a file. To save one, it
+asks the File Saver.
 
 ```arc42
 :::building-block
@@ -1114,7 +1115,7 @@ title: Path Page
 technology: Vue
 parent: bb-interactive-ui
 path: src/ui/path
-requires: if-record-rounds, if-take-progress-along, if-provide-lessons, if-suggest-passage
+requires: if-record-rounds, if-take-progress-along, if-provide-lessons, if-suggest-passage, if-save-file
 :::
 ```
 
@@ -1135,7 +1136,7 @@ path: src/ui/path/PathPage.vue
 ### Practice Room
 
 Runs the practice of a piece: choosing a passage, playing it, and what came out. After a round it goes on by itself: to the
-passage that Learning Path names if it went well, else to the same one. Defines what it needs from instrument,
+passage that Learning Path names if it went well, else to the same one. On request it records the playing. Defines what it needs from instrument,
 keyboard, view and sound.
 
 ```arc42
@@ -1145,7 +1146,7 @@ title: Practice Room
 technology: Vue
 parent: bb-interactive-ui
 path: src/ui/practice-room
-requires: if-judge-playing, if-record-rounds, if-provide-lessons, if-assess-progress, if-find-notes, if-a11y, if-suggest-passage
+requires: if-judge-playing, if-record-rounds, if-provide-lessons, if-assess-progress, if-find-notes, if-a11y, if-suggest-passage, if-save-file
 :::
 ```
 
@@ -1222,7 +1223,7 @@ path: src/ui/practice-room/piano-sound.ts
 
 ### Acoustic Test View
 
-Shows the keys to press, passes on what was heard, and shows the result. Saves the recording only on request.
+Shows the keys to press, passes on what was heard, and shows the result. Hands the recording to the File Saver only on request.
 
 ```arc42
 :::building-block
@@ -1231,7 +1232,7 @@ title: Acoustic Test View
 technology: Vue, SVG
 parent: bb-interactive-ui
 path: src/ui/acoustic-test
-requires: if-evaluate-run, if-a11y, if-translator, if-messages
+requires: if-evaluate-run, if-a11y, if-translator, if-messages, if-save-file
 :::
 ```
 
@@ -1267,7 +1268,7 @@ path: src/ui/acoustic-test/ear.ts
 ### Microphone
 
 Adapter: notices attacks in the sound of a real piano and explains the increase of the spectrum by notes with their
-overtones. Often confuses octaves. For practising it keeps only the last seconds of sound.
+overtones. Often confuses octaves. For practising it keeps only the last seconds of sound, or three minutes if the learner wants a recording.
 
 ```arc42
 :::building-block
@@ -1410,6 +1411,34 @@ path: src/ui/progress-store/index.ts
 :::
 ```
 
+### File Saver
+
+Hands a file to the learner: as a download, or through the share sheet if the app runs from the home screen.
+
+```arc42
+:::building-block
+id: bb-file-saver
+title: File Saver
+technology: TypeScript
+parent: bb-interactive-ui
+path: src/ui/file-saver
+:::
+```
+
+#### Save a File
+
+Takes a name and a text, and turns a recording into text.
+
+```arc42
+:::interface
+id: if-save-file
+title: Save a File
+provider: bb-file-saver
+protocol: TypeScript import
+path: src/ui/file-saver/index.ts
+:::
+```
+
 ```arc42
 :::diagram
 id: building-blocks-app-ui
@@ -1430,6 +1459,7 @@ flowchart TB
         bb-score-views["Score Views"]
         bb-sound["Sound"]
         bb-progress-store["Progress Store"]
+        bb-file-saver["File Saver"]
     end
     bb-app -->|"if-show-test"| bb-acoustic-test-view
     bb-app -->|"if-show-path"| bb-path-page
@@ -1444,6 +1474,9 @@ flowchart TB
     bb-screen-keys -->|"if-show-keyboard"| bb-practice-room
     bb-score-views -->|"if-show-passage"| bb-practice-room
     bb-sound -->|"if-sound-notes"| bb-practice-room
+    bb-path-page -->|"if-save-file"| bb-file-saver
+    bb-practice-room -->|"if-save-file"| bb-file-saver
+    bb-acoustic-test-view -->|"if-save-file"| bb-file-saver
 ```
 
 <!-- app: end ui -->

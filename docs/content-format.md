@@ -105,7 +105,8 @@ change later, and progress stays.
   "scores": { "ode-1": { "R": { "1": [[20815, 4, 2, 1, 0, 0], [20817, 2, 2, 0, 0, 60]] } } } }
 ```
 
-`place` is where the learner plays, `piano` or `screen`; `aids` is what they want to see. Both are missing until the learner changes them.
+`place` is where the learner plays, `piano` or `screen`; `aids` is what they want to see. `records` says whether to keep a recording of the
+playing; the recording itself is never stored. All are missing until the learner changes them.
 
 Per score, hand (`R`, `L`, `B` for both together) and bar it holds the last three days of practice, newest last. One day is one list:
 

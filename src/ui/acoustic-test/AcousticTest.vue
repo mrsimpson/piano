@@ -9,11 +9,12 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import { EarError, type Ear, type Heard } from "./ear.ts";
 import Keyboard from "./Keyboard.vue";
-import { saveRecording } from "./save-recording.ts";
+import { asText, useFileSaver } from "../file-saver/index.ts";
 
 const props = defineProps<{ state: State; lang: string; createEar: () => Ear }>();
 const emit = defineEmits<{ input: [input: Input] }>();
 const t = props.lang === "en" ? translator(en, "en-GB") : translator(de);
+const saveFile = useFileSaver();
 const send = (name: string, value?: Json) => emit("input", { kind: "action", name, ...(value ? { value } : {}) });
 
 const SILENCE_MS = 3000;
@@ -21,7 +22,6 @@ const problem = ref<string>();
 const opening = ref(false);
 const prompt = ref<HTMLElement>();
 const ear = shallowRef<Ear>();
-const download = ref<HTMLAnchorElement>();
 let device = "";
 onMounted(() => {
   device = navigator.userAgent;
@@ -100,14 +100,16 @@ function stop() {
 }
 
 async function save() {
-  if (!ear.value || !download.value) return;
-  await saveRecording(download.value, ear.value.recording(), {
+  if (!ear.value) return;
+  const notes = {
     version: 1,
     device,
     moments: MOMENTS,
     log,
     results: props.state.results,
-  });
+    audio: await asText(ear.value.recording()),
+  };
+  await saveFile("akustik-test.json", JSON.stringify(notes));
 }
 
 watch(
@@ -188,7 +190,6 @@ onUnmounted(() => ear.value?.close());
         </table>
       </details>
       <p>{{ t("saveHint") }}</p>
-      <a ref="download" hidden></a>
       <div class="buttons">
         <button type="button" class="main" @click="save">{{ t("save") }}</button>
         <button type="button" @click="begin">{{ t("restart") }}</button>

@@ -167,5 +167,9 @@
   "goesOnAgain": "Once more in a moment.",
   "playOn": "Or just start playing.",
   "goOnWith": "Go on: {passage}",
-  "stay": "Pause"
+  "stay": "Pause",
+  "recording": "Recording",
+  "records": "Record my playing",
+  "recordsHint": "Helps when the app does not recognise notes. It keeps the last three minutes on your device until you leave the piece or start again. The file holds everything the microphone hears, voices too. It also names your browser and device.",
+  "listeningRecords": "The microphone listens and records."
 }
