@@ -86,14 +86,22 @@ const barsName = (from: number, to: number) =>
 const sectionName = ([from, to]: readonly [number, number]) =>
   from === 1 && to === piece.value.score.bars ? props.t("whole") : barsName(from, to);
 
-const shown = computed(() => demo.value ?? props.state.index);
-const now = computed(() => moments.value[shown.value]);
+const isDone = computed(() => props.state.phase === "done");
+/** What stands on the page: after a round already what comes next, so that nothing moves when it begins. */
+const stage = computed<Passage>(() => (isDone.value && upcoming.value) || props.state);
+const stageMoments = computed(() => (isDone.value ? momentsIn({ ...props.state, ...stage.value }) : moments.value));
+const shown = computed(() => {
+  if (demo.value !== undefined) return demo.value;
+  if (isDone.value) return upcoming.value ? 0 : null;
+  return props.state.index;
+});
+const now = computed(() => (shown.value === null ? undefined : stageMoments.value[shown.value]));
 const missing = computed(() =>
   (now.value?.notes ?? []).filter((note) => demo.value !== undefined || !props.state.heard.includes(note.key)),
 );
 
 function listOf(notes: readonly Note[], name: (note: Note) => string): string {
-  if (props.state.part !== "B") return notes.map(name).join(", ");
+  if (stage.value.part !== "B") return notes.map(name).join(", ");
   return notes.map((note) => props.t(`with-hand-${note.hand}`, { what: name(note) })).join(", ");
 }
 /** The note that was meant when the right name was played too high or too low. */
@@ -103,33 +111,21 @@ const sameName = computed(() => {
 });
 const say = computed(() => {
   const { state, t } = props;
+  if (opening.value) return t("beQuietShort");
   if (demo.value !== undefined) return t("listen");
+  if (shown.value === null) return t("done");
   const notes = listOf(missing.value, (note) => keyName(note.key));
   if (state.slip === "unsure") return t("unsure", { notes });
   if (typeof state.slip === "number")
     return t(sameName.value ? "wrongOctave" : "wrongKey", { key: keyName(state.slip), notes });
   if (state.heard.length > 0) return t("also", { notes });
-  if (state.index === 0) return t("first", { notes });
+  if (shown.value === 0) return t("first", { notes });
   const before = moments.value[state.index - 1]?.notes.map((note) => note.key).join();
   return t(before === now.value?.notes.map((note) => note.key).join() ? "again-notes" : "next", { notes });
 });
-const hint = computed(() => {
-  const { state, t } = props;
-  if (demo.value !== undefined) return t("listenHint");
-  if (state.slip === "unsure") return t("unsureHint");
-  const goal = sameName.value ?? (missing.value.length === 1 ? missing.value[0] : undefined);
-  if (typeof state.slip === "number" && goal) {
-    return t(goal.key > state.slip ? "goRight" : "goLeft");
-  }
-  const fingers = listOf(missing.value, (note) => (note.finger ? t(`finger-${note.finger}`) : ""));
-  const beats = Math.max(0, ...missing.value.map((note) => note.length / beatTicks(piece.value.score)));
-  const line = `${fingers}. ${beats > 1 ? t("long", { beats }) : ""}`.trim();
-  return line.charAt(0).toUpperCase() + line.slice(1);
-});
-
 /** All notes of the chosen hands: the hand lies the same way in every passage. */
 const notesInPiece = computed(() =>
-  notesOf(piece.value.score, { hands: handsOf(props.state.part), from: 1, to: piece.value.score.bars }),
+  notesOf(piece.value.score, { hands: handsOf(stage.value.part), from: 1, to: piece.value.score.bars }),
 );
 const range = computed(() => {
   const keys = notesInPiece.value.map((note) => note.key);
@@ -179,12 +175,11 @@ const upcoming = computed(() => {
   const { part, from, to } = props.state;
   return isClean.value ? following.value : { part, from, to };
 });
-const upcomingMoments = computed(() => momentsIn({ ...props.state, ...upcoming.value }));
 const passageName = ({ part, from, to }: Passage) =>
   part === props.state.part ? barsName(from, to) : `${barsName(from, to)}, ${partName(part)}`;
 const plan = computed(() => {
-  if (!goesOn.value || !upcoming.value) return "";
-  return isClean.value ? props.t("goesOnNext", { passage: passageName(upcoming.value) }) : props.t("goesOnAgain");
+  if (!goesOn.value || !upcoming.value) return outlook.value;
+  return isClean.value ? props.t("goOnWith", { passage: passageName(upcoming.value) }) : props.t("onceMore");
 });
 /** Whether the app goes on by itself; the learner can stop it. */
 const goesOn = ref(false);
@@ -200,6 +195,7 @@ function stay() {
   clearTimeout(goOnTimer);
   goesOn.value = false;
 }
+const hasSettled = () => performance.now() - doneAt > SETTLE_MS;
 function goOn() {
   if (upcoming.value) void begin(upcoming.value);
 }
@@ -249,7 +245,7 @@ async function listen(): Promise<boolean> {
     const ownSound = performance.now() < deafUntil;
     if (ownSound) return log.value?.add({ at, strengths }, undefined);
     // who plays on during the pause need not wait for its end
-    if (goesOn.value && performance.now() - doneAt > SETTLE_MS) goOn();
+    if (goesOn.value && hasSettled()) goOn();
     void nextTick(() => {
       const before = props.state;
       if (before.phase === "playing") send("sounded", { at, strengths });
@@ -265,7 +261,8 @@ function press(key: number, at: number) {
   if (demo.value !== undefined) return;
   deafen(DEAF_MS);
   props.sound.play(key, 1);
-  send("played", { key, at: Math.round(at) });
+  if (isDone.value && hasSettled()) goOn();
+  void nextTick(() => send("played", { key, at: Math.round(at) }));
 }
 
 async function save() {
@@ -312,6 +309,11 @@ function pick(index: number) {
 }
 const move = (step: number) => pick(sectionIndex.value + step);
 
+function toggleSettings() {
+  showsSettings.value = !showsSettings.value;
+  stay();
+}
+
 function stop() {
   endDemo();
   hush();
@@ -325,7 +327,7 @@ watch(
     if (phase === "choose") hush();
     if (phase === "done") {
       waitToGoOn();
-      announce([verdict.value, outlook.value, plan.value].filter(Boolean).join(" "));
+      announce(`${verdict.value} ${plan.value}`.trim());
     } else stay();
     await nextTick();
     (phase === "choose" ? choice : prompt).value?.focus();
@@ -408,7 +410,7 @@ onUnmounted(() => {
         class="settings"
         :aria-label="t('settings')"
         :aria-expanded="showsSettings"
-        @click="showsSettings = !showsSettings"
+        @click="toggleSettings"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
@@ -455,14 +457,26 @@ onUnmounted(() => {
     <header>
       <div>
         <h2>{{ lesson.title[lang] }}</h2>
-        <p class="muted">{{ barsName(state.from, state.to) }}, {{ partName(state.part) }}</p>
+        <p class="muted">
+          {{ barsName(stage.from, stage.to) }}, {{ partName(stage.part) }}
+          <svg
+            v-if="instrument && !opening"
+            :class="['ear', { records: log }]"
+            viewBox="0 0 24 24"
+            role="img"
+            :aria-label="t(log ? 'listeningRecords' : 'listening')"
+          >
+            <path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3" />
+            <path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" />
+          </svg>
+        </p>
       </div>
       <button
         type="button"
         class="settings"
         :aria-label="t('settings')"
         :aria-expanded="showsSettings"
-        @click="showsSettings = !showsSettings"
+        @click="toggleSettings"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
@@ -485,30 +499,51 @@ onUnmounted(() => {
       @save="save"
     />
 
-    <template v-if="state.phase === 'playing'">
-      <div class="prompt">
-        <p ref="prompt" tabindex="-1" :class="['say', { slip: state.slip !== null }]">{{ say }}</p>
-        <p class="muted">{{ hint }}</p>
-      </div>
-      <div class="notes">
-        <component
-          :is="view"
-          :score="piece.score"
-          :moments="moments"
-          :current="shown"
-          :aids="aids"
-          :name-of="keyName"
-          :colour-of="colourOf"
-        />
-      </div>
-      <p v-if="opening" role="status">{{ t("beQuietShort") }}</p>
-      <p v-else-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
-      <p v-else-if="instrument" class="muted">{{ t(log ? "listeningRecords" : "listening") }}</p>
-      <div class="buttons">
-        <button v-if="demo === undefined" type="button" @click="playDemo()">{{ t("demo") }}</button>
-        <button v-else type="button" @click="endDemo">{{ t("demoStop") }}</button>
-        <button type="button" @click="send('begin')">{{ t("fromStart") }}</button>
-        <button type="button" @click="send('skip')">{{ t("skipNote") }}</button>
+    <div class="prompt">
+      <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
+      <p ref="prompt" tabindex="-1" :class="['say', { slip: state.slip !== null }]">{{ say }}</p>
+    </div>
+    <div class="notes">
+      <component
+        :is="view"
+        :score="piece.score"
+        :moments="stageMoments"
+        :current="shown"
+        :aids="aids"
+        :name-of="keyName"
+        :colour-of="colourOf"
+      />
+    </div>
+    <div :class="['buttons', { waiting: isDone }]">
+      <button v-if="demo === undefined" type="button" @click="playDemo()">{{ t("demo") }}</button>
+      <button v-else type="button" @click="endDemo">{{ t("demoStop") }}</button>
+      <button type="button" @click="send('begin')">{{ t("fromStart") }}</button>
+      <button type="button" @click="send('skip')">{{ t("skipNote") }}</button>
+    </div>
+    <div class="dock">
+      <div v-if="isDone" class="toast" :style="{ '--time': `${GO_ON_MS}ms` }">
+        <div v-if="goesOn" class="rest"></div>
+        <div class="result">
+          <p>
+            <strong>{{ verdict }}</strong>
+            <span v-if="plan" class="muted">{{ plan }}</span>
+          </p>
+          <button v-if="goesOn" type="button" @click="stay">{{ t("stay") }}</button>
+        </div>
+        <div v-if="!goesOn" class="buttons">
+          <button v-if="following" type="button" :class="{ main: isClean }" @click="begin(following)">
+            {{ t("goOnWith", { passage: passageName(following) }) }}
+          </button>
+          <button type="button" :class="{ main: !isClean || !following }" @click="begin()">{{ t("onceMore") }}</button>
+          <button
+            v-if="worst !== undefined && state.from !== state.to"
+            type="button"
+            @click="begin({ part: state.part, from: worst, to: worst })"
+          >
+            {{ t("practiseBar", { bar: worst }) }}
+          </button>
+          <button v-if="log" type="button" @click="save">{{ t("save") }}</button>
+        </div>
       </div>
       <component
         :is="keyboard"
@@ -521,42 +556,6 @@ onUnmounted(() => {
         :name-of="keyName"
         :label-of="keyLabel"
         @press="press"
-      />
-    </template>
-
-    <div v-else class="done">
-      <p ref="prompt" tabindex="-1" class="say">{{ verdict }}</p>
-      <p v-if="outlook">{{ outlook }}</p>
-      <p v-if="plan" class="muted">{{ plan }} {{ instrument ? t("playOn") : "" }}</p>
-      <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
-      <div class="buttons">
-        <button v-if="isClean && following" type="button" class="main" @click="begin(following)">
-          {{ t("goOnWith", { passage: passageName(following) }) }}
-        </button>
-        <button type="button" :class="{ main: !isClean || !following }" @click="begin()">{{ t("onceMore") }}</button>
-        <button v-if="!isClean && following" type="button" @click="begin(following)">
-          {{ t("goOnWith", { passage: passageName(following) }) }}
-        </button>
-        <button v-if="goesOn" type="button" @click="stay">{{ t("stay") }}</button>
-      </div>
-      <button v-if="log" type="button" class="quiet" @click="save">{{ t("save") }}</button>
-      <button
-        v-if="worst !== undefined && state.from !== state.to"
-        type="button"
-        class="quiet"
-        @click="begin({ part: state.part, from: worst, to: worst })"
-      >
-        {{ t("practiseBar", { bar: worst }) }}
-      </button>
-      <component
-        :is="view"
-        v-if="upcoming"
-        :score="piece.score"
-        :moments="upcomingMoments"
-        :current="0"
-        :aids="aids"
-        :name-of="keyName"
-        :colour-of="colourOf"
       />
     </div>
   </section>
@@ -757,12 +756,6 @@ button {
   font: inherit;
 }
 
-.quiet {
-  padding-inline: 0;
-  border: 0;
-  text-decoration: underline;
-}
-
 .main {
   border-color: var(--page-accent);
   background: var(--page-accent);
@@ -798,18 +791,40 @@ header h2 {
   font-size: 1.05rem;
 }
 
+header h2,
+header p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 header p {
   margin: 0;
   font-size: 0.875rem;
 }
 
+/* room for two lines, so that the notes stay where they are */
 .prompt {
-  min-height: 5.25rem;
+  min-height: 4rem;
+}
+
+.ear {
+  width: 1rem;
+  vertical-align: -0.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.records {
+  color: var(--page-wrong);
+  fill: currentColor;
 }
 
 .say {
   margin: 0.5rem 0 0.25rem;
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -830,11 +845,72 @@ header p {
 .screen-keys {
   --keys-height: clamp(8rem, 22vh, 14rem);
 
+  background: var(--page-background);
+}
+
+.dock {
   position: sticky;
   bottom: 0;
-  z-index: 1;
+  z-index: 3;
   flex: none;
-  background: var(--page-background);
+}
+
+/* the toast covers these; they keep their place */
+.waiting {
+  visibility: hidden;
+}
+
+/* lies over the page, so that nothing moves when it comes and goes */
+.toast {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  box-sizing: border-box;
+  max-width: 34rem;
+  margin: auto;
+  padding: 0.5rem 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--page-border);
+  border-radius: 0.75rem;
+  background: var(--page-surface);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 20%);
+}
+
+.rest {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0.25rem;
+  background: var(--page-accent);
+  transform-origin: left;
+  animation: run-out var(--time) linear forwards;
+}
+
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.result p {
+  margin: 0.25rem 0;
+}
+
+.result span {
+  display: block;
+}
+
+.result button {
+  flex: none;
 }
 
 @media (width < 30rem) {

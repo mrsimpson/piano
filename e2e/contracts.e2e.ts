@@ -136,7 +136,7 @@ for (const [view, look] of [
 test("Remember Progress: a round is still there after a reload", async ({ page }) => {
   await practise(page, "Tasten am Bildschirm");
   await press(page, ...BARS_1_AND_2);
-  await expect(page.getByText("Durchgespielt").or(page.getByText("Ohne Hänger")).first()).toBeVisible();
+  await expect(page.getByText(/Ohne Hänger|gezögert|danebengelegen/).first()).toBeVisible();
   await page.reload();
   expect(await levelOfBars1And2(page)).toContain("angefangen");
 });
@@ -160,7 +160,7 @@ test("Take Progress Along: a file moves progress to another device after the lea
 }) => {
   await practise(page, "Tasten am Bildschirm");
   await press(page, ...BARS_1_AND_2);
-  await expect(page.getByRole("button", { name: "Noch einmal" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Anhalten" })).toBeVisible();
   await page.goto("app/#weg");
   await page.getByText("Lernstand sichern und laden").click();
   const download = page.waitForEvent("download");
@@ -225,7 +225,7 @@ test("Practise a Piece: a clean round leads on to the next passage without a tou
 test("Practise a Piece: after a slip the same passage comes again, unless the learner pauses", async ({ page }) => {
   await practise(page, "Tasten am Bildschirm", "linke Hand");
   await press(page, "tiefes D", "tiefes C", "tiefes G");
-  await expect(page.getByText("Gleich noch einmal").first()).toBeVisible();
+  await expect(page.getByText("In Takt 1 danebengelegen").first()).toBeVisible();
   await expect(page.getByText("Fang an: C").first()).toBeVisible();
   await expect(page.getByText("Takte 1 bis 2, linke Hand")).toBeVisible();
   await press(page, "tiefes D", "tiefes C", "tiefes G");
@@ -242,7 +242,7 @@ test("Practise a Piece: at the piano, who plays on starts the next passage at on
   await expect(page.getByText("Weiter: G").first()).toBeVisible();
   await page.waitForTimeout(800);
   await strike(55);
-  await expect(page.getByText("Oder spiel einfach los")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Anhalten" })).toBeVisible();
   await page.waitForTimeout(1000);
   await strike(48);
   // sooner than the pause would end by itself, and the note that started the passage counts
@@ -253,12 +253,12 @@ test("Practise a Piece: at the piano, who plays on starts the next passage at on
 test("Practise a Piece: records only on request, and saves sound and notes as a file", async ({ page }) => {
   const strike = await pianoInTheRoom(page);
   await practise(page, "Klavier, das Mikrofon", "linke Hand");
-  await expect(page.getByText("Das Mikrofon hört zu.")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Das Mikrofon hört zu." })).toBeVisible();
   const saves = page.getByRole("button", { name: "Aufnahme speichern" });
   await page.getByRole("button", { name: "Einstellungen" }).click();
   await expect(saves).toBeHidden();
   await page.getByLabel("Mein Spiel aufnehmen").check();
-  await expect(page.getByText("Das Mikrofon hört zu und nimmt auf.")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Das Mikrofon hört zu und nimmt auf." })).toBeVisible();
   await strike(48);
   await expect(page.getByText("Weiter: G").first()).toBeVisible();
   const download = page.waitForEvent("download");
@@ -271,4 +271,29 @@ test("Practise a Piece: records only on request, and saves sound and notes as a 
   // off means gone
   await page.getByLabel("Mein Spiel aufnehmen").uncheck();
   await expect(saves).toBeHidden();
+});
+
+test("Practise a Piece: the result comes and goes without moving the notes, and a pressed key ends it", async ({
+  page,
+}) => {
+  await practise(page, "Tasten am Bildschirm", "linke Hand");
+  const places = () =>
+    page.evaluate(() =>
+      ["[data-moment]", ".screen-keys"].map((each) =>
+        Math.round(document.querySelector(each)!.getBoundingClientRect().top),
+      ),
+    );
+  await page.waitForTimeout(300);
+  const before = await places();
+  await press(page, "tiefes D");
+  expect(await places()).toEqual(before);
+  await press(page, "tiefes C", "tiefes G");
+  const toast = page.getByText("In Takt 1 danebengelegen");
+  await expect(toast).toBeVisible();
+  expect(await places()).toEqual(before);
+  await page.waitForTimeout(800);
+  await press(page, "tiefes C");
+  await expect(page.getByText("Weiter: G").first()).toBeVisible({ timeout: 1000 });
+  await expect(toast).toBeHidden();
+  expect(await places()).toEqual(before);
 });

@@ -242,7 +242,8 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [x] Nach einer Runde von allein weiter: ohne Hänger zur nächsten Stelle, sonst noch einmal; schwerster Takt nur als Nebenweg (Rückmeldung vom 2026-12-29)
 - [x] Beidhändig zuverlässiger hören: spätere zweite Hand, leiser Bass, kein Hängenbleiben an einem überhörten Ton (Rückmeldung vom 2026-12-29; Messung in `docs/microphone-trial.md`)
 - [x] Gespieltes auf Wunsch aufnehmen und als Datei speichern (Rückmeldung vom 2026-12-29)
-- [ ] Beidhändiges Hören am echten Klavier bestätigen
+- [x] Beidhändiges Hören am echten Klavier bestätigt (Rückmeldung vom 2026-12-29)
+- [x] Ruhiger üben: keine Fingertexte, Ergebnis als Toast mit Restzeit, nichts springt (Rückmeldung vom 2026-12-29)
 - [ ] Sichern und Laden am iPhone in Safari und vom Home-Bildschirm prüfen
 - [x] `Practice Room` und `App` fügen alles zusammen
 - [ ] Mit je einem Kind und einem Erwachsenen ausprobieren (nur ein Mensch kann das); **Entscheidung 2:** was sich ändern muss
