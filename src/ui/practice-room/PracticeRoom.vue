@@ -295,14 +295,16 @@ onUnmounted(() => {
       :colour-of="colourOf"
     />
 
-    <p v-if="opening" role="status">{{ t("beQuietShort") }}</p>
-    <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
-    <div class="buttons">
-      <button type="button" class="main" :disabled="opening" @click="begin(true)">{{ t("playPiano") }}</button>
-      <button type="button" :disabled="opening" @click="begin(false)">{{ t("playScreen") }}</button>
-    </div>
     <p class="muted">{{ t("playHint") }}</p>
     <p class="muted source">{{ lesson.source }}</p>
+    <div class="start">
+      <p v-if="opening" role="status">{{ t("beQuietShort") }}</p>
+      <p v-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
+      <div class="buttons">
+        <button type="button" class="main" :disabled="opening" @click="begin(true)">{{ t("playPiano") }}</button>
+        <button type="button" :disabled="opening" @click="begin(false)">{{ t("playScreen") }}</button>
+      </div>
+    </div>
   </section>
 
   <section v-else class="play" :aria-label="lesson.title[lang]">
@@ -389,6 +391,30 @@ h2:focus,
 
 .source {
   font-size: 0.875rem;
+}
+
+/* always in reach, however many notes stand above */
+.start {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: 1rem;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--page-border-soft);
+  background: var(--page-background);
+}
+
+.start button {
+  flex: auto;
+}
+
+.start .buttons {
+  margin-bottom: 0;
+}
+
+/* what gets the focus must not hide behind the buttons */
+.choose :is(a, input, select, button) {
+  scroll-margin-bottom: 6rem;
 }
 
 .problem {
@@ -577,6 +603,15 @@ header p {
 }
 
 @media (width < 30rem) {
+  .sections select {
+    padding-inline: 0.4rem;
+  }
+
+  .start button {
+    padding-inline: 0.4rem;
+    font-size: 0.875rem;
+  }
+
   .play button:not(.key) {
     padding-inline: 0.6rem;
     font-size: 0.9375rem;
