@@ -167,8 +167,8 @@ involves: bb-app, bb-tutor, bb-acoustic-test-view, bb-microphone, bb-acoustic-te
 The App opens the piece at the passage Learning Path suggests. The Practice Room starts the microphone, listens to the quiet
 room for two seconds and shows the first notes. The microphone reports each attack; Practice confirms the asked notes and
 goes on, or stays and says so. After the last note, Practice names per bar where the learner hesitated. The App adds the
-round to the progress and stores it. After three seconds, or as
-soon as the learner plays on, the next round begins: the passage that follows, or the same one after a stumble. The microphone
+round to the progress and stores it. The result lies over the page for
+three seconds, while the page already shows what comes next. After that, or as soon as the learner plays on, the next round begins: the passage that follows, or the same one after a stumble. The microphone
 stays open meanwhile. If one of several notes was not heard and the learner plays on, the app passes that note, but only once in a row. While the app
 itself sounds, the Practice Room ignores the microphone. If the microphone
 is blocked, the learner can play on the screen.
