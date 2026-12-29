@@ -20,7 +20,7 @@ export class AttackListener {
   #length = 0;
   /** How much sound was dropped from the start. */
   #dropped = 0;
-  readonly #keepsAll: boolean;
+  readonly #kept: number;
   #hop: number;
   #levels: number[] = [];
   #noise = LEAST_LEVEL;
@@ -29,9 +29,9 @@ export class AttackListener {
   #restUntil = 0;
   #find: ReturnType<typeof noteFinder>;
 
-  /** Without `keepsAll`, only the last seconds stay in memory. */
-  constructor(sampleRate: number, { keepsAll = true } = {}) {
-    this.#keepsAll = keepsAll;
+  /** Keeps the last `keepsSeconds` of sound in memory, and never less than it needs itself. */
+  constructor(sampleRate: number, { keepsSeconds = Infinity } = {}) {
+    this.#kept = Math.max(4 * WINDOW, Math.round(keepsSeconds * sampleRate));
     this.sampleRate = sampleRate;
     this.#hop = Math.round(sampleRate * HOP_SECONDS);
     this.#find = noteFinder(sampleRate, WINDOW);
@@ -41,8 +41,18 @@ export class AttackListener {
     return this.#length;
   }
 
+  /** Where the kept sound begins, in samples since the start. */
+  get start(): number {
+    return Math.max(this.#dropped, this.#length - this.#kept);
+  }
+
+  /** The level of the quiet room. */
+  get noise(): number {
+    return this.#noise;
+  }
+
   get sound(): Float32Array {
-    return this.#slice(this.#dropped, this.#length);
+    return this.#slice(this.start, this.#length);
   }
 
   /** Takes the level of the last `seconds` as the noise of the room. */
@@ -64,15 +74,13 @@ export class AttackListener {
 
   #append(samples: Float32Array): void {
     if (this.#length - this.#dropped + samples.length > this.#sound.length) {
-      if (this.#keepsAll) {
-        const larger = new Float32Array(2 * (this.#length + samples.length));
-        larger.set(this.sound);
-        this.#sound = larger;
-      } else {
-        const kept = this.#slice(this.#length - 4 * WINDOW, this.#length);
-        this.#sound.set(kept);
-        this.#dropped = this.#length - kept.length;
-      }
+      const kept = this.sound;
+      // more room than needed, so that moving the sound stays rare, but little beyond what may be kept
+      const room = Math.min(2 * (kept.length + samples.length), Math.ceil(1.25 * this.#kept) + samples.length);
+      const sound = room > this.#sound.length ? new Float32Array(room) : this.#sound;
+      sound.set(kept);
+      this.#sound = sound;
+      this.#dropped = this.#length - kept.length;
     }
     this.#sound.set(samples, this.#length - this.#dropped);
     this.#length += samples.length;

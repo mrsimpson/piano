@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Saves progress to a file and brings such a file back. Changes nothing before the learner agreed.
-import { onMounted, ref } from "vue";
+import { ref } from "vue";
 import { announce } from "@lernapps/tooling/a11y";
 import { APP, merge, readFile, writeFile, type Progress } from "../../core/progress/index.ts";
+import { useFileSaver } from "../file-saver/index.ts";
 
 const props = defineProps<{
   progress: Progress;
@@ -10,38 +11,20 @@ const props = defineProps<{
   lang: string;
 }>();
 const emit = defineEmits<{ change: [progress: Progress] }>();
-const link = ref<HTMLAnchorElement>();
+const saveFile = useFileSaver();
 const found = ref<{ exported: string; progress: Progress }>();
 const message = ref("");
-let share: ((file: File) => Promise<void>) | undefined;
-onMounted(() => {
-  // an app on the home screen has no downloads list; there the share sheet offers "save to files"
-  if (!matchMedia("(display-mode: standalone)").matches) return;
-  const { navigator } = window;
-  share = async (file) => {
-    if (!navigator.canShare?.({ files: [file] })) return saveFile(file);
-    await navigator.share({ files: [file] }).catch(() => undefined); // the learner closed the sheet
-  };
-});
 
 function say(text: string) {
   message.value = text;
   announce(text);
 }
 
-function saveFile(file: File) {
-  const url = URL.createObjectURL(file);
-  link.value!.href = url;
-  link.value!.download = file.name;
-  link.value!.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
 async function save() {
   const now = new Date();
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
   const name = `${APP}-${props.t("fileName")}-${today}.json`;
-  await (share ?? saveFile)(new File([writeFile(props.progress, today)], name, { type: "application/json" }));
+  await saveFile(name, writeFile(props.progress, today));
 }
 
 async function open(event: Event) {
@@ -76,7 +59,6 @@ function leave() {
     <summary>{{ t("takeAlong") }}</summary>
     <p>{{ t("takeAlongWhere") }}</p>
     <p>{{ t("takeAlongSafari") }}</p>
-    <a ref="link" hidden></a>
     <div class="buttons">
       <button type="button" @click="save">{{ t("saveFile") }}</button>
       <label class="file">

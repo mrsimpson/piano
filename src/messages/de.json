@@ -167,5 +167,9 @@
   "goesOnAgain": "Gleich noch einmal.",
   "playOn": "Oder spiel einfach los.",
   "goOnWith": "Weiter: {passage}",
-  "stay": "Anhalten"
+  "stay": "Anhalten",
+  "recording": "Aufnahme",
+  "records": "Mein Spiel aufnehmen",
+  "recordsHint": "Hilft, wenn die App Töne nicht erkennt. Sie behält die letzten drei Minuten auf deinem Gerät, bis du das Stück verlässt oder neu beginnst. Die Datei hält alles fest, was das Mikrofon hört, auch Stimmen. Sie nennt außerdem Browser und Gerät.",
+  "listeningRecords": "Das Mikrofon hört zu und nimmt auf."
 }

@@ -57,6 +57,7 @@ function keep(next: Progress) {
 const setAids = (next: Aids) => keep({ ...progress.value, aids: next });
 
 const place = computed(() => progress.value.place ?? "piano");
+const setRecords = (next: boolean) => keep({ ...progress.value, records: next });
 const setPlace = (next: Place) => keep({ ...progress.value, place: next });
 
 /** Opens a piece at the passage that helps most now. */
@@ -96,13 +97,15 @@ watch(result, (bars) => {
     :today="today"
     :aids="aids"
     :place="place"
+    :records="progress.records ?? false"
     :view="viewFor(aids)"
     :keyboard="ScreenKeys"
     :sound="sound"
-    :create-instrument="() => createListeningPiano(devices)"
+    :create-instrument="(options) => createListeningPiano(devices, options)"
     @input="emit('input', $event)"
     @aids="setAids"
     @place="setPlace"
+    @records="setRecords"
   />
   <PathPage
     v-else

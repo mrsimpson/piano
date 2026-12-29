@@ -241,6 +241,7 @@ Ablauf und Kriterien: `docs/microphone-trial.md`, Trial 2.
 - [x] Klavier oder Bildschirm in den Einstellungen wählen, nur noch ein Startknopf (Rückmeldung vom 2026-12-29)
 - [x] Nach einer Runde von allein weiter: ohne Hänger zur nächsten Stelle, sonst noch einmal; schwerster Takt nur als Nebenweg (Rückmeldung vom 2026-12-29)
 - [x] Beidhändig zuverlässiger hören: spätere zweite Hand, leiser Bass, kein Hängenbleiben an einem überhörten Ton (Rückmeldung vom 2026-12-29; Messung in `docs/microphone-trial.md`)
+- [x] Gespieltes auf Wunsch aufnehmen und als Datei speichern (Rückmeldung vom 2026-12-29)
 - [ ] Beidhändiges Hören am echten Klavier bestätigen
 - [ ] Sichern und Laden am iPhone in Safari und vom Home-Bildschirm prüfen
 - [x] `Practice Room` und `App` fügen alles zusammen

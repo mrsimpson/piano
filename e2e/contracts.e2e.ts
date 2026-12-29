@@ -1,4 +1,5 @@
 // Contracts of the blocks that need a browser. Each is checked through its interface as a learner or a neighbour sees it.
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "playwright/test";
 
 /** The option names also say how far the learner is. */
@@ -247,4 +248,27 @@ test("Practise a Piece: at the piano, who plays on starts the next passage at on
   // sooner than the pause would end by itself, and the note that started the passage counts
   await expect(page.getByText("Weiter: G").first()).toBeVisible({ timeout: 1200 });
   await expect(page.getByText("Takte 3 bis 4, linke Hand")).toBeVisible();
+});
+
+test("Practise a Piece: records only on request, and saves sound and notes as a file", async ({ page }) => {
+  const strike = await pianoInTheRoom(page);
+  await practise(page, "Klavier, das Mikrofon", "linke Hand");
+  await expect(page.getByText("Das Mikrofon hört zu.")).toBeVisible();
+  const saves = page.getByRole("button", { name: "Aufnahme speichern" });
+  await page.getByRole("button", { name: "Einstellungen" }).click();
+  await expect(saves).toBeHidden();
+  await page.getByLabel("Mein Spiel aufnehmen").check();
+  await expect(page.getByText("Das Mikrofon hört zu und nimmt auf.")).toBeVisible();
+  await strike(48);
+  await expect(page.getByText("Weiter: G").first()).toBeVisible();
+  const download = page.waitForEvent("download");
+  await saves.click();
+  const file = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  expect(file).toMatchObject({ version: 1, piece: "ode-1", from: 0 });
+  expect(file.audio).toMatch(/^data:audio\/wav;base64,.{10000}/);
+  expect(file.log).toHaveLength(1);
+  expect(file.log[0]).toMatchObject({ before: { part: "L", index: 0 }, after: { index: 1 } });
+  // off means gone
+  await page.getByLabel("Mein Spiel aufnehmen").uncheck();
+  await expect(saves).toBeHidden();
 });

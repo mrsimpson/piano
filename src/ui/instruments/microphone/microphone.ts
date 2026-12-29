@@ -16,11 +16,17 @@ const WORKLET = `registerProcessor("piano-ear", class extends AudioWorkletProces
   }
 });`;
 
+/** An ear that also says where its recording begins, in seconds since opening, and how loud the quiet room was. */
+export interface Microphone extends Ear {
+  start(): number;
+  noise(): number;
+}
+
 /**
- * `devices` is missing in browsers without microphone access and on pages without HTTPS. Without `keepsRecording`, only
- * the last seconds stay in memory, however long the learner plays.
+ * `devices` is missing in browsers without microphone access and on pages without HTTPS. The last
+ * `keepsSeconds` stay in memory, however long the learner plays.
  */
-export function createMicrophone(devices: MediaDevices | undefined, { keepsRecording = true } = {}): Ear {
+export function createMicrophone(devices: MediaDevices | undefined, { keepsSeconds = Infinity } = {}): Microphone {
   let stream: MediaStream | undefined;
   let context: AudioContext | undefined;
   let listener: AttackListener | undefined;
@@ -49,7 +55,7 @@ export function createMicrophone(devices: MediaDevices | undefined, { keepsRecor
         const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
         await context.audioWorklet.addModule(url);
         URL.revokeObjectURL(url);
-        const heard = new AttackListener(context.sampleRate / 2, { keepsAll: keepsRecording });
+        const heard = new AttackListener(context.sampleRate / 2, { keepsSeconds });
         listener = heard;
         const node = new AudioWorkletNode(context, "piano-ear", { numberOfOutputs: 0 });
         node.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
@@ -74,6 +80,8 @@ export function createMicrophone(devices: MediaDevices | undefined, { keepsRecor
       callback = next;
     },
     recording: () => wav(listener?.sound ?? new Float32Array(), listener?.sampleRate ?? 24_000),
+    start: () => (listener ? listener.start / listener.sampleRate : 0),
+    noise: () => listener?.noise ?? 0,
     position: () => (listener ? listener.length / listener.sampleRate : 0),
     close,
   };

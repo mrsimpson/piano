@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Runs the practice of a piece: choosing a passage, playing it, and what came out. Knows instrument, view and sound
 // only by its own interfaces.
-import { computed, nextTick, onUnmounted, ref, shallowRef, watch, type Component } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch, type Component } from "vue";
 import { announce } from "@lernapps/tooling/a11y";
 import type { Input, Json } from "@lernapps/app-templates/interactive";
 import { handsOf, momentsIn, type Part, type Practice } from "../../core/practice/index.ts";
@@ -12,6 +12,8 @@ import { assess, hardest } from "../../core/review/index.ts";
 import { beatTicks, notesOf, type Note } from "../../core/score/index.ts";
 import { colourOf } from "./colours.ts";
 import type { Mark } from "./keyboard.ts";
+import { asText, useFileSaver } from "../file-saver/index.ts";
+import { createPlayLog, type PlayLog } from "./play-log.ts";
 import SettingsPanel from "./SettingsPanel.vue";
 import type { Instrument, InstrumentProblem } from "./instrument.ts";
 import type { PianoSound } from "./piano-sound.ts";
@@ -24,16 +26,26 @@ const props = defineProps<{
   today: number;
   aids: Aids;
   place: Place;
+  /** Whether to keep a recording that the learner can save. */
+  records: boolean;
   /** Shows notes, with the props of score-view.ts. */
   view: Component;
   /** A keyboard on the screen, with the props of keyboard.ts. */
   keyboard: Component;
   sound: PianoSound;
-  createInstrument: () => Instrument;
+  createInstrument: (options: { keepsSeconds: number }) => Instrument;
 }>();
-const emit = defineEmits<{ input: [input: Input]; aids: [aids: Aids]; place: [place: Place] }>();
+const emit = defineEmits<{
+  input: [input: Input];
+  aids: [aids: Aids];
+  place: [place: Place];
+  records: [records: boolean];
+}>();
+const saveFile = useFileSaver();
 const send = (name: string, value?: Json) => emit("input", { kind: "action", name, ...(value ? { value } : {}) });
 
+/** How much of the playing a recording holds. */
+const KEEPS_SECONDS = 180;
 const SILENCE_MS = 2000;
 /** What the app itself sounds must not count as played. */
 const DEAF_MS = 700;
@@ -47,6 +59,8 @@ const piece = computed(() => pieceOf(props.state.piece)!);
 const lesson = computed(() => piece.value.lesson);
 const moments = computed(() => momentsIn(props.state));
 const instrument = shallowRef<Instrument>();
+/** What was heard and what the app made of it, while and after it keeps a recording. */
+const log = shallowRef<PlayLog>();
 const problem = ref<InstrumentProblem>();
 const opening = ref(false);
 const showsSettings = ref(false);
@@ -57,6 +71,10 @@ const choice = ref<HTMLElement>();
 const demo = ref<number>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 let deafUntil = 0;
+let device = "";
+onMounted(() => {
+  device = navigator.userAgent;
+});
 
 const keyName = (key: number) => props.t(`key-${key % 12}`);
 /** Middle C and the keys up to the next C have the plain name. */
@@ -209,7 +227,8 @@ function playOnScreen() {
 /** Opens the instrument and lets it hear the quiet room. False if it cannot, or if the learner left meanwhile. */
 async function listen(): Promise<boolean> {
   hush();
-  const next = props.createInstrument();
+  const records = props.records;
+  const next = props.createInstrument({ keepsSeconds: records ? KEEPS_SECONDS : 0 });
   instrument.value = next;
   opening.value = true;
   const found = await next.open();
@@ -225,12 +244,16 @@ async function listen(): Promise<boolean> {
   await next.hearSilence(SILENCE_MS);
   if (instrument.value !== next) return false;
   opening.value = false;
+  log.value = records ? createPlayLog(next) : undefined;
   next.onSounded(({ at, strengths }) => {
-    if (performance.now() < deafUntil) return;
+    const ownSound = performance.now() < deafUntil;
+    if (ownSound) return log.value?.add({ at, strengths }, undefined);
     // who plays on during the pause need not wait for its end
     if (goesOn.value && performance.now() - doneAt > SETTLE_MS) goOn();
     void nextTick(() => {
-      if (props.state.phase === "playing") send("sounded", { at, strengths });
+      const before = props.state;
+      if (before.phase === "playing") send("sounded", { at, strengths });
+      void nextTick(() => log.value?.add({ at, strengths }, { before, after: props.state }));
     });
   });
   return true;
@@ -243,6 +266,14 @@ function press(key: number, at: number) {
   deafen(DEAF_MS);
   props.sound.play(key, 1);
   send("played", { key, at: Math.round(at) });
+}
+
+async function save() {
+  if (!log.value) return;
+  stay();
+  const { sound, ...notes } = log.value.taken();
+  const file = { version: 1, device, piece: props.state.piece, ...notes, audio: await asText(sound) };
+  await saveFile("piano-buddy-aufnahme.json", JSON.stringify(file));
 }
 
 function playDemo(index = 0) {
@@ -307,6 +338,16 @@ watch(
     stay();
     if (props.state.phase === "playing") void begin();
     else hush();
+  },
+);
+watch(
+  () => props.records,
+  (records) => {
+    // off means gone; on begins with a newly opened instrument
+    if (!records) log.value = undefined;
+    stay();
+    hush();
+    if (props.state.phase === "playing") void begin();
   },
 );
 watch([say, () => props.state.phase], () => {
@@ -380,9 +421,13 @@ onUnmounted(() => {
       v-if="showsSettings"
       :aids="aids"
       :place="place"
+      :records="records"
+      :has-recording="log !== undefined"
       :t="t"
       @aids="emit('aids', $event)"
       @place="emit('place', $event)"
+      @records="emit('records', $event)"
+      @save="save"
     />
     <component
       :is="view"
@@ -431,9 +476,13 @@ onUnmounted(() => {
       v-if="showsSettings"
       :aids="aids"
       :place="place"
+      :records="records"
+      :has-recording="log !== undefined"
       :t="t"
       @aids="emit('aids', $event)"
       @place="emit('place', $event)"
+      @records="emit('records', $event)"
+      @save="save"
     />
 
     <template v-if="state.phase === 'playing'">
@@ -454,7 +503,7 @@ onUnmounted(() => {
       </div>
       <p v-if="opening" role="status">{{ t("beQuietShort") }}</p>
       <p v-else-if="problem" role="alert" class="problem">{{ t(problem) }}</p>
-      <p v-else-if="instrument" class="muted">{{ t("listening") }}</p>
+      <p v-else-if="instrument" class="muted">{{ t(log ? "listeningRecords" : "listening") }}</p>
       <div class="buttons">
         <button v-if="demo === undefined" type="button" @click="playDemo()">{{ t("demo") }}</button>
         <button v-else type="button" @click="endDemo">{{ t("demoStop") }}</button>
@@ -490,6 +539,7 @@ onUnmounted(() => {
         </button>
         <button v-if="goesOn" type="button" @click="stay">{{ t("stay") }}</button>
       </div>
+      <button v-if="log" type="button" class="quiet" @click="save">{{ t("save") }}</button>
       <button
         v-if="worst !== undefined && state.from !== state.to"
         type="button"
