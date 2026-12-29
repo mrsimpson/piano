@@ -7,7 +7,8 @@ const OVERTONES = 8;
 const ROUNDS = 100;
 /**
  * A key that sounds has a fundamental at most this far below the strongest partial (24 dB). Without it, a note is only
- * guessed from overtones of other keys. Chosen with a recording of a real piano on a phone.
+ * guessed from overtones of other keys. Phones and soft playing weaken low fundamentals, so the second and third partial
+ * together also count. Chosen with a recording of a real piano on a phone.
  */
 const LEAST_FUNDAMENTAL = 10 ** (-24 / 20);
 /** Rumble below the lowest note does not count as the strongest partial. */
@@ -66,9 +67,12 @@ export function noteFinder(sampleRate: number, length: number) {
     }
     const loudest = Math.max(...growth.subarray(Math.ceil((LOWEST_HERTZ * length) / sampleRate)));
     notes.forEach((note, i) => {
-      const bin = Math.round((frequencyOf(note) * length) / sampleRate);
-      const fundamental = Math.max(...growth.subarray(bin - 1, bin + 2));
-      if (fundamental < LEAST_FUNDAMENTAL * loudest) strength[i] = 0;
+      const partial = (k: number) => {
+        const bin = Math.round((k * frequencyOf(note) * length) / sampleRate);
+        return Math.max(...growth.subarray(bin - 1, bin + 2));
+      };
+      const byOvertones = Math.min(partial(2), partial(3)) > LEAST_FUNDAMENTAL * loudest;
+      if (partial(1) < LEAST_FUNDAMENTAL * loudest && !byOvertones) strength[i] = 0;
     });
     const strongest = Math.max(...strength) || 1;
     return new Map(notes.map((note, i) => [note, strength[i]! / strongest]));

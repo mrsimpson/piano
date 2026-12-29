@@ -68,6 +68,21 @@ test("a sound counts if it holds the note, else the app is unsure", () => {
   ).toMatchObject({ index: 0, slip: "unsure", misses: [] });
 });
 
+test("who plays on is not held up by one note the instrument missed, but nobody leaves out a hand", () => {
+  const hear = (state: Practice, ...keys: number[]) =>
+    keys.reduce((now, key) => act(now, "sounded", { at: 0, strengths: [[key, 1]] }), state);
+  // bar 2: G in both hands, then F E D; the left hand is never heard
+  const bar2 = hear(begin({ part: "B", from: 2, to: 4 }), 67);
+  expect(bar2).toMatchObject({ index: 0, heard: [67] });
+  expect(hear(bar2, 65)).toMatchObject({ index: 2, heard: [] });
+  // bar 3 is C C D E: the first C came with an unheard bass, the second C may be a new try, D tells
+  const bar3 = begin({ part: "B", from: 3, to: 4 });
+  expect(hear(bar3, 60, 60)).toMatchObject({ index: 0, slip: "unsure" });
+  expect(hear(bar3, 60, 60, 62)).toMatchObject({ index: 3 });
+  // the next bass is waited for
+  expect(hear(bar2, 65, 64, 62, 60, 60, 62)).toMatchObject({ index: 4, heard: [60] });
+});
+
 test("goes straight from a finished round to another passage", () => {
   const done = act(begin({ part: "L", from: 1, to: 1 }), "skip");
   expect(act(done, "begin")).toMatchObject({ phase: "playing", from: 1, to: 1, index: 0, result: [] });
